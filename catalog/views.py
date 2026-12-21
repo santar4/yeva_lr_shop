@@ -1,0 +1,208 @@
+import html
+import json
+
+from django.http import JsonResponse
+from django.shortcuts import render
+from django.views.decorators.http import require_POST
+
+from .models import ConsultationRequest, Review
+from .services.security import get_client_ip, is_rate_limited, verify_turnstile
+from .services.telegram import send_manager_notification
+
+
+def _render_page(request, template_name, initial_page, extra=None):
+    context = {
+        'initial_page': initial_page,
+        'selected_product_id': '',
+        'initial_category': request.GET.get('category', ''),
+        'initial_tab': request.GET.get('tab', ''),
+    }
+    if extra:
+        context.update(extra)
+    return render(request, template_name, context)
+
+
+def home(request):
+    return _render_page(request, 'home.html', 'home')
+
+
+def catalog_view(request):
+    return _render_page(request, 'catalog.html', 'catalog')
+
+
+def product_detail(request, slug):
+    return _render_page(
+        request,
+        'product_detail.html',
+        'product',
+        extra={'selected_product_id': slug},
+    )
+
+
+def care_finder(request):
+    return _render_page(request, 'care_finder.html', 'care-finder')
+
+
+def about(request):
+    return _render_page(request, 'about.html', 'about')
+
+
+def partnership(request):
+    return _render_page(request, 'partnership.html', 'partnership')
+
+
+def checkout(request):
+    return _render_page(request, 'checkout.html', 'checkout')
+
+
+def account(request):
+    return _render_page(request, 'account.html', 'account')
+
+
+def design_system(request):
+    return _render_page(request, 'design_system.html', 'design-system')
+
+
+def _parse_json_body(request):
+    try:
+        return json.loads(request.body.decode('utf-8'))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+
+
+@require_POST
+def api_consult_submit(request):
+    data = _parse_json_body(request)
+    if not isinstance(data, dict):
+        return JsonResponse({'ok': False, 'error': 'Некоректний формат запиту.'}, status=400)
+
+    # Honeypot anti-spam
+    if str(data.get('website', '')).strip():
+        return JsonResponse({'ok': False, 'error': 'Запит відхилено.'}, status=400)
+
+    # Rate limit
+    if is_rate_limited(request, scope='consult', limit=6, window_seconds=600):
+        return JsonResponse(
+            {'ok': False, 'error': 'Занадто багато запитів. Спробуйте через кілька хвилин.'},
+            status=429,
+        )
+
+    # Cloudflare Turnstile
+    turnstile_ok, turnstile_err = verify_turnstile(
+        str(data.get('cf_turnstile_response', '')).strip(),
+        remote_ip=get_client_ip(request),
+    )
+    if not turnstile_ok:
+        return JsonResponse({'ok': False, 'error': turnstile_err}, status=400)
+
+    # Personal data consent
+    if not data.get('privacy_consent'):
+        return JsonResponse(
+            {'ok': False, 'error': 'Необхідна згода на обробку персональних даних.'},
+            status=400,
+        )
+
+    topic = str(data.get('topic', 'consultation')).strip()
+    valid_topics = {choice[0] for choice in ConsultationRequest.TOPIC_CHOICES}
+    if topic not in valid_topics:
+        topic = 'consultation'
+
+    channel = str(data.get('channel', 'instagram')).strip()
+    valid_channels = {choice[0] for choice in ConsultationRequest.CHANNEL_CHOICES}
+    if channel not in valid_channels:
+        return JsonResponse({'ok': False, 'error': 'Оберіть коректний спосіб зв’язку.'}, status=400)
+
+    name = str(data.get('name', '')).strip()[:120]
+    contact_value = str(data.get('contact_value', '')).strip()[:160]
+    note = str(data.get('note', '')).strip()[:1500]
+    context = str(data.get('context', '')).strip()[:255]
+
+    if not name or not contact_value:
+        return JsonResponse(
+            {'ok': False, 'error': 'Будь ласка, вкажіть ім’я та контакт для зворотного зв’язку.'},
+            status=400,
+        )
+
+    req_obj = ConsultationRequest.objects.create(
+        topic=topic,
+        name=name,
+        channel=channel,
+        contact_value=contact_value,
+        note=note,
+        context=context,
+    )
+
+    msg = (
+        f'<b>Новий запит на сайті Єви Таран</b>\n'
+        f'Тема: {html.escape(req_obj.get_topic_display())}\n'
+        f'Ім’я: {html.escape(name)}\n'
+        f'Канал: {html.escape(req_obj.get_channel_display())} ({html.escape(contact_value)})\n'
+    )
+    if context:
+        msg += f'Контекст: {html.escape(context)}\n'
+    if note:
+        msg += f'Коментар: {html.escape(note)}'
+    send_manager_notification(msg)
+
+    return JsonResponse({'ok': True, 'id': req_obj.pk})
+
+
+@require_POST
+def api_review_submit(request):
+    data = _parse_json_body(request)
+    if not isinstance(data, dict):
+        return JsonResponse({'ok': False, 'error': 'Некоректний формат запиту.'}, status=400)
+
+    if str(data.get('website', '')).strip():
+        return JsonResponse({'ok': False, 'error': 'Запит відхилено.'}, status=400)
+
+    if is_rate_limited(request, scope='review', limit=5, window_seconds=600):
+        return JsonResponse(
+            {'ok': False, 'error': 'Занадто багато запитів. Спробуйте пізніше.'},
+            status=429,
+        )
+
+    turnstile_ok, turnstile_err = verify_turnstile(
+        str(data.get('cf_turnstile_response', '')).strip(),
+        remote_ip=get_client_ip(request),
+    )
+    if not turnstile_ok:
+        return JsonResponse({'ok': False, 'error': turnstile_err}, status=400)
+
+    if not data.get('consent'):
+        return JsonResponse(
+            {'ok': False, 'error': 'Необхідна згода на обробку та публікацію відгуку.'},
+            status=400,
+        )
+
+    author = str(data.get('author', '')).strip()[:120]
+    series = str(data.get('series', '')).strip()[:160]
+    text = str(data.get('text', '')).strip()[:2000]
+    try:
+        rating = int(data.get('rating', 5))
+    except (TypeError, ValueError):
+        rating = 5
+    rating = max(1, min(5, rating))
+
+    if not author or not series or not text:
+        return JsonResponse(
+            {'ok': False, 'error': 'Заповніть ім’я, назву товару/серії та текст відгуку.'},
+            status=400,
+        )
+
+    rev = Review.objects.create(
+        author=author,
+        series=series,
+        rating=rating,
+        text=text,
+        is_published=False,
+    )
+
+    send_manager_notification(
+        f'<b>Новий відгук на модерацію</b>\n'
+        f'Автор: {html.escape(author)} ({rating}/5)\n'
+        f'Серія: {html.escape(series)}\n'
+        f'Текст: {html.escape(text[:400])}'
+    )
+
+    return JsonResponse({'ok': True, 'id': rev.pk})

@@ -1,0 +1,78 @@
+{% load cloudinary_extras %}
+<footer id="footer-contacts" class="relative bg-[#1E1A1C] text-ivory border-t border-champagne/30 overflow-hidden isolate">
+  <img
+    src="{{ FOOTER_BG_URL|default:'https://res.cloudinary.com/delonpzna/image/upload/v1797703799/eva_lr_shop/backgrounds/lr-business-meeting.webp'|cld_bg:1600 }}"
+    alt=""
+    aria-hidden="true"
+    loading="lazy"
+    onerror="this.style.display='none'"
+    class="pointer-events-none absolute -inset-4 w-[calc(100%+2rem)] h-[calc(100%+2rem)] object-cover blur-[6px] scale-105 opacity-45 z-0"
+  />
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-[#1A1618]/88 via-[#231D20]/82 to-[#1D2821]/88"></div>
+  <svg aria-hidden="true" viewBox="0 0 360 260" class="pointer-events-none absolute -right-12 -bottom-10 w-80 h-60 opacity-15" fill="none">
+    <path d="M30 240C75 155 150 92 260 56" stroke="#C6AD8B" stroke-width="1.2"/>
+    <path d="M118 164C92 142 82 112 90 84C116 96 134 122 138 150" stroke="#C6AD8B" stroke-width="1.1"/>
+    <path d="M168 122C194 98 228 88 256 96C238 122 210 136 180 136" stroke="#DCE3D8" stroke-width="1.1"/>
+  </svg>
+
+  <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-14 sm:py-16">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-ivory/15">
+      <div class="lg:col-span-4 space-y-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-full border border-champagne/45 bg-ivory/5 flex items-center justify-center shrink-0">
+            <span class="font-display text-lg tracking-wider text-champagne">ЄТ</span>
+          </div>
+          <div>
+            <p class="font-display text-2xl sm:text-3xl text-ivory leading-none">{{ OWNER_FULL_NAME }}</p>
+            <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-champagne mt-1.5">{{ PARTNER_STATUS }}</p>
+          </div>
+        </div>
+        <p class="text-sm text-ivory/75 leading-relaxed">
+          Персональний простір Єви Таран — незалежної партнерки LR Health & Beauty в Україні за договором співпраці. Допомагаю з вибором продукції LR, надаю особисті консультації, приймаю замовлення та знайомлю з партнерською моделлю.
+        </p>
+        <div id="footer-seller-meta" class="text-xs text-ivory/70 space-y-1 pt-1"></div>
+      </div>
+
+      <div class="lg:col-span-2 space-y-3">
+        <h4 class="text-xs uppercase tracking-[0.14em] font-semibold text-champagne">Навігація</h4>
+        <ul class="space-y-2.5 text-sm text-ivory/75">
+          <li><button onclick="navigate('catalog')" class="hover:text-ivory transition">Каталог продукції</button></li>
+          <li><button onclick="navigate('care-finder')" class="hover:text-ivory transition">Підбір догляду</button></li>
+          <li><button onclick="navigate('about')" class="hover:text-ivory transition">Про мене</button></li>
+          <li><button onclick="navigate('partnership')" class="hover:text-ivory transition">Партнерство</button></li>
+          <li><button onclick="navigate('account', 'profile')" class="hover:text-ivory transition">Особистий кабінет</button></li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-3 space-y-3">
+        <h4 class="text-xs uppercase tracking-[0.14em] font-semibold text-champagne">Інформація та правові умови</h4>
+        <ul class="space-y-2.5 text-sm text-ivory/75">
+          <li><button onclick="openLegalModal('seller')" class="hover:text-ivory transition text-left">Інформація про продавця</button></li>
+          <li><button onclick="openLegalModal('delivery')" class="hover:text-ivory transition text-left">Умови доставки та оплати</button></li>
+          <li><button onclick="openLegalModal('privacy')" class="hover:text-ivory transition text-left">Політика конфіденційності</button></li>
+          <li><button onclick="openLegalModal('terms')" class="hover:text-ivory transition text-left">Умови користування та продажу</button></li>
+          <li><button onclick="openConsultModal({ type: 'selection', context: 'Запит на консультацію з футера сайту' })" class="text-champagne underline underline-offset-4 hover:text-ivory transition text-left">Особиста консультація Єви</button></li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-3 space-y-3">
+        <h4 class="text-xs uppercase tracking-[0.14em] font-semibold text-champagne">Контакти та консультації</h4>
+        <p class="text-sm text-ivory/75 leading-relaxed">
+          Особистий підбір засобів, відповіді на запитання щодо продукції LR, замовлень та партнерської діяльності.
+        </p>
+        <div id="footer-contact-links" class="pt-1 flex flex-wrap items-center gap-2"></div>
+        <div class="pt-1">
+          <button onclick="openConsultModal({ type: 'consultation', context: 'Консультація з футера сайту' })" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition">
+            <span>Замовити консультацію</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ivory/70">
+      <p>© 2026 {{ OWNER_FULL_NAME }} · {{ PARTNER_STATUS }}.</p>
+      <button onclick="navigate('design-system')" class="text-ivory/60 hover:text-champagne underline underline-offset-4 transition">Дизайн-система макета</button>
+    </div>
+  </div>
+</footer>

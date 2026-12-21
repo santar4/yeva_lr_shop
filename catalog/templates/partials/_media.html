@@ -1,0 +1,15 @@
+{% load cloudinary_extras %}
+{% if video %}
+<video class="{{ cls }}" autoplay muted loop playsinline preload="metadata"
+       poster="{{ video.url|cld_poster:width }}" aria-label="{{ alt }}">
+    <source src="{{ video.url|cld_webm:width }}" type="video/webm">
+    <source src="{{ video.url|cld_mp4:width }}" type="video/mp4">
+</video>
+{% elif image %}
+<img class="{{ cls }}"
+     src="{{ image.url|cld_auto:width }}"
+     srcset="{% cld_srcset image.url %}"
+     sizes="(max-width: 768px) 100vw, {{ width|default:800 }}px"
+     alt="{{ alt }}"
+     {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+{% endif %}

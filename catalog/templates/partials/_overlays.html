@@ -1,0 +1,305 @@
+<!-- MOBILE NAVIGATION DRAWER -->
+<div id="mobile-menu" class="drawer-shell fixed inset-0 z-50">
+  <div onclick="closeMobileMenu()" class="fixed inset-0 bg-charcoal/35 backdrop-blur-[2px]"></div>
+  <div class="relative z-10 w-[86%] max-w-sm h-full glass-drawer border-r p-6 flex flex-col justify-between overflow-y-auto shadow-2xl">
+    <div>
+      <div class="flex items-center justify-between pb-5 border-b border-charcoal/15">
+        <div>
+          <p class="font-display text-2xl text-charcoal">{{ OWNER_SHORT_NAME }}</p>
+          <p class="text-[10px] uppercase tracking-wider text-charcoal/75 font-semibold mt-0.5">{{ PARTNER_STATUS }}</p>
+        </div>
+        <button onclick="closeMobileMenu()" aria-label="Закрити меню" class="p-2 text-charcoal hover:bg-white/40 rounded-lg transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="mt-6 flex flex-col gap-1 text-base text-charcoal">
+        <button onclick="closeMobileMenu(); navigate('home')" class="text-left py-3 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Головна</button>
+        <button onclick="closeMobileMenu(); navigate('catalog')" class="text-left py-3 px-3 rounded-lg hover:bg-white/40 font-semibold flex items-center justify-between transition">
+          <span>Каталог продукції LR</span>
+          <span class="text-xs text-charcoal/70 font-medium">Розділи</span>
+        </button>
+        <button onclick="closeMobileMenu(); navigate('care-finder')" class="text-left py-3 px-3 rounded-lg bg-burgundy/15 border border-burgundy/25 text-burgundy font-semibold flex items-center justify-between transition">
+          <span>Інтерактивний підбір догляду</span>
+          <span class="text-xs px-2 py-0.5 bg-burgundy text-ivory rounded">4 кроки</span>
+        </button>
+        <button onclick="closeMobileMenu(); navigate('about')" class="text-left py-3 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Про мене</button>
+        <button onclick="closeMobileMenu(); navigate('partnership')" class="text-left py-3 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Партнерство</button>
+        <button onclick="closeMobileMenu(); navigate('account', 'profile')" class="text-left py-3 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Особистий кабінет</button>
+      </nav>
+    </div>
+
+    <div class="pt-6 border-t border-charcoal/15 space-y-3">
+      <button onclick="closeMobileMenu(); openConsultModal({ type: 'consultation', context: 'Консультація з мобільного меню' })" class="w-full py-3.5 px-5 rounded-[5px] bg-burgundy text-ivory text-sm font-semibold hover:bg-burgundy-hover transition">
+        Замовити консультацію
+      </button>
+      <p class="text-xs text-charcoal/80 font-medium text-center">Instagram Direct · Telegram · Телефонний дзвінок</p>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK SEARCH OVERLAY -->
+<div id="search-overlay" class="drawer-shell fixed inset-0 z-50">
+  <div onclick="closeSearchOverlay()" class="fixed inset-0 bg-charcoal/55 backdrop-blur-xs"></div>
+  <div class="relative z-10 glass-modal border-b border-white/60 p-4 sm:p-8 shadow-2xl">
+    <div class="max-w-3xl mx-auto">
+      <div class="flex items-center gap-3 border-b border-charcoal pb-3">
+        <svg class="w-5 h-5 text-olive" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 6.05 6.05a7.5 7.5 0 0 0 10.6 10.6Z" />
+        </svg>
+        <input id="quick-search-input" type="text" oninput="handleQuickSearch(this.value)" placeholder="Пошук за назвою засобу, серією Aloe Vera або Zeitgard..." class="w-full bg-transparent text-base sm:text-lg text-charcoal placeholder:text-olive/60 focus:outline-none" />
+        <button onclick="closeSearchOverlay()" class="text-xs uppercase tracking-wider text-olive hover:text-charcoal px-2 py-1">Закрити ✕</button>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-olive">
+        <span>Популярні запити:</span>
+        <button onclick="applySearchAndGo('Aloe Vera')" class="px-3 py-1 rounded-full bg-sand hover:bg-sage text-charcoal transition">Aloe Vera</button>
+        <button onclick="applySearchAndGo('Zeitgard')" class="px-3 py-1 rounded-full bg-sand hover:bg-sage text-charcoal transition">Zeitgard</button>
+        <button onclick="applySearchAndGo('Lifetakt')" class="px-3 py-1 rounded-full bg-sand hover:bg-sage text-charcoal transition">Lifetakt</button>
+        <button onclick="applySearchAndGo('Набір')" class="px-3 py-1 rounded-full bg-sand hover:bg-sage text-charcoal transition">Готові набори</button>
+      </div>
+      <div id="quick-search-results" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CART DRAWER -->
+<div id="cart-drawer" class="drawer-shell fixed inset-0 z-50">
+  <div onclick="closeCartDrawer()" class="fixed inset-0 bg-charcoal/55 backdrop-blur-xs"></div>
+  <aside aria-label="Кошик покупок" class="fixed top-0 right-0 z-10 w-full max-w-md h-full glass-modal border-l border-white/60 shadow-2xl flex flex-col justify-between">
+    <div class="p-6 border-b border-hairline flex items-center justify-between">
+      <div>
+        <h2 class="font-display text-2xl text-charcoal">Ваш кошик</h2>
+        <p id="cart-drawer-count" class="text-xs text-olive mt-0.5">1 позиція обрано</p>
+      </div>
+      <button onclick="closeCartDrawer()" aria-label="Закрити кошик" class="p-2 rounded-lg text-olive hover:text-charcoal hover:bg-sand transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+    <div id="cart-drawer-footer" class="p-6 border-t border-hairline bg-sand/50 space-y-3">
+      <div class="flex items-center justify-between text-xs text-olive">
+        <span>Кількість позицій:</span>
+        <span id="cart-total-units" class="font-semibold text-charcoal tabular-nums">1 шт.</span>
+      </div>
+      <div class="flex items-center justify-between text-sm gap-3">
+        <span class="text-olive">Вартість:</span>
+        <span class="font-medium text-charcoal text-right text-xs">Уточнюється за актуальним каталогом LR</span>
+      </div>
+      <p class="text-[11px] text-olive leading-snug">
+        Наявність уточнюється під час оформлення замовлення.
+      </p>
+      <button onclick="closeCartDrawer(); navigate('checkout')" class="w-full py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+        Перейти до демо-оформлення
+      </button>
+      <button onclick="closeCartDrawer(); openConsultModal({ type: 'order', context: 'Уточнення деталей замовлення з кошика' })" class="w-full py-1.5 text-xs text-olive hover:text-burgundy underline underline-offset-4 transition">
+        Уточнити деталі замовлення у Єви
+      </button>
+    </div>
+  </aside>
+</div>
+
+<!-- UNIVERSAL CONSULTATION MODAL -->
+<div id="consult-modal" role="dialog" aria-modal="true" aria-labelledby="consult-modal-title" class="overlay-shell fixed inset-0 z-50 items-center justify-center p-4">
+  <div onclick="closeConsultModal()" class="fixed inset-0 bg-charcoal/60 backdrop-blur-xs"></div>
+  <div class="relative z-10 w-full max-w-lg glass-modal rounded-2xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <button onclick="closeConsultModal()" aria-label="Закрити модальне вікно" class="absolute top-5 right-5 p-2 rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
+
+    <div id="consult-form-wrapper">
+      <span class="inline-block text-[11px] uppercase tracking-[0.16em] text-burgundy font-semibold px-2.5 py-1 rounded bg-burgundy-soft">Особиста консультація</span>
+      <h3 id="consult-modal-title" class="font-display text-3xl text-charcoal mt-3">Зв’язатися з Євою Таран</h3>
+      <p class="text-sm text-olive mt-2 leading-relaxed">
+        Оберіть зручний для вас спосіб зв’язку та коротко опишіть запит — Єва особисто зв’яжеться з вами.
+      </p>
+
+      <div id="consult-context-banner" class="hidden mt-4 p-3 rounded-xl bg-sand/70 border border-hairline text-xs text-charcoal">
+        <span class="text-olive block text-[10px] uppercase tracking-wider mb-0.5">Контекст звернення:</span>
+        <span id="consult-context-text" class="font-medium"></span>
+      </div>
+
+      <div id="modal-direct-channels" class="hidden mt-4 flex flex-wrap gap-2"></div>
+
+      <form id="consult-form" onsubmit="submitConsultForm(event)" novalidate class="mt-4 space-y-4">
+        <input type="hidden" id="consult-context" value="" />
+
+        <div>
+          <label for="consult-type" class="block text-xs font-medium text-charcoal mb-1.5">Тема звернення *</label>
+          <select id="consult-type" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm text-charcoal focus:outline-none focus:border-burgundy transition">
+            <option value="selection">Хочу підібрати продукцію LR</option>
+            <option value="product">Маю питання щодо конкретного товару</option>
+            <option value="consultation">Потрібна персональна консультація</option>
+            <option value="order">Маю питання щодо замовлення</option>
+            <option value="partnership">Консультація щодо партнерства з LR</option>
+            <option value="other">Інший запит</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="consult-name" class="block text-xs font-medium text-charcoal mb-1.5">Ваше ім’я *</label>
+          <input id="consult-name" type="text" placeholder="Наприклад, Марія" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm focus:outline-none focus:border-burgundy transition" />
+          <p id="err-consult-name" class="hidden text-xs text-terracotta mt-1">Будь ласка, вкажіть ваше ім’я</p>
+        </div>
+
+        <div>
+          <span class="block text-xs font-medium text-charcoal mb-1.5">Бажаний спосіб зв’язку *</span>
+          <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Бажаний спосіб зв’язку">
+            <label class="cursor-pointer">
+              <input type="radio" name="consult-channel" value="instagram" checked onchange="updateConsultChannelField()" class="peer sr-only" />
+              <span class="block text-center px-2.5 py-2.5 rounded-xl border border-hairline bg-parchment/45 text-xs font-medium text-charcoal peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Instagram Direct</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="consult-channel" value="telegram" onchange="updateConsultChannelField()" class="peer sr-only" />
+              <span class="block text-center px-2.5 py-2.5 rounded-xl border border-hairline bg-parchment/45 text-xs font-medium text-charcoal peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Telegram</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="consult-channel" value="phone" onchange="updateConsultChannelField()" class="peer sr-only" />
+              <span class="block text-center px-2.5 py-2.5 rounded-xl border border-hairline bg-parchment/45 text-xs font-medium text-charcoal peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Телефон</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="consult-field-instagram">
+          <label for="consult-instagram" class="block text-xs font-medium text-charcoal mb-1.5">Ваш нік в Instagram (для відповіді в Direct) *</label>
+          <input id="consult-instagram" type="text" placeholder="@ваш_нік_в_instagram" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm focus:outline-none focus:border-burgundy transition" />
+          <p id="err-consult-instagram" class="hidden text-xs text-terracotta mt-1">Вкажіть ваш нікнейм в Instagram</p>
+        </div>
+
+        <div id="consult-field-telegram" class="hidden">
+          <label for="consult-telegram" class="block text-xs font-medium text-charcoal mb-1.5">Ваш Telegram (@username або номер) *</label>
+          <input id="consult-telegram" type="text" placeholder="@username або +380..." class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm focus:outline-none focus:border-burgundy transition" />
+          <p id="err-consult-telegram" class="hidden text-xs text-terracotta mt-1">Вкажіть ваш контакт у Telegram</p>
+        </div>
+
+        <div id="consult-field-phone" class="hidden">
+          <label for="consult-phone" class="block text-xs font-medium text-charcoal mb-1.5">Ваш номер телефону для дзвінка *</label>
+          <input id="consult-phone" type="tel" placeholder="+380 (__) ___ __ __" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm focus:outline-none focus:border-burgundy transition" />
+          <p id="err-consult-phone" class="hidden text-xs text-terracotta mt-1">Вкажіть ваш номер телефону</p>
+        </div>
+
+        <div>
+          <label for="consult-note" class="block text-xs font-medium text-charcoal mb-1.5">Опис запиту</label>
+          <textarea id="consult-note" rows="3" placeholder="Опишіть ваш запит щодо підбору засобів, замовлення або консультації..." class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm focus:outline-none focus:border-burgundy transition"></textarea>
+        </div>
+
+        <div>
+          <label class="flex items-start gap-2.5 cursor-pointer text-xs text-olive">
+            <input id="consult-privacy" type="checkbox" checked class="mt-0.5 rounded border-hairline accent-[#8C4F52]" />
+            <span>Погоджуюся на обробку контактних даних для зворотного зв’язку від Єви Таран *</span>
+          </label>
+          <p id="err-consult-privacy" class="hidden text-xs text-terracotta mt-1">Необхідна згода на обробку контактних даних</p>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+          Надіслати запит на консультацію
+        </button>
+      </form>
+    </div>
+
+    <div id="consult-success-state" class="hidden text-center py-6 space-y-4">
+      <div class="w-12 h-12 rounded-full bg-moss/15 text-moss mx-auto flex items-center justify-center font-bold">✓</div>
+      <span class="inline-block px-2.5 py-1 rounded-full bg-sand text-olive text-[11px] font-medium">Демонстрація форми прототипу</span>
+      <h4 class="font-display text-3xl text-charcoal">Запит сформовано</h4>
+      <p id="consult-success-text" class="text-sm text-olive max-w-sm mx-auto leading-relaxed">
+        Обраний спосіб зв’язку збережено для демонстрації. У фінальній версії сайту Єва Таран отримає ваш запит і зв’яжеться особисто.
+      </p>
+      <button onclick="closeConsultModal()" class="mt-2 px-6 py-3 rounded-xl border border-charcoal text-xs uppercase tracking-wider font-semibold hover:bg-charcoal hover:text-ivory transition">
+        Повернутися на сайт
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK VIEW PRODUCT MODAL -->
+<div id="quick-view-modal" role="dialog" aria-modal="true" aria-label="Швидкий перегляд товару" class="overlay-shell fixed inset-0 z-50 items-center justify-center p-4">
+  <div onclick="closeQuickView()" class="fixed inset-0 bg-charcoal/60 backdrop-blur-xs"></div>
+  <div id="quick-view-content" class="relative z-10 w-full max-w-2xl glass-modal rounded-3xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto"></div>
+</div>
+
+<!-- REVIEW & LIGHTBOX MODAL -->
+<div id="review-modal" role="dialog" aria-modal="true" aria-label="Вікно відгуків" class="overlay-shell fixed inset-0 z-50 items-center justify-center p-4">
+  <div onclick="closeReviewModal()" class="fixed inset-0 bg-charcoal/60 backdrop-blur-xs"></div>
+  <div id="review-modal-content" class="relative z-10 w-full max-w-xl glass-modal rounded-3xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto"></div>
+</div>
+
+<!-- LEGAL & SELLER INFO MODAL -->
+<div id="legal-modal" role="dialog" aria-modal="true" aria-label="Правова інформація" class="overlay-shell fixed inset-0 z-50 items-center justify-center p-4">
+  <div onclick="closeLegalModal()" class="fixed inset-0 bg-charcoal/60 backdrop-blur-xs"></div>
+  <div id="legal-modal-content" class="relative z-10 w-full max-w-xl glass-modal rounded-3xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto"></div>
+</div>
+
+<!-- FLOATING CONTACT BUTTON -->
+<div id="floating-contact-root" class="fixed bottom-[78px] lg:bottom-6 right-4 sm:right-6 z-40">
+  <div id="floating-contact-menu" role="menu" aria-label="Зв'язатися з Євою Таран" class="hidden mb-3 w-64 rounded-2xl glass-modal shadow-2xl p-4 space-y-2.5">
+    <div class="flex items-center justify-between pb-2 border-b border-hairline">
+      <p class="font-display text-xl text-charcoal">Зв’язатися з Євою</p>
+      <button onclick="toggleFloatingContact(false)" aria-label="Закрити" class="p-1 text-olive hover:text-charcoal rounded">✕</button>
+    </div>
+    <p class="text-[11px] text-olive leading-relaxed">
+      Особисті консультації щодо продукції LR та партнерства — оберіть зручний канал зв’язку.
+    </p>
+    <div id="floating-direct-links" class="space-y-2"></div>
+    <button onclick="toggleFloatingContact(false); openConsultModal({ type: 'consultation', context: 'Швидка кнопка зв’язку на сайті' })" class="w-full py-2.5 px-3 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
+      Замовити консультацію
+    </button>
+  </div>
+
+  <button
+    id="floating-contact-trigger"
+    onclick="toggleFloatingContact()"
+    aria-haspopup="true"
+    aria-expanded="false"
+    aria-label="Зв'язатися з Євою Таран"
+    class="ml-auto px-4 h-12 rounded-full bg-burgundy text-ivory shadow-lg hover:bg-burgundy-hover hover:scale-105 active:scale-95 transition-all flex items-center gap-2 text-xs font-medium"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+    </svg>
+    <span class="hidden sm:inline">Консультація</span>
+  </button>
+</div>
+
+<!-- MOBILE BOTTOM STICKY ACTION BAR -->
+<nav aria-label="Швидка мобільна навігація" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory/80 backdrop-blur-xl border-t border-white/60 px-2 py-2">
+  <div class="grid grid-cols-3 gap-1.5 max-w-md mx-auto">
+    <button onclick="navigate('catalog')" class="py-2 px-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-charcoal hover:bg-sand/60 transition">
+      <svg class="w-4 h-4 text-forest" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+      </svg>
+      <span>Каталог</span>
+    </button>
+    <button onclick="navigate('care-finder')" class="py-2 px-2 rounded-xl bg-burgundy-soft flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-burgundy transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" />
+      </svg>
+      <span>Підбір догляду</span>
+    </button>
+    <button onclick="openConsultModal({ type: 'consultation', context: 'Мобільна панель зв’язку' })" class="py-2 px-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-charcoal hover:bg-sand/60 transition">
+      <svg class="w-4 h-4 text-burgundy" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+      </svg>
+      <span>Зв’язатися</span>
+    </button>
+  </div>
+</nav>
+
+<!-- BACK TO TOP BUTTON -->
+<button
+  id="back-to-top-btn"
+  onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+  aria-label="Повернутися вгору"
+  title="Вгору"
+  class="fixed bottom-[136px] lg:bottom-20 right-4 sm:right-6 z-40 w-10 h-10 rounded-full glass-card text-charcoal shadow-md hover:border-burgundy hover:text-burgundy flex items-center justify-center text-sm"
+>
+  ↑
+</button>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast-notification" role="status" aria-live="polite" class="hidden fixed bottom-20 lg:bottom-6 left-4 sm:left-6 z-50 max-w-sm bg-charcoal text-ivory px-4 py-3.5 rounded-xl shadow-lg border border-ivory/10 flex items-center gap-3 text-sm">
+  <span class="w-2 h-2 rounded-full bg-champagne shrink-0"></span>
+  <span id="toast-message">Повідомлення</span>
+</div>

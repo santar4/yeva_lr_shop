@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Помилка сервера (500) — Єва Таран{% endblock %}
+
+{% block content %}
+<section class="bg-paper-ivory min-h-[70vh] flex items-center justify-center px-4 py-32">
+  <div class="max-w-lg text-center space-y-4">
+    <p class="editorial-kicker text-burgundy justify-center">Помилка 500</p>
+    <h1 class="font-display text-4xl sm:text-5xl text-charcoal">Щось пішло не так</h1>
+    <p class="text-sm text-olive">Спробуйте оновити сторінку або повернутися на головну.</p>
+    <div class="pt-2">
+      <a href="{% url 'home' %}" class="inline-block px-6 py-3 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+        Повернутися на головну
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

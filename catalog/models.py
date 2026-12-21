@@ -1,0 +1,269 @@
+from cloudinary.models import CloudinaryField
+from django.db import models
+from django.urls import reverse
+
+
+class SiteSettings(models.Model):
+    owner_short_name = models.CharField('Коротке ім’я', max_length=120, default='Єва Таран')
+    owner_full_name = models.CharField('Повне ім’я', max_length=180, default='Єва Віталіївна Таран')
+    partner_status = models.CharField(
+        'Статус партнерства',
+        max_length=255,
+        default='Незалежна партнерка LR Health & Beauty в Україні за договором співпраці',
+    )
+    hero_portrait = CloudinaryField(
+        'Портрет Єви (Hero)',
+        folder='eva_lr_shop/brand',
+        blank=True,
+        null=True,
+    )
+    about_portrait = CloudinaryField(
+        'Портрет Єви (Про мене)',
+        folder='eva_lr_shop/brand',
+        blank=True,
+        null=True,
+    )
+    hero_background = CloudinaryField(
+        'Фон Секції 1 (Hero)',
+        folder='eva_lr_shop/backgrounds',
+        blank=True,
+        null=True,
+    )
+    partnership_background = CloudinaryField(
+        'Фон секції Партнерство',
+        folder='eva_lr_shop/backgrounds',
+        blank=True,
+        null=True,
+    )
+    footer_background = CloudinaryField(
+        'Фон футера (бізнес-зустріч)',
+        folder='eva_lr_shop/backgrounds',
+        blank=True,
+        null=True,
+    )
+    about_background = CloudinaryField(
+        'Фон секції Про мене',
+        folder='eva_lr_shop/backgrounds',
+        blank=True,
+        null=True,
+    )
+    blog_background = CloudinaryField(
+        'Фон секції Блог',
+        folder='eva_lr_shop/backgrounds',
+        blank=True,
+        null=True,
+    )
+    faq_background = CloudinaryField(
+        'Фон секції FAQ',
+        folder='eva_lr_shop/backgrounds',
+        blank=True,
+        null=True,
+    )
+    fop_registration_details = models.CharField('Реєстраційні реквізити ФОП', max_length=255, blank=True)
+    fop_registration_address = models.CharField('Юридична адреса', max_length=255, blank=True)
+    instagram_url = models.URLField('Instagram URL', blank=True)
+    instagram_handle = models.CharField('Instagram нік', max_length=100, blank=True)
+    tiktok_url = models.URLField('TikTok URL', blank=True)
+    tiktok_handle = models.CharField('TikTok нік', max_length=100, blank=True)
+    telegram_url = models.URLField('Telegram URL', blank=True)
+    telegram_handle = models.CharField('Telegram нік', max_length=100, blank=True)
+    email = models.EmailField('Email', blank=True)
+    phone = models.CharField('Телефон', max_length=50, blank=True)
+
+    class Meta:
+        verbose_name = 'Налаштування сайту'
+        verbose_name_plural = 'Налаштування сайту'
+
+    def __str__(self):
+        return self.owner_full_name
+
+
+class Category(models.Model):
+    slug = models.SlugField('Слаг', unique=True)
+    name = models.CharField('Назва', max_length=160)
+    description = models.TextField('Опис', blank=True)
+    accent = models.CharField('Акцент оформлення', max_length=32, default='ivory')
+    image = CloudinaryField('Зображення', folder='eva_lr_shop/categories', blank=True, null=True)
+    order = models.PositiveIntegerField('Порядок', default=0)
+    is_active = models.BooleanField('Активна', default=True)
+
+    class Meta:
+        ordering = ['order', 'name']
+        verbose_name = 'Категорія'
+        verbose_name_plural = 'Категорії'
+
+    def __str__(self):
+        return self.name
+
+
+class PromoCampaign(models.Model):
+    slug = models.SlugField('Слаг', unique=True)
+    title = models.CharField('Назва акції', max_length=180)
+    badge = models.CharField('Бейдж', max_length=80, blank=True)
+    description = models.TextField('Опис', blank=True)
+    is_active = models.BooleanField('Активна', default=True)
+
+    class Meta:
+        verbose_name = 'Акція'
+        verbose_name_plural = 'Акції'
+
+    def __str__(self):
+        return self.title
+
+
+class PromoBanner(models.Model):
+    AFTER_SECTION_CHOICES = [
+        ('hero', 'Після Hero'),
+        ('catalogPreview', 'Після вітрини каталогу'),
+        ('categories', 'Після категорій'),
+        ('aboutHome', 'Після блоку Про мене'),
+        ('reviews', 'Після відгуків'),
+        ('partnershipHome', 'Після блоку Партнерство'),
+        ('blog', 'Після блогу'),
+        ('faq', 'Після FAQ'),
+    ]
+
+    campaign = models.ForeignKey(
+        PromoCampaign,
+        on_delete=models.CASCADE,
+        related_name='banners',
+        verbose_name='Акція',
+    )
+    after_section = models.CharField('Після секції', max_length=40, choices=AFTER_SECTION_CHOICES)
+    tag = models.CharField('Мітка', max_length=80)
+    title = models.CharField('Заголовок', max_length=200)
+    subtitle = models.TextField('Підзаголовок', blank=True)
+    cta_label = models.CharField('Текст кнопки', max_length=120, default='Переглянути →')
+    image = CloudinaryField('Фонове фото', folder='eva_lr_shop/banners', blank=True, null=True)
+    is_enabled = models.BooleanField('Увімкнено', default=True)
+    order = models.PositiveIntegerField('Порядок', default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Акційний банер'
+        verbose_name_plural = 'Акційні банери'
+
+    def __str__(self):
+        return self.title
+
+
+class Product(models.Model):
+    slug = models.SlugField('Слаг', unique=True)
+    name = models.CharField('Назва', max_length=220)
+    series = models.CharField('Серія LR', max_length=120, blank=True)
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.PROTECT,
+        related_name='products',
+        verbose_name='Категорія',
+    )
+    promo_campaigns = models.ManyToManyField(
+        PromoCampaign,
+        blank=True,
+        related_name='products',
+        verbose_name='Акції',
+    )
+    purpose = models.CharField('Призначення', max_length=120, blank=True)
+    badge = models.CharField('Бейдж', max_length=60, blank=True)
+    sku = models.CharField('Артикул', max_length=60, blank=True)
+    price = models.DecimalField('Ціна', max_digits=10, decimal_places=2, null=True, blank=True)
+    volume = models.CharField('Об’єм / комплектація', max_length=80, blank=True)
+    country_of_origin = models.CharField('Країна виробництва', max_length=80, blank=True)
+    image = CloudinaryField('Основне фото', folder='eva_lr_shop/products', blank=True, null=True)
+    short_description = models.TextField('Короткий опис', blank=True)
+    description = models.TextField('Повний опис', blank=True)
+    ingredients = models.TextField('Склад (INCI)', blank=True)
+    usage = models.TextField('Спосіб використання', blank=True)
+    is_active = models.BooleanField('Активний', default=True)
+    order = models.PositiveIntegerField('Порядок', default=0)
+    created_at = models.DateTimeField('Створено', auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Товар'
+        verbose_name_plural = 'Товари'
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return reverse('product_detail', kwargs={'slug': self.slug})
+
+
+class ProductImage(models.Model):
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name='gallery_images',
+        verbose_name='Товар',
+    )
+    image = CloudinaryField('Фото галереї', folder='eva_lr_shop/products')
+    alt = models.CharField('Alt-текст', max_length=200, blank=True)
+    order = models.PositiveIntegerField('Порядок', default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Фото товару'
+        verbose_name_plural = 'Галерея товару'
+
+    def __str__(self):
+        return self.alt or f'{self.product.name} #{self.pk}'
+
+
+class ConsultationRequest(models.Model):
+    TOPIC_CHOICES = [
+        ('selection', 'Підбір продукції LR'),
+        ('product', 'Питання щодо товару'),
+        ('consultation', 'Персональна консультація'),
+        ('order', 'Питання щодо замовлення'),
+        ('partnership', 'Консультація щодо партнерства'),
+        ('other', 'Інший запит'),
+    ]
+    CHANNEL_CHOICES = [
+        ('instagram', 'Instagram Direct'),
+        ('telegram', 'Telegram'),
+        ('phone', 'Телефон'),
+    ]
+
+    topic = models.CharField('Тема', max_length=32, choices=TOPIC_CHOICES, default='consultation')
+    name = models.CharField('Ім’я', max_length=120)
+    channel = models.CharField('Спосіб зв’язку', max_length=20, choices=CHANNEL_CHOICES, default='instagram')
+    contact_value = models.CharField('Контакт', max_length=160)
+    note = models.TextField('Опис запиту', blank=True)
+    context = models.CharField('Контекст звернення', max_length=255, blank=True)
+    created_at = models.DateTimeField('Створено', auto_now_add=True)
+    is_processed = models.BooleanField('Опрацьовано', default=False)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Запит на консультацію'
+        verbose_name_plural = 'Запити на консультацію'
+
+    def __str__(self):
+        return f'{self.name} ({self.get_topic_display()})'
+
+
+class Review(models.Model):
+    author = models.CharField('Автор', max_length=120)
+    series = models.CharField('Серія або товар', max_length=160, blank=True)
+    review_type = models.CharField('Формат', max_length=60, default='Текст')
+    rating = models.PositiveSmallIntegerField('Оцінка', default=5)
+    text = models.TextField('Текст відгуку')
+    photo = CloudinaryField('Фото відгуку', folder='eva_lr_shop/reviews', blank=True, null=True)
+    video = CloudinaryField(
+        'Відео відгуку',
+        resource_type='video',
+        folder='eva_lr_shop/reviews',
+        blank=True,
+        null=True,
+    )
+    is_published = models.BooleanField('Опубліковано', default=False)
+    created_at = models.DateTimeField('Створено', auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Відгук'
+        verbose_name_plural = 'Відгуки'
+
+    def __str__(self):
+        return f'{self.author} — {self.series or "Відгук"}'
