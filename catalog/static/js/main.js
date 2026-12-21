@@ -1460,7 +1460,8 @@ function removeFromCart(productId) {
 
 function toggleWishlist(productId) {
   const idx = state.wishlist.indexOf(productId);
-  if (idx === -1) {
+  const nowSaved = idx === -1;
+  if (nowSaved) {
     state.wishlist.push(productId);
     showToast('Додано до списку обраного');
   } else {
@@ -1469,7 +1470,26 @@ function toggleWishlist(productId) {
   }
   persistDemoState();
   updateHeaderBadges();
-  renderApp();
+
+  if (state.currentPage === 'account' && state.accountTab === 'wishlist') {
+    renderApp();
+    return;
+  }
+
+  document.querySelectorAll(`[data-wishlist-btn="${productId}"]`).forEach(btn => {
+    const svg = btn.querySelector('svg');
+    if (svg) {
+      svg.setAttribute('fill', nowSaved ? 'currentColor' : 'none');
+      btn.classList.toggle('text-burgundy', nowSaved);
+      btn.classList.toggle('opacity-100', nowSaved);
+      btn.classList.toggle('text-charcoal', !nowSaved);
+      btn.classList.toggle('opacity-85', !nowSaved);
+    } else {
+      btn.classList.toggle('text-burgundy', nowSaved);
+      btn.classList.toggle('bg-burgundy-soft', nowSaved);
+      btn.classList.toggle('text-charcoal', !nowSaved);
+    }
+  });
 }
 
 function openCartDrawer() {
@@ -1835,7 +1855,7 @@ function renderProductCard(product, mode = 'grid') {
             </span>
           ` : ''}
 
-          <button onclick="toggleWishlist('${product.id}')" aria-label="Додати в обране" class="absolute top-2 right-2 z-10 w-10 h-10 sm:w-9 sm:h-9 rounded-[4px] bg-ivory/85 backdrop-blur-sm flex items-center justify-center transition ${isSaved ? 'text-burgundy opacity-100' : 'text-charcoal opacity-85 group-hover:opacity-100 hover:text-burgundy'}">
+          <button data-wishlist-btn="${product.id}" onclick="toggleWishlist('${product.id}')" aria-label="Додати в обране" class="absolute top-2 right-2 z-10 w-10 h-10 sm:w-9 sm:h-9 rounded-[4px] bg-ivory/85 backdrop-blur-sm flex items-center justify-center transition ${isSaved ? 'text-burgundy opacity-100' : 'text-charcoal opacity-85 group-hover:opacity-100 hover:text-burgundy'}">
             <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
             </svg>
@@ -2048,7 +2068,7 @@ function closeReviewModal() {
   unlockPageScroll();
 }
 
-function renderCatalogPage() {
+function getFilteredCatalogState() {
   const { search, category, promoCampaign, purpose, sort, viewMode } = state.catalog;
   const q = search.trim().toLowerCase();
 
@@ -2075,63 +2095,156 @@ function renderCatalogPage() {
 
   const activeCatObj = CATEGORIES.find(c => c.id === category) || CATEGORIES[0];
   const activePromoObj = category === 'promo' ? PROMO_CAMPAIGNS.find(c => c.id === promoCampaign) : null;
+  return { filtered, activeCatObj, activePromoObj, viewMode, category, promoCampaign };
+}
+
+function renderCatalogHeaderInner({ filtered, activeCatObj, activePromoObj, category }) {
+  return `
+    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-olive">
+      <button onclick="navigate('home')" class="hover:text-charcoal">Головна</button>
+      <span>/</span>
+      <button onclick="setCatalogFilter('category', 'all')" class="hover:text-charcoal ${category === 'all' ? 'text-charcoal font-bold' : ''}">Каталог</button>
+      ${category !== 'all' ? `<span>/</span><span class="text-burgundy font-bold">${activeCatObj.name}</span>` : ''}
+      ${activePromoObj ? `<span>/</span><span class="text-charcoal font-bold">${activePromoObj.title}</span>` : ''}
+    </div>
+
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+      <div>
+        <h1 class="font-display text-3xl sm:text-4xl text-charcoal">${activePromoObj ? activePromoObj.title : activeCatObj.name}</h1>
+        <p class="text-xs sm:text-sm text-olive mt-1.5 max-w-2xl">
+          ${activePromoObj ? activePromoObj.description : 'Пошук, фільтрація за призначенням та акційні підбірки продукції LR.'}
+        </p>
+      </div>
+      <div class="text-xs text-olive shrink-0">
+        Показано <strong class="text-charcoal tabular-nums">${filtered.length}</strong> із <strong class="text-charcoal tabular-nums">${PRODUCTS.length}</strong>
+      </div>
+    </div>
+  `;
+}
+
+function renderCatalogPromoBarInner({ category, promoCampaign, activePromoObj }) {
+  if (category !== 'promo') return '';
+  return `
+    <div class="bg-paper-sand rounded-[4px] p-4 mt-4 flex flex-wrap items-center justify-between gap-3 border border-charcoal/12">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[11px] uppercase tracking-[0.14em] font-bold text-burgundy mr-1">Акція:</span>
+        <button onclick="setCatalogFilter('promoCampaign', 'all')" class="px-3 py-1.5 rounded-[4px] text-xs font-bold transition ${promoCampaign === 'all' ? 'bg-burgundy text-ivory' : 'bg-paper-ivory text-charcoal border border-charcoal/15 hover:border-burgundy'}">
+          Усі акційні товари
+        </button>
+        ${PROMO_CAMPAIGNS.map(camp => `
+          <button onclick="setCatalogFilter('promoCampaign', '${camp.id}')" class="px-3 py-1.5 rounded-[4px] text-xs font-bold transition ${promoCampaign === camp.id ? 'bg-burgundy text-ivory' : 'bg-paper-ivory text-charcoal border border-charcoal/15 hover:border-burgundy'}">
+            ${camp.title}
+          </button>
+        `).join('')}
+      </div>
+      <button onclick="openConsultModal({ type: 'selection', context: 'Запит щодо акції: ${escapeHtml(activePromoObj ? activePromoObj.title : 'Акційні товари')}' })" class="text-xs font-bold text-burgundy underline underline-offset-4 hover:text-charcoal transition">
+        Уточнити деталі акції у Єви →
+      </button>
+    </div>
+  `;
+}
+
+function renderCatalogResultsInner({ filtered, viewMode }) {
+  if (filtered.length === 0) {
+    return `
+      <div class="my-10 p-8 rounded-[4px] bg-paper-sand border border-charcoal/12 text-center max-w-xl mx-auto space-y-4">
+        <h3 class="font-display text-2xl sm:text-3xl text-charcoal">За обраними параметрами товарів не знайдено</h3>
+        <p class="text-sm text-olive">
+          Спробуйте скинути фільтри або зверніться до Єви за консультацією.
+        </p>
+        <div class="pt-2 flex flex-wrap justify-center gap-3">
+          <button onclick="resetCatalogFilters()" class="px-5 py-2.5 rounded-[4px] bg-charcoal text-ivory text-xs uppercase tracking-wider font-bold hover:bg-burgundy transition">
+            Скинути фільтри
+          </button>
+          <button onclick="openConsultModal({ type: 'selection', context: 'Пошук позиції з порожньої видачі каталогу' })" class="px-5 py-2.5 rounded-[4px] border border-charcoal text-charcoal text-xs uppercase tracking-wider font-bold">
+            Запитати Єву
+          </button>
+        </div>
+      </div>
+    `;
+  }
+  return `
+    <div class="${viewMode === 'grid' ? 'grid grid-cols-2 lg:grid-cols-4 gap-x-3.5 sm:gap-x-5 gap-y-6 sm:gap-y-8' : 'border-t border-charcoal/15'}">
+      ${filtered.map(p => renderProductCard(p, viewMode)).join('')}
+    </div>
+  `;
+}
+
+function markLoadedImages(scope = document) {
+  scope.querySelectorAll('img.media-fade').forEach(img => {
+    if (img.complete && img.naturalWidth > 0) {
+      img.classList.add('is-loaded');
+    }
+  });
+}
+
+function updateCatalogInPlace() {
+  const resultsEl = document.getElementById('catalog-results');
+  if (!resultsEl) {
+    renderApp();
+    return;
+  }
+  const data = getFilteredCatalogState();
+  const headerEl = document.getElementById('catalog-header-meta');
+  const promoEl = document.getElementById('catalog-promo-bar');
+
+  if (headerEl) headerEl.innerHTML = renderCatalogHeaderInner(data);
+  if (promoEl) promoEl.innerHTML = renderCatalogPromoBarInner(data);
+  resultsEl.innerHTML = renderCatalogResultsInner(data);
+
+  document.querySelectorAll('[data-cat-btn]').forEach(btn => {
+    const isActive = btn.dataset.catBtn === data.category;
+    btn.classList.toggle('bg-charcoal', isActive);
+    btn.classList.toggle('text-ivory', isActive);
+    btn.classList.toggle('bg-paper-sand', !isActive);
+    btn.classList.toggle('text-charcoal', !isActive);
+  });
+
+  document.querySelectorAll('[data-view-btn]').forEach(btn => {
+    const isActive = btn.dataset.viewBtn === data.viewMode;
+    btn.classList.toggle('bg-charcoal', isActive);
+    btn.classList.toggle('text-ivory', isActive);
+    btn.classList.toggle('border-charcoal', isActive);
+    btn.classList.toggle('bg-ivory', !isActive);
+    btn.classList.toggle('border-charcoal/20', !isActive);
+    btn.classList.toggle('text-charcoal', !isActive);
+  });
+
+  resultsEl.querySelectorAll('[data-reveal]').forEach(el => {
+    el.classList.remove('reveal-pending');
+    el.classList.add('is-revealed');
+  });
+  markLoadedImages(resultsEl);
+}
+
+function renderCatalogPage() {
+  const { search, category, purpose, sort, viewMode } = state.catalog;
+  const data = getFilteredCatalogState();
   const purposes = ['all', 'Щоденний догляд', 'Очищення та догляд', 'Щоденний раціон', 'Живлення та догляд', 'Комплексний догляд'];
 
   return `
     <div class="page-view bg-paper-ivory min-h-[75vh]">
       <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pb-16 pt-6">
-        <div class="pb-6 mb-5 border-b border-charcoal/12 space-y-3">
-          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-olive">
-            <button onclick="navigate('home')" class="hover:text-charcoal">Головна</button>
-            <span>/</span>
-            <button onclick="setCatalogFilter('category', 'all')" class="hover:text-charcoal ${category === 'all' ? 'text-charcoal font-bold' : ''}">Каталог</button>
-            ${category !== 'all' ? `<span>/</span><span class="text-burgundy font-bold">${activeCatObj.name}</span>` : ''}
-            ${activePromoObj ? `<span>/</span><span class="text-charcoal font-bold">${activePromoObj.title}</span>` : ''}
-          </div>
-
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-            <div>
-              <h1 class="font-display text-3xl sm:text-4xl text-charcoal">${activePromoObj ? activePromoObj.title : activeCatObj.name}</h1>
-              <p class="text-xs sm:text-sm text-olive mt-1.5 max-w-2xl">
-                ${activePromoObj ? activePromoObj.description : 'Пошук, фільтрація за призначенням та акційні підбірки продукції LR.'}
-              </p>
-            </div>
-            <div class="text-xs text-olive shrink-0">
-              Показано <strong class="text-charcoal tabular-nums">${filtered.length}</strong> із <strong class="text-charcoal tabular-nums">${PRODUCTS.length}</strong>
-            </div>
-          </div>
+        <div id="catalog-header-meta" class="pb-6 mb-5 border-b border-charcoal/12 space-y-3">
+          ${renderCatalogHeaderInner(data)}
         </div>
 
-        <div class="-mx-4 px-4 sm:mx-0 sm:px-0 pb-4 border-b border-charcoal/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div id="catalog-category-bar" class="-mx-4 px-4 sm:mx-0 sm:px-0 pb-4 border-b border-charcoal/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
           ${CATEGORIES.map(c => `
-            <button onclick="setCatalogCategory('${c.id}')" class="min-h-[44px] px-3.5 py-2 rounded-[4px] text-xs font-bold whitespace-nowrap transition shrink-0 ${category === c.id ? 'bg-charcoal text-ivory' : 'bg-paper-sand text-charcoal hover:bg-burgundy-soft hover:text-burgundy'}">
+            <button data-cat-btn="${c.id}" onclick="setCatalogCategory('${c.id}')" class="min-h-[44px] px-3.5 py-2 rounded-[4px] text-xs font-bold whitespace-nowrap transition shrink-0 ${category === c.id ? 'bg-charcoal text-ivory' : 'bg-paper-sand text-charcoal hover:bg-burgundy-soft hover:text-burgundy'}">
               ${c.name}
             </button>
           `).join('')}
         </div>
 
-        ${category === 'promo' ? `
-          <div class="bg-paper-sand rounded-[4px] p-4 mt-4 flex flex-wrap items-center justify-between gap-3 border border-charcoal/12">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[11px] uppercase tracking-[0.14em] font-bold text-burgundy mr-1">Акція:</span>
-              <button onclick="setCatalogFilter('promoCampaign', 'all')" class="px-3 py-1.5 rounded-[4px] text-xs font-bold transition ${promoCampaign === 'all' ? 'bg-burgundy text-ivory' : 'bg-paper-ivory text-charcoal border border-charcoal/15 hover:border-burgundy'}">
-                Усі акційні товари
-              </button>
-              ${PROMO_CAMPAIGNS.map(camp => `
-                <button onclick="setCatalogFilter('promoCampaign', '${camp.id}')" class="px-3 py-1.5 rounded-[4px] text-xs font-bold transition ${promoCampaign === camp.id ? 'bg-burgundy text-ivory' : 'bg-paper-ivory text-charcoal border border-charcoal/15 hover:border-burgundy'}">
-                  ${camp.title}
-                </button>
-              `).join('')}
-            </div>
-            <button onclick="openConsultModal({ type: 'selection', context: 'Запит щодо акції: ${escapeHtml(activePromoObj ? activePromoObj.title : 'Акційні товари')}' })" class="text-xs font-bold text-burgundy underline underline-offset-4 hover:text-charcoal transition">
-              Уточнити деталі акції у Єви →
-            </button>
-          </div>
-        ` : ''}
+        <div id="catalog-promo-bar">
+          ${renderCatalogPromoBarInner(data)}
+        </div>
 
         <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
           <div class="md:col-span-5 relative">
             <input
+              id="catalog-search-input"
               type="text"
               value="${escapeHtml(search)}"
               oninput="setCatalogFilter('search', this.value)"
@@ -2144,14 +2257,14 @@ function renderCatalogPage() {
           </div>
 
           <div class="md:col-span-3">
-            <select onchange="setCatalogFilter('purpose', this.value)" class="w-full min-h-[44px] px-3 py-2.5 rounded-[4px] bg-ivory border border-charcoal/20 text-base sm:text-sm text-charcoal focus:outline-none focus:border-burgundy">
+            <select id="catalog-purpose-select" onchange="setCatalogFilter('purpose', this.value)" class="w-full min-h-[44px] px-3 py-2.5 rounded-[4px] bg-ivory border border-charcoal/20 text-base sm:text-sm text-charcoal focus:outline-none focus:border-burgundy">
               <option value="all" ${purpose === 'all' ? 'selected' : ''}>Призначення: Усі</option>
               ${purposes.filter(p => p !== 'all').map(p => `<option value="${p}" ${purpose === p ? 'selected' : ''}>${p}</option>`).join('')}
             </select>
           </div>
 
           <div class="md:col-span-2">
-            <select onchange="setCatalogFilter('sort', this.value)" class="w-full min-h-[44px] px-3 py-2.5 rounded-[4px] bg-ivory border border-charcoal/20 text-base sm:text-sm text-charcoal focus:outline-none focus:border-burgundy">
+            <select id="catalog-sort-select" onchange="setCatalogFilter('sort', this.value)" class="w-full min-h-[44px] px-3 py-2.5 rounded-[4px] bg-ivory border border-charcoal/20 text-base sm:text-sm text-charcoal focus:outline-none focus:border-burgundy">
               <option value="popular" ${sort === 'popular' ? 'selected' : ''}>За популярністю</option>
               <option value="new" ${sort === 'new' ? 'selected' : ''}>Спочатку новинки</option>
               <option value="name-asc" ${sort === 'name-asc' ? 'selected' : ''}>За назвою (А–Я)</option>
@@ -2159,31 +2272,14 @@ function renderCatalogPage() {
           </div>
 
           <div class="md:col-span-2 flex items-center justify-start md:justify-end gap-2">
-            <button onclick="setCatalogFilter('viewMode', 'grid')" aria-label="Сітка" class="min-h-[44px] px-3.5 py-2 rounded-[4px] border text-xs font-bold transition ${viewMode === 'grid' ? 'bg-charcoal text-ivory border-charcoal' : 'bg-ivory border-charcoal/20 text-charcoal'}">Сітка</button>
-            <button onclick="setCatalogFilter('viewMode', 'list')" aria-label="Список" class="min-h-[44px] px-3.5 py-2 rounded-[4px] border text-xs font-bold transition ${viewMode === 'list' ? 'bg-charcoal text-ivory border-charcoal' : 'bg-ivory border-charcoal/20 text-charcoal'}">Список</button>
+            <button data-view-btn="grid" onclick="setCatalogFilter('viewMode', 'grid')" aria-label="Сітка" class="min-h-[44px] px-3.5 py-2 rounded-[4px] border text-xs font-bold transition ${viewMode === 'grid' ? 'bg-charcoal text-ivory border-charcoal' : 'bg-ivory border-charcoal/20 text-charcoal'}">Сітка</button>
+            <button data-view-btn="list" onclick="setCatalogFilter('viewMode', 'list')" aria-label="Список" class="min-h-[44px] px-3.5 py-2 rounded-[4px] border text-xs font-bold transition ${viewMode === 'list' ? 'bg-charcoal text-ivory border-charcoal' : 'bg-ivory border-charcoal/20 text-charcoal'}">Список</button>
           </div>
         </div>
 
-        ${filtered.length === 0 ? `
-          <div class="my-10 p-8 rounded-[4px] bg-paper-sand border border-charcoal/12 text-center max-w-xl mx-auto space-y-4">
-            <h3 class="font-display text-2xl sm:text-3xl text-charcoal">За обраними параметрами товарів не знайдено</h3>
-            <p class="text-sm text-olive">
-              Спробуйте скинути фільтри або зверніться до Єви за консультацією.
-            </p>
-            <div class="pt-2 flex flex-wrap justify-center gap-3">
-              <button onclick="resetCatalogFilters()" class="px-5 py-2.5 rounded-[4px] bg-charcoal text-ivory text-xs uppercase tracking-wider font-bold hover:bg-burgundy transition">
-                Скинути фільтри
-              </button>
-              <button onclick="openConsultModal({ type: 'selection', context: 'Пошук позиції з порожньої видачі каталогу' })" class="px-5 py-2.5 rounded-[4px] border border-charcoal text-charcoal text-xs uppercase tracking-wider font-bold">
-                Запитати Єву
-              </button>
-            </div>
-          </div>
-        ` : `
-          <div class="${viewMode === 'grid' ? 'grid grid-cols-2 lg:grid-cols-4 gap-x-3.5 sm:gap-x-5 gap-y-6 sm:gap-y-8' : 'border-t border-charcoal/15'}">
-            ${filtered.map(p => renderProductCard(p, viewMode)).join('')}
-          </div>
-        `}
+        <div id="catalog-results">
+          ${renderCatalogResultsInner(data)}
+        </div>
       </div>
     </div>
   `;
@@ -2192,12 +2288,12 @@ function renderCatalogPage() {
 function setCatalogCategory(catId) {
   state.catalog.category = catId;
   if (catId !== 'promo') state.catalog.promoCampaign = 'all';
-  renderApp();
+  updateCatalogInPlace();
 }
 
 function setCatalogFilter(key, val) {
   state.catalog[key] = val;
-  renderApp();
+  updateCatalogInPlace();
 }
 
 function resetCatalogFilters() {
@@ -2205,7 +2301,11 @@ function resetCatalogFilters() {
   state.catalog.category = 'all';
   state.catalog.promoCampaign = 'all';
   state.catalog.purpose = 'all';
-  renderApp();
+  const searchInput = document.getElementById('catalog-search-input');
+  const purposeSelect = document.getElementById('catalog-purpose-select');
+  if (searchInput) searchInput.value = '';
+  if (purposeSelect) purposeSelect.value = 'all';
+  updateCatalogInPlace();
 }
 
 function renderProductPage() {
@@ -2272,7 +2372,7 @@ function renderProductPage() {
               const activeImg = gallery[state.selectedImageIndex] || product.imageUrl || '';
               return `
                 <div class="relative aspect-[4/4.3] rounded-md placeholder-art border border-hairline overflow-hidden">
-                  <div class="w-full h-full">
+                  <div id="product-main-image" class="w-full h-full">
                     ${getProductVisualHtml(product, false, activeImg)}
                   </div>
                   <div class="absolute top-4 inset-x-4 flex justify-between items-center pointer-events-none">
@@ -2285,6 +2385,7 @@ function renderProductPage() {
                     ${gallery.map((imgUrl, idx) => `
                       <button
                         type="button"
+                        data-thumb-idx="${idx}"
                         onclick="selectProductImage(${idx})"
                         aria-label="Ракурс ${idx + 1}"
                         class="aspect-[4/3] rounded-md overflow-hidden border-2 transition ${state.selectedImageIndex === idx ? 'border-burgundy shadow-sm' : 'border-hairline opacity-75 hover:opacity-100'}"
@@ -2323,7 +2424,7 @@ function renderProductPage() {
             <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <div class="inline-flex items-center justify-between sm:justify-start border border-hairline rounded-xl bg-ivory px-2">
                 <button onclick="changeProductQty(-1)" class="w-10 h-12 text-lg text-charcoal hover:text-burgundy">−</button>
-                <span class="w-10 text-center text-sm font-semibold tabular-nums">${state.productQty}</span>
+                <span id="product-qty-value" class="w-10 text-center text-sm font-semibold tabular-nums">${state.productQty}</span>
                 <button onclick="changeProductQty(1)" class="w-10 h-12 text-lg text-charcoal hover:text-burgundy">+</button>
               </div>
 
@@ -2331,7 +2432,7 @@ function renderProductPage() {
                 Додати до кошика
               </button>
 
-              <button onclick="toggleWishlist('${product.id}')" aria-label="В обране" class="p-3.5 rounded-xl border border-hairline bg-ivory hover:border-burgundy transition flex items-center justify-center ${isSaved ? 'text-burgundy bg-burgundy-soft' : 'text-charcoal'}">
+              <button data-wishlist-btn="${product.id}" onclick="toggleWishlist('${product.id}')" aria-label="В обране" class="p-3.5 rounded-xl border border-hairline bg-ivory hover:border-burgundy transition flex items-center justify-center ${isSaved ? 'text-burgundy bg-burgundy-soft' : 'text-charcoal'}">
                 ♥
               </button>
             </div>
@@ -2348,12 +2449,12 @@ function renderProductPage() {
             <div class="pt-4">
               <div class="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-1 sm:gap-2 border-b border-hairline overflow-x-auto no-scrollbar pb-px">
                 ${tabs.map(t => `
-                  <button onclick="setProductTab('${t.id}')" class="min-h-[44px] px-3.5 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition shrink-0 ${state.productTab === t.id ? 'border-burgundy text-burgundy' : 'border-transparent text-olive hover:text-charcoal'}">
+                  <button data-product-tab="${t.id}" onclick="setProductTab('${t.id}')" class="min-h-[44px] px-3.5 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition shrink-0 ${state.productTab === t.id ? 'border-burgundy text-burgundy' : 'border-transparent text-olive hover:text-charcoal'}">
                     ${t.label}
                   </button>
                 `).join('')}
               </div>
-              <div class="pt-5">${tabContent}</div>
+              <div id="product-tab-content" class="pt-5">${tabContent}</div>
             </div>
           </div>
         </div>
@@ -2369,19 +2470,79 @@ function renderProductPage() {
   `;
 }
 
+function renderProductTabContent(product, tabId) {
+  if (tabId === 'description') {
+    return `<p class="text-sm sm:text-base text-olive leading-relaxed">${product.description}</p>`;
+  }
+  if (tabId === 'specs') {
+    const displaySpecs = [...product.specs];
+    if (product.volume) displaySpecs.push(['Об’єм / комплектація', product.volume]);
+    if (product.countryOfOrigin) displaySpecs.push(['Країна виробництва', product.countryOfOrigin]);
+    return `
+      <div class="divide-y divide-hairline border-y border-hairline text-sm">
+        ${displaySpecs.map(([k, v]) => `
+          <div class="py-3 flex justify-between gap-4">
+            <span class="text-olive">${k}</span>
+            <span class="text-charcoal font-medium text-right">${v}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  if (tabId === 'ingredients') {
+    return `<div class="p-4 rounded-xl surface-card-parchment text-sm text-olive leading-relaxed">${product.ingredients || 'Офіційний склад (INCI) буде додано після імпорту актуального каталогу LR відповідно до маркування виробника.'}</div>`;
+  }
+  if (tabId === 'usage') {
+    return `<p class="text-sm sm:text-base text-olive leading-relaxed">${product.usage || 'Спосіб використання вказується відповідно до офіційної інструкції виробника на упаковці продукту.'}</p>`;
+  }
+  return `
+    <div class="p-5 rounded-2xl surface-card-parchment space-y-3">
+      <p class="text-sm text-charcoal font-medium">Відгуки клієнтів про «${escapeHtml(product.name)}»</p>
+      <p class="text-xs text-olive leading-relaxed">Підтверджені відгуки клієнтів з’являться тут після публікації за їхньою згодою. Усі нові відгуки проходять модерацію.</p>
+      <button onclick="openAddReviewModal()" class="px-4 py-2 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
+        + Залишити відгук
+      </button>
+    </div>
+  `;
+}
+
 function selectProductImage(idx) {
   state.selectedImageIndex = idx;
-  renderApp();
+  const product = PRODUCTS.find(p => p.id === state.selectedProductId) || PRODUCTS[0];
+  const mainBox = document.getElementById('product-main-image');
+  if (!mainBox || !product) return;
+  const gallery = (product.gallery && product.gallery.length > 0) ? product.gallery : (product.imageUrl ? [product.imageUrl] : []);
+  const activeImg = gallery[idx] || product.imageUrl || '';
+  mainBox.innerHTML = getProductVisualHtml(product, false, activeImg);
+  markLoadedImages(mainBox);
+  document.querySelectorAll('[data-thumb-idx]').forEach(btn => {
+    const isActive = Number(btn.dataset.thumbIdx) === idx;
+    btn.classList.toggle('border-burgundy', isActive);
+    btn.classList.toggle('shadow-sm', isActive);
+    btn.classList.toggle('border-hairline', !isActive);
+    btn.classList.toggle('opacity-75', !isActive);
+  });
 }
 
 function changeProductQty(delta) {
   state.productQty = Math.max(1, state.productQty + delta);
-  renderApp();
+  const qtyEl = document.getElementById('product-qty-value');
+  if (qtyEl) qtyEl.textContent = String(state.productQty);
 }
 
 function setProductTab(tabId) {
   state.productTab = tabId;
-  renderApp();
+  const product = PRODUCTS.find(p => p.id === state.selectedProductId) || PRODUCTS[0];
+  const box = document.getElementById('product-tab-content');
+  if (!box || !product) return;
+  box.innerHTML = renderProductTabContent(product, tabId);
+  document.querySelectorAll('[data-product-tab]').forEach(btn => {
+    const isActive = btn.dataset.productTab === tabId;
+    btn.classList.toggle('border-burgundy', isActive);
+    btn.classList.toggle('text-burgundy', isActive);
+    btn.classList.toggle('border-transparent', !isActive);
+    btn.classList.toggle('text-olive', !isActive);
+  });
 }
 
 function renderCheckoutPage() {
@@ -3191,6 +3352,7 @@ function renderApp() {
       root.innerHTML = typeof window.renderHomePage === 'function' ? window.renderHomePage() : renderCatalogPage();
   }
   initScrollMotion();
+  markLoadedImages(root);
   updateHeaderTheme();
 }
 
