@@ -93,8 +93,24 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 def _database_url():
-    for variable in ('DATABASE_URL', 'DATABASE_PUBLIC_URL', 'DATABASE_PRIVATE_URL'):
-        value = os.environ.get(variable, '').strip()
+    """
+    На Railway використовує внутрішній DATABASE_URL / DATABASE_PRIVATE_URL.
+    Локально (поза Railway), якщо DATABASE_URL вказує на *.railway.internal,
+    автоматично перемикається на DATABASE_PUBLIC_URL.
+    """
+    on_railway = bool(
+        os.environ.get('RAILWAY_ENVIRONMENT') or os.environ.get('RAILWAY_PROJECT_ID')
+    )
+    primary = os.environ.get('DATABASE_URL', '').strip()
+    public = os.environ.get('DATABASE_PUBLIC_URL', '').strip()
+    private = os.environ.get('DATABASE_PRIVATE_URL', '').strip()
+
+    if primary and not primary.startswith('${{'):
+        if not on_railway and '.railway.internal' in primary and public and not public.startswith('${{'):
+            return public
+        return primary
+
+    for value in (private, public) if on_railway else (public, private):
         if value and not value.startswith('${{'):
             return value
     return ''
@@ -103,7 +119,11 @@ def _database_url():
 database_url = _database_url()
 if database_url and dj_database_url is not None:
     DATABASES = {
-        'default': dj_database_url.parse(database_url, conn_max_age=600),
+        'default': dj_database_url.parse(
+            database_url,
+            conn_max_age=600,
+            conn_health_checks=True,
+        ),
     }
 else:
     DATABASES = {
@@ -150,9 +170,13 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
+_csrf_raw = os.environ.get(
+    'DJANGO_CSRF_TRUSTED_ORIGINS',
+    os.environ.get('CSRF_TRUSTED_ORIGINS', ''),
+)
 CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
-    for origin in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
+    origin.strip().rstrip('/')
+    for origin in _csrf_raw.split(',')
     if origin.strip()
 ]
 

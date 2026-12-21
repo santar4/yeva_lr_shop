@@ -126,6 +126,7 @@
 
       <form id="consult-form" onsubmit="submitConsultForm(event)" novalidate class="mt-4 space-y-4">
         <input type="hidden" id="consult-context" value="" />
+        <input type="text" id="consult-website" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
 
         <div>
           <label for="consult-type" class="block text-xs font-medium text-charcoal mb-1.5">Тема звернення *</label>
@@ -188,13 +189,16 @@
 
         <div>
           <label class="flex items-start gap-2.5 cursor-pointer text-xs text-olive">
-            <input id="consult-privacy" type="checkbox" checked class="mt-0.5 rounded border-hairline accent-[#8C4F52]" />
-            <span>Погоджуюся на обробку контактних даних для зворотного зв’язку від Єви Таран *</span>
+            <input id="consult-privacy" type="checkbox" class="mt-0.5 rounded border-hairline accent-[#8C4F52]" />
+            <span>Погоджуюся на обробку персональних даних для зворотного зв’язку від Єви Таран *</span>
           </label>
-          <p id="err-consult-privacy" class="hidden text-xs text-terracotta mt-1">Необхідна згода на обробку контактних даних</p>
+          <p id="err-consult-privacy" class="hidden text-xs text-terracotta mt-1">Необхідна згода на обробку персональних даних</p>
         </div>
 
-        <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+        <div id="consult-turnstile" class="cf-turnstile-slot"></div>
+        <p id="err-consult-server" class="hidden text-xs text-terracotta"></p>
+
+        <button id="consult-submit-btn" type="submit" class="w-full py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
           Надіслати запит на консультацію
         </button>
       </form>

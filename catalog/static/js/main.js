@@ -442,6 +442,88 @@ const PRODUCTS = [
   }
 ];
 
+const DB_DATA = (typeof window !== 'undefined' && window.EVA_CATALOG_DATA) ? window.EVA_CATALOG_DATA : null;
+
+function hydrateCatalogFromDb() {
+  if (!DB_DATA || !DB_DATA.fromDb) {
+    window.PRODUCTS = PRODUCTS;
+    return;
+  }
+  if (Array.isArray(DB_DATA.campaigns) && DB_DATA.campaigns.length > 0) {
+    PROMO_CAMPAIGNS.length = 0;
+    DB_DATA.campaigns.forEach(c => PROMO_CAMPAIGNS.push(c));
+  }
+  if (Array.isArray(DB_DATA.banners) && DB_DATA.banners.length > 0) {
+    PROMO_BANNERS.length = 0;
+    DB_DATA.banners.forEach(b => PROMO_BANNERS.push({
+      ...b,
+      imageUrl: cldUrl(b.imageUrl, 1400)
+    }));
+  }
+  if (Array.isArray(DB_DATA.categories) && DB_DATA.categories.length > 0) {
+    const fixedHeads = CATEGORIES.slice(0, 2);
+    CATEGORIES.length = 0;
+    fixedHeads.forEach(c => CATEGORIES.push(c));
+    DB_DATA.categories.forEach(c => CATEGORIES.push({
+      ...c,
+      imageUrl: cldUrl(c.imageUrl, 1000)
+    }));
+  }
+  if (Array.isArray(DB_DATA.products)) {
+    PRODUCTS.length = 0;
+    DB_DATA.products.forEach(p => PRODUCTS.push({
+      ...p,
+      imageUrl: cldUrl(p.imageUrl, 900),
+      gallery: (Array.isArray(p.gallery) ? p.gallery : []).map(u => cldUrl(u, 1100))
+    }));
+  }
+  if (Array.isArray(DB_DATA.reviews) && DB_DATA.reviews.length > 0) {
+    CLIENT_REVIEWS.length = 0;
+    DB_DATA.reviews.forEach(r => CLIENT_REVIEWS.push(r));
+  }
+  window.PRODUCTS = PRODUCTS;
+}
+
+function getCsrfToken() {
+  const meta = document.querySelector('meta[name="csrf-token"]');
+  if (meta && meta.content && meta.content !== 'NOTPROVIDED') return meta.content;
+  const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : '';
+}
+
+const turnstileWidgets = {};
+
+function mountTurnstile(containerId) {
+  const siteKey = window.EVA_TURNSTILE_SITE_KEY || '';
+  if (!siteKey) return;
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (typeof window.turnstile === 'undefined') {
+    setTimeout(() => mountTurnstile(containerId), 300);
+    return;
+  }
+  if (turnstileWidgets[containerId] !== undefined) {
+    try { window.turnstile.remove(turnstileWidgets[containerId]); } catch (e) {}
+  }
+  el.innerHTML = '';
+  turnstileWidgets[containerId] = window.turnstile.render(el, {
+    sitekey: siteKey,
+    theme: 'light'
+  });
+}
+
+function getTurnstileToken(containerId) {
+  if (!window.EVA_TURNSTILE_SITE_KEY) return '';
+  const widgetId = turnstileWidgets[containerId];
+  if (widgetId !== undefined && typeof window.turnstile !== 'undefined') {
+    return window.turnstile.getResponse(widgetId) || '';
+  }
+  const input = document.querySelector(`#${containerId} input[name="cf-turnstile-response"]`);
+  return input ? input.value : '';
+}
+
+hydrateCatalogFromDb();
+
 function formatProductPrice(product) {
   return product.price ? escapeHtml(product.price) : PRICE_PENDING_LABEL;
 }
@@ -1266,24 +1348,20 @@ function handleWindowScroll() {
   }
 }
 
-function toggleFaqAccordion(index) {
-  const items = document.querySelectorAll('.faq-item');
-  items.forEach((item, idx) => {
-    const btn = item.querySelector('.faq-trigger');
-    if (idx === index) {
-      const willOpen = !item.classList.contains('is-open');
-      item.classList.toggle('is-open', willOpen);
-      if (btn) btn.setAttribute('aria-expanded', String(willOpen));
-      state.activeFaqIndex = willOpen ? index : -1;
-    } else {
-      item.classList.remove('is-open');
-      if (btn) btn.setAttribute('aria-expanded', 'false');
-    }
-  });
-}
-
 function navigate(page, subParam = null, pushHistory = true) {
   closeAllOverlays();
+  const targetUrl = getUrlForPage(page, subParam);
+
+  // Якщо цільова сторінка має власний бандл JS/CSS (home.js або care_finder.js) і він не завантажений — реальний перехід по URL
+  if (page === 'home' && typeof window.renderHomePage !== 'function') {
+    window.location.href = targetUrl;
+    return;
+  }
+  if (page === 'care-finder' && typeof window.renderCareFinderPage !== 'function') {
+    window.location.href = targetUrl;
+    return;
+  }
+
   state.currentPage = page;
   if (page === 'account' && subParam) state.accountTab = subParam;
   if (page === 'catalog' && subParam) state.catalog.category = subParam;
@@ -1296,7 +1374,6 @@ function navigate(page, subParam = null, pushHistory = true) {
   renderApp();
 
   if (pushHistory && window.history && typeof window.history.pushState === 'function') {
-    const targetUrl = getUrlForPage(page, subParam);
     if (window.location.pathname + window.location.search !== targetUrl) {
       window.history.pushState({ page, subParam, productId: state.selectedProductId }, '', targetUrl);
     }
@@ -1499,8 +1576,10 @@ function openConsultModal(options = {}) {
   updateConsultChannelField();
   document.getElementById('consult-form-wrapper').classList.remove('hidden');
   document.getElementById('consult-success-state').classList.add('hidden');
+  document.getElementById('err-consult-server')?.classList.add('hidden');
 
   document.getElementById('consult-modal').classList.add('is-open');
+  mountTurnstile('consult-turnstile');
   setTimeout(() => document.getElementById('consult-name')?.focus(), 50);
 }
 
@@ -1509,13 +1588,19 @@ function closeConsultModal() {
   unlockPageScroll();
 }
 
-function submitConsultForm(e) {
+async function submitConsultForm(e) {
   e.preventDefault();
   const nameInput = document.getElementById('consult-name');
+  const typeSelect = document.getElementById('consult-type');
+  const noteInput = document.getElementById('consult-note');
+  const contextInput = document.getElementById('consult-context');
+  const honeypotInput = document.getElementById('consult-website');
   const channel = getSelectedRadioValue('consult-channel', 'instagram');
   const channelInput = document.getElementById(`consult-${channel}`);
   const channelErr = document.getElementById(`err-consult-${channel}`);
   const privacyInput = document.getElementById('consult-privacy');
+  const serverErr = document.getElementById('err-consult-server');
+  const submitBtn = document.getElementById('consult-submit-btn');
 
   let valid = true;
   if (!nameInput.value.trim()) {
@@ -1545,14 +1630,52 @@ function submitConsultForm(e) {
 
   if (!valid) return;
 
-  const successText = document.getElementById('consult-success-text');
-  if (successText) {
-    successText.innerHTML = `Обраний спосіб зв’язку: <strong class="text-charcoal">${CHANNEL_LABELS[channel]}</strong> (${escapeHtml(channelInput.value.trim())}). Це демонстрація форми прототипу — у робочій версії сайту запит надходитиме особисто Єві Таран.`;
-  }
+  if (serverErr) serverErr.classList.add('hidden');
+  if (submitBtn) submitBtn.disabled = true;
 
-  document.getElementById('consult-form-wrapper').classList.add('hidden');
-  document.getElementById('consult-success-state').classList.remove('hidden');
-  showToast(`Демо-запит сформовано (${CHANNEL_LABELS[channel]})`);
+  try {
+    const resp = await fetch('/api/consult/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCsrfToken()
+      },
+      body: JSON.stringify({
+        topic: typeSelect ? typeSelect.value : 'consultation',
+        name: nameInput.value.trim(),
+        channel,
+        contact_value: channelInput.value.trim(),
+        note: noteInput ? noteInput.value.trim() : '',
+        context: contextInput ? contextInput.value.trim() : '',
+        privacy_consent: true,
+        website: honeypotInput ? honeypotInput.value : '',
+        cf_turnstile_response: getTurnstileToken('consult-turnstile')
+      })
+    });
+    const res = await resp.json();
+    if (!resp.ok || !res.ok) {
+      if (serverErr) {
+        serverErr.textContent = res.error || 'Не вдалося надіслати запит. Спробуйте ще раз.';
+        serverErr.classList.remove('hidden');
+      }
+      return;
+    }
+
+    const successText = document.getElementById('consult-success-text');
+    if (successText) {
+      successText.innerHTML = `Запит збережено. Обраний спосіб зв’язку: <strong class="text-charcoal">${CHANNEL_LABELS[channel]}</strong> (${escapeHtml(channelInput.value.trim())}). Єва Таран зв’яжеться з вами особисто.`;
+    }
+    document.getElementById('consult-form-wrapper').classList.add('hidden');
+    document.getElementById('consult-success-state').classList.remove('hidden');
+    showToast(`Запит надіслано (${CHANNEL_LABELS[channel]})`);
+  } catch (err) {
+    if (serverErr) {
+      serverErr.textContent = 'Помилка з’єднання. Перевірте інтернет і спробуйте ще раз.';
+      serverErr.classList.remove('hidden');
+    }
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
 }
 
 function openQuickView(productId) {
@@ -1728,534 +1851,6 @@ function renderProductCard(product, mode = 'grid') {
   `;
 }
 
-function renderHomePage() {
-  const popularProducts = PRODUCTS.slice(0, 8);
-  const categoryBlocks = CATEGORIES.filter(c => c.id !== 'all' && c.id !== 'promo');
-  const hasReviews = CLIENT_REVIEWS.length > 0;
-  const currentSlide = hasReviews ? state.reviews.activeSlide % CLIENT_REVIEWS.length : 0;
-  const socialChannels = getConfiguredChannels().filter(c => c.id === 'instagram' || c.id === 'tiktok');
-
-  const blogPosts = [
-    { format: 'Огляд', tag: 'LR Aloe Via', title: 'З чого почати знайомство з лінійкою Aloe Via', image: DEMO_MEDIA.aloeSet },
-    { format: 'Рутина', tag: 'Вечірній догляд', title: 'Як я вибудовую базовий вечірній догляд', image: DEMO_MEDIA.ritual },
-    { format: 'Lifestyle', tag: 'Звички', title: 'Три прості щоденні звички турботи про шкіру', image: DEMO_MEDIA.faceSerum },
-    { format: 'Добірка', tag: 'Каталог', title: 'Як зорієнтуватися в основних категоріях LR', image: DEMO_MEDIA.botanicalOils },
-    { format: 'Консультація', tag: 'Підбір', title: 'Як проходить особистий підбір засобів зі мною', image: DEMO_MEDIA.bodyCare }
-  ];
-
-  const faqItems = [
-    {
-      q: 'Хто веде цей сайт і як відбувається підбір?',
-      a: 'Мене звати Єва Віталіївна Таран, я незалежна партнерка LR Health & Beauty в Україні за договором співпраці. Тут я представляю продукцію LR, допомагаю підібрати засоби під ваш запит, приймаю замовлення та консультую щодо партнерства.'
-    },
-    {
-      q: 'Як найзручніше зв’язатися для консультації?',
-      a: 'Залиште короткий запит у формі консультації й оберіть зручний канал: Instagram Direct, Telegram або телефонний дзвінок. Я зв’яжуся з вами особисто.'
-    },
-    {
-      q: 'Як перевіряється наявність і ціна продукції?',
-      a: 'Наявність та актуальна роздрібна вартість за каталогом LR уточнюються під час оформлення замовлення. У цьому прототипі кошик і кроки оформлення працюють у демонстраційному режимі.'
-    },
-    {
-      q: 'Чи реєструє форма на сторінці «Партнерство» автоматично?',
-      a: 'Ні, це форма запиту на особисту розмову зі мною. Жодної автоматичної реєстрації в LR на сайті не відбувається.'
-    }
-  ];
-
-  const catSpans = [
-    'lg:col-span-7',
-    'lg:col-span-5',
-    'lg:col-span-5',
-    'lg:col-span-7',
-    'lg:col-span-6',
-    'lg:col-span-6'
-  ];
-
-  return `
-    <div class="page-view">
-      <!-- 1. HERO SECTION -->
-      <section class="section-photo-bg scrim-dark border-b border-white/15 overflow-hidden" ${bgPhotoStyle('hero')}>
-        <div class="relative z-10 max-w-[1220px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-9 lg:py-10 space-y-4">
-          <div class="glass-card rounded-md p-5 sm:p-8 lg:p-9 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-            <div class="lg:col-span-7 space-y-4">
-              <p class="editorial-kicker text-burgundy">
-                Єва Таран · Незалежна партнерка LR Health & Beauty в Україні
-              </p>
-
-              <h1 class="font-display text-3xl sm:text-5xl lg:text-[48px] leading-[1.08] tracking-tight text-charcoal font-extrabold">
-                Догляд LR з <span class="italic text-burgundy">особистим підбором</span>
-              </h1>
-
-              <p class="text-sm sm:text-base text-charcoal/85 font-medium leading-relaxed max-w-xl">
-                Допомагаю обрати засоби LR під ваші щоденні потреби, проводжу особисті консультації, приймаю замовлення та розповідаю про партнерську модель.
-              </p>
-
-              <div class="pt-1 flex flex-wrap items-center gap-2 text-xs font-semibold text-charcoal/80">
-                <span>Оберіть потрібний розділ нижче або</span>
-                <button onclick="openConsultModal({ type: 'consultation', context: 'Швидкий запит із Hero' })" class="text-burgundy font-bold underline decoration-burgundy/60 underline-offset-4 hover:text-charcoal transition">
-                  замовте особисту консультацію →
-                </button>
-              </div>
-            </div>
-
-            <div class="lg:col-span-5">
-              <div class="h-[250px] sm:h-[290px] lg:h-[310px] w-full">
-                ${getEvaEditorialPortraitHtml('hero', { clean: true })}
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <button
-              type="button"
-              onclick="navigate('catalog')"
-              class="group glass-card rounded-md p-3.5 sm:p-4 text-left transition-all duration-300 hover:bg-burgundy hover:border-burgundy flex flex-col justify-between gap-2.5"
-            >
-              <div class="flex items-center justify-between gap-3">
-                <span class="w-9 h-9 rounded-[4px] bg-burgundy-soft text-burgundy group-hover:bg-ivory/20 group-hover:text-ivory flex items-center justify-center shrink-0 transition">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
-                  </svg>
-                </span>
-                <span class="text-charcoal group-hover:text-ivory group-hover:translate-x-1 font-bold text-sm transition">→</span>
-              </div>
-              <div class="min-w-0">
-                <h2 class="font-display text-lg sm:text-xl text-charcoal group-hover:text-ivory leading-tight truncate transition">Каталог продукції</h2>
-                <p class="text-xs text-charcoal/80 group-hover:text-ivory/90 font-medium mt-0.5 truncate">
-                  Обличчя, Aloe Vera, парфумерія та набори LR
-                </p>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onclick="navigate('care-finder')"
-              class="group glass-card rounded-md p-3.5 sm:p-4 text-left transition-all duration-300 hover:bg-burgundy hover:border-burgundy flex flex-col justify-between gap-2.5"
-            >
-              <div class="flex items-center justify-between gap-3">
-                <span class="w-9 h-9 rounded-[4px] bg-burgundy-soft text-burgundy group-hover:bg-ivory/20 group-hover:text-ivory flex items-center justify-center shrink-0 transition">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" />
-                  </svg>
-                </span>
-                <span class="text-charcoal group-hover:text-ivory group-hover:translate-x-1 font-bold text-sm transition">→</span>
-              </div>
-              <div class="min-w-0">
-                <h2 class="font-display text-lg sm:text-xl text-charcoal group-hover:text-ivory leading-tight truncate transition">Підбір догляду</h2>
-                <p class="text-xs text-charcoal/80 group-hover:text-ivory/90 font-medium mt-0.5 truncate">
-                  Короткий тест за 4 кроки під ваш запит
-                </p>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onclick="navigate('partnership')"
-              class="group glass-card rounded-md p-3.5 sm:p-4 text-left transition-all duration-300 hover:bg-burgundy hover:border-burgundy flex flex-col justify-between gap-2.5"
-            >
-              <div class="flex items-center justify-between gap-3">
-                <span class="w-9 h-9 rounded-[4px] bg-burgundy-soft text-burgundy group-hover:bg-ivory/20 group-hover:text-ivory flex items-center justify-center shrink-0 transition">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
-                  </svg>
-                </span>
-                <span class="text-charcoal group-hover:text-ivory group-hover:translate-x-1 font-bold text-sm transition">→</span>
-              </div>
-              <div class="min-w-0">
-                <h2 class="font-display text-lg sm:text-xl text-charcoal group-hover:text-ivory leading-tight truncate transition">Партнерство з LR</h2>
-                <p class="text-xs text-charcoal/80 group-hover:text-ivory/90 font-medium mt-0.5 truncate">
-                  Особиста консультація Єви про співпрацю
-                </p>
-              </div>
-            </button>
-          </div>
-        </div>
-      </section>
-      ${renderPromoBannersAfter('hero')}
-
-      <!-- 2. CATALOG SHOWCASE -->
-      <section class="bg-paper-ivory border-b border-charcoal/10 py-14 sm:py-16">
-        <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
-          <div data-reveal class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-charcoal/12">
-            <div>
-              <p class="editorial-kicker text-burgundy">Вітрина каталогу</p>
-              <h2 class="font-display text-3xl sm:text-4xl text-charcoal mt-1.5">Продукція LR Health & Beauty</h2>
-            </div>
-            <div class="flex flex-wrap items-center gap-5 text-xs sm:text-sm font-bold">
-              <button onclick="openPromoCatalog('all')" class="text-burgundy hover:text-charcoal transition">
-                Акційні пропозиції
-              </button>
-              <button onclick="navigate('catalog')" class="text-charcoal underline underline-offset-4 hover:text-burgundy transition">
-                Увесь каталог (${PRODUCTS.length}) →
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-8">
-            ${popularProducts.map(p => renderProductCard(p, 'grid')).join('')}
-          </div>
-        </div>
-      </section>
-      ${renderPromoBannersAfter('catalogPreview')}
-
-      <!-- 3. ASYMMETRIC LOOKBOOK CATEGORIES -->
-      <section class="bg-paper-sand border-b border-charcoal/10 py-14 sm:py-16">
-        <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
-          <div data-reveal class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-charcoal/12">
-            <div>
-              <p class="editorial-kicker text-forest">Асортимент</p>
-              <h2 class="font-display text-3xl sm:text-4xl text-charcoal mt-1.5">Категорії догляду та здоров'я</h2>
-            </div>
-            <button onclick="navigate('catalog')" class="text-xs sm:text-sm font-bold text-charcoal underline underline-offset-4 hover:text-burgundy transition self-start sm:self-auto">
-              Переглянути всі розділи →
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
-            ${categoryBlocks.map((cat, idx) => `
-              <div data-reveal onclick="navigate('catalog', '${cat.id}')" class="${catSpans[idx] || 'lg:col-span-6'} group relative cursor-pointer rounded-[4px] min-h-[195px] sm:min-h-[215px] overflow-hidden bg-charcoal">
-                <img
-                  src="${escapeHtml(cat.imageUrl)}"
-                  alt="${escapeHtml(cat.name)}"
-                  loading="lazy"
-                  onload="this.classList.add('is-loaded')"
-                  onerror="this.style.display='none'"
-                  class="media-fade absolute inset-0 w-full h-full object-cover group-hover:scale-[1.04] transition duration-700"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-[#181416]/85 via-[#181416]/25 to-transparent"></div>
-                <div class="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-end">
-                  <h3 class="font-display text-2xl sm:text-[26px] text-ivory leading-tight group-hover:text-champagne transition">${cat.name}</h3>
-                  <p class="text-xs text-ivory/80 font-medium mt-1 max-w-sm">${cat.desc}</p>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      </section>
-      ${renderPromoBannersAfter('categories')}
-
-      <!-- 4. ABOUT EVA -->
-      <section class="glass-photo-section border-b border-white/40 py-14 sm:py-16">
-        <img
-          src="${SECTION_BACKGROUNDS.aboutHome}"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          onerror="this.style.display='none'"
-          class="glass-photo-bg"
-        />
-        <div aria-hidden="true" class="glass-photo-scrim"></div>
-        <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
-          <div data-reveal class="glass-section-panel p-6 sm:p-9 lg:p-11 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div class="lg:col-span-5">
-              <div class="h-[310px] sm:h-[370px] w-full">
-                ${getEvaEditorialPortraitHtml('about-home', { clean: true, cropVariant: 'about' })}
-              </div>
-            </div>
-
-            <div class="lg:col-span-7 space-y-5">
-              <p class="editorial-kicker text-burgundy">Про мене</p>
-              <h2 class="font-display text-3xl sm:text-4xl text-charcoal leading-tight">
-                Мене звати Єва Таран. Я допомагаю обрати догляд без зайвих покупок.
-              </h2>
-              <p class="text-sm sm:text-base text-charcoal/85 font-medium leading-relaxed">
-                Я незалежна партнерка LR Health & Beauty в Україні за договором співпраці. Із продукцією LR я знайома ще з дитинства, тому раджу лише ті поєднання засобів, які справді підходять під щоденні задачі клієнта.
-              </p>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-4 border-t border-charcoal/20">
-                <div>
-                  <p class="font-bold text-sm text-charcoal">Особистий підбір</p>
-                  <p class="text-xs text-charcoal/80 font-medium mt-1 leading-relaxed">Підказую послідовність догляду під ваш тип шкіри та бюджет.</p>
-                </div>
-                <div>
-                  <p class="font-bold text-sm text-charcoal">Супровід замовлення</p>
-                  <p class="text-xs text-charcoal/80 font-medium mt-1 leading-relaxed">Уточнюю актуальну наявність і залишаюся на зв’язку після покупки.</p>
-                </div>
-                <div>
-                  <p class="font-bold text-sm text-charcoal">Зручний канал</p>
-                  <p class="text-xs text-charcoal/80 font-medium mt-1 leading-relaxed">Спілкуємося в Instagram Direct, Telegram або телефоном.</p>
-                </div>
-              </div>
-
-              <div class="pt-2 flex flex-wrap items-center gap-4">
-                <button onclick="openConsultModal({ type: 'consultation', context: 'Консультація з розділу Про мене' })" class="px-6 py-3 rounded-[5px] bg-charcoal text-ivory text-xs sm:text-sm font-bold hover:bg-burgundy transition">
-                  Замовити консультацію
-                </button>
-                <button onclick="navigate('about')" class="text-xs sm:text-sm font-bold text-charcoal underline underline-offset-4 hover:text-burgundy transition">
-                  Читати детальніше →
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      ${renderPromoBannersAfter('aboutHome')}
-
-      <!-- 5. CLIENT REVIEWS -->
-      <section id="reviews-section" class="bg-paper-sand border-b border-charcoal/10 py-14 sm:py-16">
-        <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 space-y-10">
-          <div data-reveal class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-charcoal/12">
-            <div>
-              <p class="editorial-kicker text-burgundy">Досвід клієнтів</p>
-              <h2 class="font-display text-3xl sm:text-4xl text-charcoal mt-1.5">Відгуки про консультації та догляд</h2>
-            </div>
-            <button onclick="openAddReviewModal()" class="px-5 py-2.5 rounded-[4px] border border-charcoal text-charcoal text-xs font-bold hover:bg-charcoal hover:text-ivory transition self-start sm:self-auto">
-              + Залишити відгук
-            </button>
-          </div>
-
-          ${hasReviews ? `
-            <div data-reveal class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-              ${FEATURED_VIDEO_REVIEW ? `
-                <div class="lg:col-span-5 flex flex-col justify-between space-y-3">
-                  <div onclick="openVideoReviewModal()" class="group relative aspect-[16/10] rounded-[4px] overflow-hidden cursor-pointer flex flex-col items-center justify-center p-5 text-center bg-charcoal">
-                    ${FEATURED_VIDEO_REVIEW.posterUrl ? `
-                      <img src="${escapeHtml(FEATURED_VIDEO_REVIEW.posterUrl)}" alt="${escapeHtml(FEATURED_VIDEO_REVIEW.title)}" loading="lazy" onload="this.classList.add('is-loaded')" onerror="this.style.display='none'" class="media-fade absolute inset-0 w-full h-full object-cover group-hover:scale-[1.04] transition duration-700" />
-                      <div class="absolute inset-0 bg-[#181416]/55"></div>
-                    ` : ''}
-                    <div class="relative z-10 w-12 h-12 rounded-full bg-ivory text-charcoal flex items-center justify-center shadow-md group-hover:bg-burgundy group-hover:text-ivory transition">
-                      <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-                    </div>
-                    <p class="relative z-10 text-xs font-bold text-ivory mt-3">${escapeHtml(FEATURED_VIDEO_REVIEW.title)}</p>
-                  </div>
-                  <div class="space-y-1">
-                    <div class="flex items-center justify-between text-xs text-olive font-semibold">
-                      <span class="font-bold text-charcoal">${escapeHtml(FEATURED_VIDEO_REVIEW.author)}</span>
-                      <span>${escapeHtml(FEATURED_VIDEO_REVIEW.series)}</span>
-                    </div>
-                    <p class="text-xs text-olive leading-relaxed">${escapeHtml(FEATURED_VIDEO_REVIEW.description)}</p>
-                  </div>
-                </div>
-              ` : ''}
-
-              <div
-                id="testimonial-carousel"
-                ontouchstart="handleCarouselTouchStart(event)"
-                ontouchend="handleCarouselTouchEnd(event)"
-                class="${FEATURED_VIDEO_REVIEW ? 'lg:col-span-7' : 'lg:col-span-12'} bg-paper-ivory rounded-[4px] border border-charcoal/12 p-6 sm:p-8 flex flex-col justify-between"
-              >
-                <div class="flex items-center justify-between gap-2 pb-3 border-b border-charcoal/10 text-[11px] uppercase tracking-[0.12em] text-olive font-bold">
-                  <span>${escapeHtml(CLIENT_REVIEWS[currentSlide].type || 'Відгук')}</span>
-                  <span class="tabular-nums text-charcoal">${currentSlide + 1} / ${CLIENT_REVIEWS.length}</span>
-                </div>
-
-                <div class="my-auto py-6 space-y-4">
-                  <p class="font-display text-xl sm:text-2xl text-charcoal leading-snug italic">
-                    «${escapeHtml(CLIENT_REVIEWS[currentSlide].text)}»
-                  </p>
-                  <div class="text-xs text-olive font-semibold">
-                    <strong class="text-charcoal">${escapeHtml(CLIENT_REVIEWS[currentSlide].author)}</strong>${CLIENT_REVIEWS[currentSlide].series ? ` · ${escapeHtml(CLIENT_REVIEWS[currentSlide].series)}` : ''}
-                  </div>
-                </div>
-
-                <div class="pt-4 border-t border-charcoal/10 flex items-center justify-between gap-4">
-                  <div class="flex items-center gap-2">
-                    ${CLIENT_REVIEWS.map((_, idx) => `
-                      <button onclick="setReviewSlide(${idx})" aria-label="Відгук ${idx + 1}" class="h-1.5 transition-all ${idx === currentSlide ? 'w-7 bg-burgundy' : 'w-2 bg-charcoal/25 hover:bg-charcoal/50'}"></button>
-                    `).join('')}
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <button onclick="stepReviewSlide(-1)" aria-label="Попередній відгук" class="w-9 h-9 rounded-[4px] border border-charcoal/20 hover:border-charcoal flex items-center justify-center text-charcoal font-bold transition">←</button>
-                    <button onclick="stepReviewSlide(1)" aria-label="Наступний відгук" class="w-9 h-9 rounded-[4px] border border-charcoal/20 hover:border-charcoal flex items-center justify-center text-charcoal font-bold transition">→</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ` : ''}
-
-          ${PHOTO_REVIEWS.length > 0 ? `
-            <div data-reveal class="pt-4 border-t border-charcoal/12 space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="font-display text-xl sm:text-2xl text-charcoal">Фото-відгуки</h3>
-                <span class="text-xs text-olive font-medium">Натисніть на кадр, щоб збільшити</span>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                ${PHOTO_REVIEWS.map(photo => `
-                  <button onclick="openPhotoLightbox('${escapeHtml(photo.label)}', '${escapeHtml(photo.caption || '')}', '${escapeHtml(photo.imageUrl || '')}')" class="group text-left space-y-2">
-                    <div class="aspect-[4/3] rounded-[4px] overflow-hidden bg-charcoal/10">
-                      ${photo.imageUrl ? `<img src="${escapeHtml(photo.imageUrl)}" alt="${escapeHtml(photo.label)}" loading="lazy" onload="this.classList.add('is-loaded')" onerror="this.style.display='none'" class="media-fade w-full h-full object-cover group-hover:scale-[1.04] transition duration-500" />` : ''}
-                    </div>
-                    <div>
-                      <p class="text-xs font-bold text-charcoal group-hover:text-burgundy transition">${escapeHtml(photo.label)}</p>
-                      ${photo.caption ? `<p class="text-[11px] text-olive">${escapeHtml(photo.caption)}</p>` : ''}
-                    </div>
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
-        </div>
-      </section>
-      ${renderPromoBannersAfter('reviews')}
-
-      <!-- 6. PARTNERSHIP STATEMENT -->
-      <section class="section-photo-bg scrim-dark py-16 sm:py-20" ${bgPhotoStyle('partnershipHome')}>
-        <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
-          <div data-reveal class="glass-dark text-ivory rounded-md p-7 sm:p-11 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div class="lg:col-span-8 space-y-4">
-              <p class="editorial-kicker text-champagne">Партнерство з LR</p>
-              <h2 class="font-display text-3xl sm:text-4xl lg:text-[42px] leading-tight">
-                Цікавить партнерська модель LR Health & Beauty?
-              </h2>
-              <p class="text-sm sm:text-base text-ivory/85 font-medium leading-relaxed max-w-2xl">
-                Як незалежна партнерка в Україні, я особисто розповідаю, як влаштована співпраця, знайомлю з асортиментом і ділюся підходом до навчання та підтримки.
-              </p>
-              <div class="pt-2 flex flex-wrap gap-3">
-                <button onclick="navigate('partnership')" class="px-6 py-3.5 rounded-[4px] bg-ivory text-charcoal text-xs sm:text-sm font-bold hover:bg-champagne transition">
-                  Дізнатися про партнерство
-                </button>
-                <button onclick="openConsultModal({ type: 'partnership', context: 'Консультація щодо партнерства з головної сторінки' })" class="px-6 py-3.5 rounded-[4px] border border-ivory/45 text-ivory text-xs sm:text-sm font-semibold hover:bg-ivory/15 transition">
-                  Запитати про партнерство
-                </button>
-              </div>
-            </div>
-
-            <div class="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-ivory/20 pt-6 lg:pt-0 lg:pl-8 space-y-4 text-sm">
-              <div>
-                <p class="font-bold text-champagne text-xs uppercase tracking-[0.14em]">Особиста розмова</p>
-                <p class="text-xs text-ivory/85 mt-1 leading-relaxed">Відповім на всі запитання без тиску й автоматичних реєстрацій.</p>
-              </div>
-              <div class="pt-4 border-t border-ivory/15">
-                <p class="font-bold text-champagne text-xs uppercase tracking-[0.14em]">Навчання та асортимент</p>
-                <p class="text-xs text-ivory/85 mt-1 leading-relaxed">Допоможу розібратися у продукції та перших кроках у партнерській діяльності.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      ${renderPromoBannersAfter('partnershipHome')}
-
-      <!-- 7. JOURNAL / BLOG -->
-      <section class="glass-photo-section border-b border-white/40 py-14 sm:py-16">
-        <img
-          src="${SECTION_BACKGROUNDS.blog}"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          onerror="this.style.display='none'"
-          class="glass-photo-bg"
-        />
-        <div aria-hidden="true" class="glass-photo-scrim"></div>
-        <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
-          <div data-reveal class="glass-section-panel p-6 sm:p-8 lg:p-10">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-charcoal/15">
-              <div>
-                <p class="editorial-kicker text-burgundy">Нотатки Єви</p>
-                <h2 class="font-display text-3xl sm:text-4xl text-charcoal mt-1.5">Огляди та щоденні звички</h2>
-              </div>
-              <div class="flex flex-wrap gap-3">
-                ${socialChannels.map(ch => `
-                  <a href="${escapeHtml(ch.href)}" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-bold text-burgundy underline underline-offset-4 hover:text-charcoal transition">
-                    ${escapeHtml(ch.label)} Єви ↗
-                  </a>
-                `).join('')}
-                <button onclick="openConsultModal({ type: 'consultation', context: 'Запит із блоку публікацій' })" class="text-xs sm:text-sm font-bold text-charcoal underline underline-offset-4 hover:text-burgundy transition">
-                  Запитати Єву →
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-              ${blogPosts.map(post => `
-                <article onclick="openPhotoLightbox('${escapeHtml(post.tag)}', '${escapeHtml(post.title)}', '${escapeHtml(post.image)}')" class="group cursor-pointer space-y-2.5">
-                  <div class="aspect-[4/4.2] rounded-[4px] overflow-hidden bg-[#E8E1D5]">
-                    <img
-                      src="${escapeHtml(post.image)}"
-                      alt="${escapeHtml(post.title)}"
-                      loading="lazy"
-                      onload="this.classList.add('is-loaded')"
-                      onerror="this.style.display='none'"
-                      class="media-fade w-full h-full object-cover group-hover:scale-[1.04] transition duration-700"
-                    />
-                  </div>
-                  <div class="space-y-1">
-                    <p class="text-[10px] uppercase tracking-[0.12em] text-burgundy font-bold">${post.format} · ${post.tag}</p>
-                    <h3 class="text-xs sm:text-sm font-bold text-charcoal leading-snug group-hover:text-burgundy transition line-clamp-2">${post.title}</h3>
-                  </div>
-                </article>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-      </section>
-      ${renderPromoBannersAfter('blog')}
-
-      <!-- 8. FAQ -->
-      <section class="glass-photo-section py-14 sm:py-16">
-        <img
-          src="${SECTION_BACKGROUNDS.faq}"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          onerror="this.style.display='none'"
-          class="glass-photo-bg"
-        />
-        <div aria-hidden="true" class="glass-photo-scrim"></div>
-        <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
-          <div data-reveal class="glass-section-panel p-6 sm:p-9 lg:p-11 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div class="lg:col-span-4 space-y-3">
-              <p class="editorial-kicker text-burgundy">Запитання</p>
-              <h2 class="font-display text-3xl sm:text-4xl text-charcoal leading-tight">Часті запитання</h2>
-              <p class="text-xs sm:text-sm text-charcoal/85 font-medium leading-relaxed">
-                Якщо не знайшли потрібної відповіді, напишіть мені напряму у зручному месенджері або замовте дзвінок.
-              </p>
-              <button onclick="openConsultModal({ type: 'consultation', context: 'Запитання з розділу FAQ' })" class="pt-1 text-xs sm:text-sm font-bold text-burgundy underline underline-offset-4 hover:text-charcoal transition">
-                Поставити запитання Єві →
-              </button>
-            </div>
-
-            <div class="lg:col-span-8 divide-y divide-charcoal/20 border-y border-charcoal/20">
-              ${faqItems.map((item, i) => {
-                const isOpen = state.activeFaqIndex === i;
-                return `
-                  <div class="faq-item py-5 ${isOpen ? 'is-open' : ''}">
-                    <button
-                      type="button"
-                      onclick="toggleFaqAccordion(${i})"
-                      aria-expanded="${isOpen}"
-                      class="faq-trigger w-full flex items-center justify-between gap-4 text-left font-bold text-charcoal text-sm sm:text-base hover:text-burgundy transition"
-                    >
-                      <span>${item.q}</span>
-                      <span class="faq-icon w-7 h-7 rounded-[4px] border border-charcoal/30 bg-ivory/70 flex items-center justify-center text-charcoal font-bold shrink-0">+</span>
-                    </button>
-                    <div class="faq-panel">
-                      <div class="faq-panel-inner">
-                        <p class="pt-3 text-xs sm:text-sm text-charcoal/85 font-medium leading-relaxed pr-8">${item.a}</p>
-                      </div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </div>
-      </section>
-      ${renderPromoBannersAfter('faq')}
-    </div>
-  `;
-}
-
-let touchStartX = 0;
-function handleCarouselTouchStart(e) {
-  touchStartX = e.changedTouches[0].screenX;
-}
-function handleCarouselTouchEnd(e) {
-  const diff = e.changedTouches[0].screenX - touchStartX;
-  if (Math.abs(diff) > 40) stepReviewSlide(diff < 0 ? 1 : -1);
-}
-
-function setReviewSlide(index) {
-  const total = Math.max(1, CLIENT_REVIEWS.length);
-  state.reviews.activeSlide = (index + total) % total;
-  renderApp();
-}
-
-function stepReviewSlide(delta) {
-  const total = Math.max(1, CLIENT_REVIEWS.length);
-  state.reviews.activeSlide = (state.reviews.activeSlide + delta + total) % total;
-  renderApp();
-}
-
 function openVideoReviewModal() {
   if (!FEATURED_VIDEO_REVIEW) return;
   closeAllOverlays();
@@ -2341,14 +1936,16 @@ function openAddReviewModal() {
           <img id="rev-photo-preview" alt="Прев’ю фото" class="h-24 w-24 object-cover rounded-xl border border-hairline" />
         </div>
 
+        <input type="text" id="rev-website" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
         <label class="flex items-start gap-2 text-xs text-olive cursor-pointer">
-          <input id="rev-consent" type="checkbox" checked class="mt-0.5 accent-[#8C4F52]" />
-          <span>Надаю згоду на публікацію відгуку після перевірки модератором *</span>
+          <input id="rev-consent" type="checkbox" class="mt-0.5 accent-[#8C4F52]" />
+          <span>Надаю згоду на обробку персональних даних і публікацію відгуку після перевірки модератором *</span>
         </label>
 
+        <div id="review-turnstile" class="cf-turnstile-slot"></div>
         <p id="rev-error-msg" class="hidden text-xs text-terracotta">Заповніть обов’язкові поля та підтвердіть згоду.</p>
 
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+        <button id="rev-submit-btn" type="submit" class="w-full py-3.5 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
           Надіслати відгук на модерацію
         </button>
       </form>
@@ -2356,15 +1953,15 @@ function openAddReviewModal() {
 
     <div id="review-moderation-success" class="hidden text-center py-6 space-y-3">
       <div class="w-12 h-12 rounded-full bg-sage text-forest mx-auto flex items-center justify-center font-bold">✓</div>
-      <span class="inline-block px-2.5 py-1 rounded-full bg-sand text-olive text-[11px] font-medium">Демонстрація форми прототипу</span>
-      <h4 class="font-display text-3xl text-charcoal">Відгук сформовано (демо)</h4>
+      <h4 class="font-display text-3xl text-charcoal">Відгук надіслано на модерацію</h4>
       <p class="text-sm text-olive max-w-md mx-auto">
-        У поточній версії прототипу відгук не надсилається на сервер і не публікується автоматично. На робочому сайті всі відгуки проходитимуть перевірку та публікуватимуться лише за згодою клієнта.
+        Дякуємо! Відгук збережено та буде опубліковано після перевірки модератором.
       </p>
       <button onclick="closeReviewModal()" class="px-6 py-2.5 rounded-xl border border-charcoal text-xs font-medium">Закрити</button>
     </div>
   `;
   modal.classList.add('is-open');
+  mountTurnstile('review-turnstile');
 }
 
 function previewReviewPhoto(input) {
@@ -2380,21 +1977,57 @@ function previewReviewPhoto(input) {
   }
 }
 
-function submitNewReviewDemo(e) {
+async function submitNewReviewDemo(e) {
   e.preventDefault();
   const author = document.getElementById('rev-author').value.trim();
   const product = document.getElementById('rev-product').value.trim();
   const text = document.getElementById('rev-text').value.trim();
+  const rating = document.getElementById('rev-rating')?.value || 5;
   const consent = document.getElementById('rev-consent').checked;
+  const honeypot = document.getElementById('rev-website')?.value || '';
   const err = document.getElementById('rev-error-msg');
+  const btn = document.getElementById('rev-submit-btn');
 
   if (!author || !product || !text || !consent) {
+    err.textContent = 'Заповніть обов’язкові поля та підтвердіть згоду.';
     err.classList.remove('hidden');
     return;
   }
   err.classList.add('hidden');
-  document.getElementById('review-form-box').classList.add('hidden');
-  document.getElementById('review-moderation-success').classList.remove('hidden');
+  if (btn) btn.disabled = true;
+
+  try {
+    const resp = await fetch('/api/reviews/submit/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCsrfToken()
+      },
+      body: JSON.stringify({
+        author,
+        series: product,
+        rating: parseInt(rating, 10) || 5,
+        text,
+        consent: true,
+        website: honeypot,
+        cf_turnstile_response: getTurnstileToken('review-turnstile')
+      })
+    });
+    const res = await resp.json();
+    if (!resp.ok || !res.ok) {
+      err.textContent = res.error || 'Не вдалося надіслати відгук.';
+      err.classList.remove('hidden');
+      return;
+    }
+    document.getElementById('review-form-box').classList.add('hidden');
+    document.getElementById('review-moderation-success').classList.remove('hidden');
+    showToast('Відгук надіслано на модерацію');
+  } catch (ex) {
+    err.textContent = 'Помилка з’єднання. Спробуйте ще раз.';
+    err.classList.remove('hidden');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 function closeReviewModal() {
@@ -3030,160 +2663,6 @@ function finalizeOrderDemo() {
   showToast('Демонстрацію оформлення завершено (реальне замовлення не створено)');
 }
 
-function renderCareFinderPage() {
-  const { step, need, skinType, goal, preferredCat } = state.quiz;
-
-  const recommended = PRODUCTS.filter(p =>
-    p.skinTypes.includes(skinType) && (p.goals.includes(goal) || p.category === preferredCat)
-  ).slice(0, 3);
-
-  const quizSummaryContext = `Результати тесту Підбір догляду: пріоритет=${need}, тип шкіри=${skinType}, ціль=${goal}, серія=${preferredCat}`;
-
-  return `
-    <div class="page-view section-photo-bg scrim-sage min-h-[80vh]" ${bgPhotoStyle('careFinderPage')}>
-      <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-8 py-12 sm:py-16">
-        <div class="glass-dark rounded-3xl p-6 sm:p-8 text-center max-w-2xl mx-auto space-y-3 mb-10 text-ivory">
-          <span class="inline-block px-3 py-1 rounded-full bg-ivory/15 border border-champagne/40 text-champagne text-xs font-bold">Персональний навігатор</span>
-          <h1 class="font-display text-4xl sm:text-5xl text-ivory">Інтерактивний підбір засобів LR</h1>
-          <p class="text-sm sm:text-base text-ivory/90 font-medium">
-            Дайте відповідь на 4 короткі запитання — система сформує стартову підбірку косметики або засобів для щоденного раціону.
-          </p>
-          <p class="text-[11px] text-ivory/75">Підбір має рекомендаційний характер і не є медичною діагностикою.</p>
-        </div>
-
-        ${step <= 4 ? `
-          <div class="surface-card-ivory rounded-3xl p-6 sm:p-10 space-y-8 shadow-xs">
-            <div class="flex items-center justify-between text-xs text-olive">
-              <span class="font-medium text-charcoal">Крок ${step} із 4</span>
-              <div class="w-44 h-2 rounded-full bg-sand overflow-hidden">
-                <div class="h-full bg-burgundy transition-all duration-300" style="width: ${step * 25}%"></div>
-              </div>
-            </div>
-
-            ${step === 1 ? `
-              <div class="space-y-4">
-                <h2 class="font-display text-2xl sm:text-3xl text-charcoal">1. Що для вас зараз у пріоритеті?</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  ${[
-                    ['face-care', 'Щоденний догляд за обличчям', 'Очищення, зволоження та захист шкіри'],
-                    ['body-aloe', 'Делікатний догляд для всієї родини', 'Універсальні засоби з Aloe Vera'],
-                    ['nutrition', 'Підтримка збалансованого раціону', 'Лінійка харчових продуктів Lifetakt'],
-                    ['gift-set', 'Готовий комплекс або подарунок', 'Продумані набори засобів в одній серії']
-                  ].map(([val, title, sub]) => `
-                    <button onclick="setQuizAnswer('need', '${val}')" class="p-4 rounded-2xl border text-left transition ${need === val ? 'bg-burgundy-soft border-burgundy' : 'bg-parchment/45 border-hairline hover:border-burgundy/50'}">
-                      <p class="font-medium text-charcoal text-sm">${title}</p>
-                      <p class="text-xs text-olive mt-1">${sub}</p>
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
-
-            ${step === 2 ? `
-              <div class="space-y-4">
-                <h2 class="font-display text-2xl sm:text-3xl text-charcoal">2. Як би ви описали свій тип шкіри?</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  ${[
-                    ['sensitive', 'Чутлива або схильна до почервоніння', 'Потребує м’яких заспокійливих формул'],
-                    ['dry', 'Суха, з відчуттям стягнутості', 'Потребує інтенсивного зволоження та живлення'],
-                    ['combo', 'Комбінована або нормальна', 'Важливий баланс очищення та легкої текстури'],
-                    ['oily', 'Схильна до жирного блиску', 'Потребує делікатного очищення без пересушування']
-                  ].map(([val, title, sub]) => `
-                    <button onclick="setQuizAnswer('skinType', '${val}')" class="p-4 rounded-2xl border text-left transition ${skinType === val ? 'bg-burgundy-soft border-burgundy' : 'bg-parchment/45 border-hairline hover:border-burgundy/50'}">
-                      <p class="font-medium text-charcoal text-sm">${title}</p>
-                      <p class="text-xs text-olive mt-1">${sub}</p>
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
-
-            ${step === 3 ? `
-              <div class="space-y-4">
-                <h2 class="font-display text-2xl sm:text-3xl text-charcoal">3. Яка головна ціль догляду зараз?</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  ${[
-                    ['hydration', 'Глибоке зволоження та комфорт'],
-                    ['cleansing', 'Якісне щоденне очищення шкіри'],
-                    ['antiage', 'Живлення та підтримка пружності'],
-                    ['soothing', 'Відновлення після вітру, сонця чи стресу']
-                  ].map(([val, title]) => `
-                    <button onclick="setQuizAnswer('goal', '${val}')" class="p-4 rounded-2xl border text-left transition ${goal === val ? 'bg-burgundy-soft border-burgundy' : 'bg-parchment/45 border-hairline hover:border-burgundy/50'}">
-                      <p class="font-medium text-charcoal text-sm">${title}</p>
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
-
-            ${step === 4 ? `
-              <div class="space-y-4">
-                <h2 class="font-display text-2xl sm:text-3xl text-charcoal">4. Яка категорія продукції LR вам найцікавіша?</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  ${[
-                    ['aloe-via', 'Серія LR Aloe Via'],
-                    ['zeitgard', 'Серія LR Zeitgard'],
-                    ['vitamins-5in1', 'Вітаміни, мінерали та 5в1 (LR Lifetakt)'],
-                    ['figuactiv', 'Програма LR Figuactiv Body Mission']
-                  ].map(([val, title]) => `
-                    <button onclick="setQuizAnswer('preferredCat', '${val}')" class="p-4 rounded-2xl border text-left transition ${preferredCat === val ? 'bg-burgundy-soft border-burgundy' : 'bg-parchment/45 border-hairline hover:border-burgundy/50'}">
-                      <p class="font-medium text-charcoal text-sm">${title}</p>
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
-
-            <div class="pt-4 border-t border-hairline flex items-center justify-between">
-              ${step > 1 ? `<button onclick="setQuizStep(${step - 1})" class="px-5 py-3 rounded-xl border border-hairline text-sm text-charcoal">← Попередній крок</button>` : '<div></div>'}
-              <button onclick="setQuizStep(${step + 1})" class="px-7 py-3.5 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
-                ${step === 4 ? 'Показати підбірку →' : 'Далі →'}
-              </button>
-            </div>
-          </div>
-        ` : `
-          <div class="space-y-8">
-            <div class="p-6 sm:p-8 rounded-3xl surface-card-blush flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <span class="text-xs uppercase tracking-wider text-burgundy font-semibold">Ваша персональна підбірка готова</span>
-                <h2 class="font-display text-3xl text-charcoal mt-1">Рекомендовані позиції LR під ваш запит</h2>
-              </div>
-              <button onclick="setQuizStep(1)" class="px-4 py-2.5 rounded-xl bg-ivory border border-hairline text-xs font-medium text-charcoal hover:border-burgundy self-start sm:self-auto">
-                Пройти тест заново
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              ${recommended.map(p => renderProductCard(p, 'grid')).join('')}
-            </div>
-
-            <div class="p-6 rounded-2xl surface-card-parchment flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <h3 class="font-display text-2xl text-charcoal">Хочете обговорити результати з Євою?</h3>
-                <p class="text-xs sm:text-sm text-olive mt-1">Я перегляну результати вашого підбору та допоможу обрати засоби відповідно до ваших потреб.</p>
-              </div>
-              <button onclick="openConsultModal({ type: 'selection', context: '${escapeHtml(quizSummaryContext)}' })" class="px-6 py-3.5 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition shrink-0">
-                Обговорити результати з Євою
-              </button>
-            </div>
-          </div>
-        `}
-      </div>
-    </div>
-  `;
-}
-
-function setQuizAnswer(field, val) {
-  state.quiz[field] = val;
-  persistDemoState();
-  renderApp();
-}
-
-function setQuizStep(step) {
-  state.quiz.step = step;
-  renderApp();
-}
-
 function renderAboutPage() {
   const ch = EVA_CONTACTS.channels;
   const legal = EVA_CONTACTS.legal;
@@ -3370,17 +2849,29 @@ function renderPartnershipPage() {
                 <p id="err-part-reason" class="hidden text-xs text-terracotta mt-1">Коротко опишіть ваше запитання</p>
               </div>
 
-              <button type="submit" class="w-full py-4 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+              <input type="text" id="part-website" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+              <div>
+                <label class="flex items-start gap-2.5 cursor-pointer text-xs text-olive">
+                  <input id="part-privacy" type="checkbox" class="mt-0.5 rounded border-hairline accent-[#8C4F52]" />
+                  <span>Погоджуюся на обробку персональних даних для зворотного зв’язку від Єви Таран *</span>
+                </label>
+                <p id="err-part-privacy" class="hidden text-xs text-terracotta mt-1">Необхідна згода на обробку персональних даних</p>
+              </div>
+
+              <div id="partner-turnstile" class="cf-turnstile-slot"></div>
+              <p id="err-part-server" class="hidden text-xs text-terracotta"></p>
+
+              <button id="part-submit-btn" type="submit" class="w-full py-4 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
                 Запитати про партнерство
               </button>
             </form>
 
             <div id="partner-success" class="hidden text-center py-8 space-y-3">
               <div class="w-12 h-12 rounded-full bg-moss/15 text-moss mx-auto flex items-center justify-center font-bold">✓</div>
-              <span class="inline-block px-2.5 py-1 rounded-full bg-sand text-olive text-[11px] font-medium">Демонстрація форми консультації</span>
-              <h3 class="font-display text-3xl text-charcoal">Запит на консультацію сформовано</h3>
+              <h3 class="font-display text-3xl text-charcoal">Запит на консультацію збережено</h3>
               <p id="partner-success-text" class="text-sm text-olive max-w-md mx-auto leading-relaxed">
-                Це демонстрація форми консультації в прототипі. Автоматична реєстрація партнера не відбувається — на робочому сайті Єва особисто зв’яжеться з вами обраним способом.
+                Автоматична реєстрація партнера не відбувається — Єва Таран особисто зв’яжеться з вами обраним способом.
               </p>
             </div>
           </div>
@@ -3402,10 +2893,15 @@ function updatePartnerChannelField() {
   });
 }
 
-function submitPartnerForm(e) {
+async function submitPartnerForm(e) {
   e.preventDefault();
   const channel = getSelectedRadioValue('partner-channel', 'instagram');
   const channelInput = document.getElementById(`part-${channel}`);
+  const privacyInput = document.getElementById('part-privacy');
+  const honeypotInput = document.getElementById('part-website');
+  const serverErr = document.getElementById('err-part-server');
+  const submitBtn = document.getElementById('part-submit-btn');
+
   const fields = [
     ['part-name', document.getElementById('part-name')],
     [`part-${channel}`, channelInput],
@@ -3423,16 +2919,60 @@ function submitPartnerForm(e) {
       err?.classList.add('hidden');
     }
   });
+  if (!privacyInput || !privacyInput.checked) {
+    document.getElementById('err-part-privacy')?.classList.remove('hidden');
+    valid = false;
+  } else {
+    document.getElementById('err-part-privacy')?.classList.add('hidden');
+  }
   if (!valid) return;
 
-  const successText = document.getElementById('partner-success-text');
-  if (successText) {
-    successText.innerHTML = `Обраний спосіб зв’язку: <strong class="text-charcoal">${CHANNEL_LABELS[channel]}</strong> (${escapeHtml(channelInput.value.trim())}). Це демонстрація форми консультації у прототипі — автоматичної реєстрації партнера в LR не відбувається.`;
-  }
+  if (serverErr) serverErr.classList.add('hidden');
+  if (submitBtn) submitBtn.disabled = true;
 
-  document.getElementById('partner-form').classList.add('hidden');
-  document.getElementById('partner-success').classList.remove('hidden');
-  showToast(`Демо-запит на консультацію сформовано (${CHANNEL_LABELS[channel]})`);
+  try {
+    const resp = await fetch('/api/consult/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCsrfToken()
+      },
+      body: JSON.stringify({
+        topic: 'partnership',
+        name: document.getElementById('part-name').value.trim(),
+        channel,
+        contact_value: channelInput.value.trim(),
+        note: document.getElementById('part-reason').value.trim(),
+        context: 'Сторінка Партнерство',
+        privacy_consent: true,
+        website: honeypotInput ? honeypotInput.value : '',
+        cf_turnstile_response: getTurnstileToken('partner-turnstile')
+      })
+    });
+    const res = await resp.json();
+    if (!resp.ok || !res.ok) {
+      if (serverErr) {
+        serverErr.textContent = res.error || 'Не вдалося надіслати запит.';
+        serverErr.classList.remove('hidden');
+      }
+      return;
+    }
+
+    const successText = document.getElementById('partner-success-text');
+    if (successText) {
+      successText.innerHTML = `Обраний спосіб зв’язку: <strong class="text-charcoal">${CHANNEL_LABELS[channel]}</strong> (${escapeHtml(channelInput.value.trim())}). Автоматичної реєстрації партнера в LR не відбувається — Єва зв’яжеться з вами особисто.`;
+    }
+    document.getElementById('partner-form').classList.add('hidden');
+    document.getElementById('partner-success').classList.remove('hidden');
+    showToast(`Запит на консультацію надіслано (${CHANNEL_LABELS[channel]})`);
+  } catch (ex) {
+    if (serverErr) {
+      serverErr.textContent = 'Помилка з’єднання. Спробуйте ще раз.';
+      serverErr.classList.remove('hidden');
+    }
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
 }
 
 function renderAccountPage() {
@@ -3622,13 +3162,14 @@ function renderApp() {
       root.innerHTML = renderCheckoutPage();
       break;
     case 'care-finder':
-      root.innerHTML = renderCareFinderPage();
+      root.innerHTML = typeof window.renderCareFinderPage === 'function' ? window.renderCareFinderPage() : '';
       break;
     case 'about':
       root.innerHTML = renderAboutPage();
       break;
     case 'partnership':
       root.innerHTML = renderPartnershipPage();
+      mountTurnstile('partner-turnstile');
       break;
     case 'account':
       root.innerHTML = renderAccountPage();
@@ -3637,7 +3178,7 @@ function renderApp() {
       root.innerHTML = renderDesignSystemPage();
       break;
     default:
-      root.innerHTML = renderHomePage();
+      root.innerHTML = typeof window.renderHomePage === 'function' ? window.renderHomePage() : renderCatalogPage();
   }
   initScrollMotion();
   updateHeaderTheme();

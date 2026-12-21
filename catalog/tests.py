@@ -1,6 +1,10 @@
-from django.test import TestCase
+import json
+
+from django.core.management import call_command
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from catalog.models import Category, ConsultationRequest, Product, Review
 from catalog.templatetags.cloudinary_extras import (
     cld,
     cld_bg,
@@ -35,6 +39,91 @@ class CatalogViewsTests(TestCase):
             reverse('product_detail', kwargs={'slug': 'lr-aloe-via-special-care'})
         )
         self.assertEqual(response.status_code, 200)
+
+    def test_page_specific_assets_split(self):
+        home_html = self.client.get(reverse('home')).content.decode('utf-8')
+        self.assertIn('css/home.css', home_html)
+        self.assertIn('js/home.js', home_html)
+        self.assertNotIn('js/care_finder.js', home_html)
+
+        cf_html = self.client.get(reverse('care_finder')).content.decode('utf-8')
+        self.assertIn('css/care_finder.css', cf_html)
+        self.assertIn('js/care_finder_tree.js', cf_html)
+        self.assertIn('js/care_finder.js', cf_html)
+        self.assertNotIn('js/home.js', cf_html)
+
+
+class SeedCatalogTests(TestCase):
+    def test_seed_catalog_idempotent(self):
+        call_command('seed_catalog')
+        call_command('seed_catalog')
+        self.assertEqual(Category.objects.filter(is_active=True).count(), 6)
+        self.assertEqual(Product.objects.filter(is_active=True).count(), 8)
+
+
+@override_settings(DEBUG=True, CLOUDFLARE_TURNSTILE_SECRET_KEY='')
+class SecureFormApiTests(TestCase):
+    def test_consult_requires_consent(self):
+        resp = self.client.post(
+            reverse('api_consult_submit'),
+            data=json.dumps({
+                'name': 'Олена',
+                'channel': 'instagram',
+                'contact_value': '@olena',
+                'privacy_consent': False,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(ConsultationRequest.objects.count(), 0)
+
+    def test_consult_rejects_honeypot(self):
+        resp = self.client.post(
+            reverse('api_consult_submit'),
+            data=json.dumps({
+                'name': 'Bot',
+                'channel': 'instagram',
+                'contact_value': '@bot',
+                'privacy_consent': True,
+                'website': 'https://spam.example',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(ConsultationRequest.objects.count(), 0)
+
+    def test_consult_saves_to_db(self):
+        resp = self.client.post(
+            reverse('api_consult_submit'),
+            data=json.dumps({
+                'topic': 'selection',
+                'name': 'Марія',
+                'channel': 'telegram',
+                'contact_value': '@mariia',
+                'note': 'Підбір догляду',
+                'privacy_consent': True,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(ConsultationRequest.objects.count(), 1)
+
+    def test_review_saves_unpublished(self):
+        resp = self.client.post(
+            reverse('api_review_submit'),
+            data=json.dumps({
+                'author': 'Ірина',
+                'series': 'LR Aloe Via',
+                'rating': 5,
+                'text': 'Дуже приємна консультація!',
+                'consent': True,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp.status_code, 200)
+        rev = Review.objects.first()
+        self.assertIsNotNone(rev)
+        self.assertFalse(rev.is_published)
 
 
 class CloudinaryFiltersTests(TestCase):

@@ -1,3 +1,12 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Єва Таран — незалежна партнерка LR Health & Beauty в Україні{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}" />
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/home.js' %}"></script>
+{% endblock %}

@@ -1,3 +1,13 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Інтерактивний підбір догляду — Єва Таран{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/care_finder.css' %}" />
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/care_finder_tree.js' %}"></script>
+<script src="{% static 'js/care_finder.js' %}"></script>
+{% endblock %}
