@@ -44,7 +44,10 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    for host in os.environ.get(
+        'DJANGO_ALLOWED_HOSTS',
+        'localhost,127.0.0.1,yeva-lr-shop.up.railway.app',
+    ).split(',')
     if host.strip()
 ]
 
@@ -172,7 +175,7 @@ SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
 _csrf_raw = os.environ.get(
     'DJANGO_CSRF_TRUSTED_ORIGINS',
-    os.environ.get('CSRF_TRUSTED_ORIGINS', ''),
+    os.environ.get('CSRF_TRUSTED_ORIGINS', 'https://yeva-lr-shop.up.railway.app'),
 )
 CSRF_TRUSTED_ORIGINS = [
     origin.strip().rstrip('/')
