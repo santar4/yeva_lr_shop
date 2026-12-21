@@ -160,3 +160,39 @@ class CloudinaryFiltersTests(TestCase):
         self.assertTrue(cld_mp4(self.SAMPLE_VID, 1000).endswith('.mp4'))
         self.assertIn('so_0,f_auto,', cld_poster(self.SAMPLE_VID, 1000))
         self.assertIn('du_8,fps_24,vc_h264,ac_none', cld_hero_mp4(self.SAMPLE_VID, 1280))
+
+
+class SeoAndAnalyticsTests(TestCase):
+    def test_seo_meta_canonical_og_and_json_ld(self):
+        call_command('seed_catalog')
+
+        home_html = self.client.get(reverse('home')).content.decode('utf-8')
+        self.assertIn('<meta name="description"', home_html)
+        self.assertIn('<link rel="canonical"', home_html)
+        self.assertIn('property="og:image"', home_html)
+        self.assertIn('res.cloudinary.com', home_html)
+        self.assertIn('application/ld+json', home_html)
+        self.assertIn('"@type": "Organization"', home_html)
+
+        product_html = self.client.get(
+            reverse('product_detail', kwargs={'slug': 'lr-aloe-via-special-care'})
+        ).content.decode('utf-8')
+        self.assertIn('LR Aloe Via', product_html)
+        self.assertIn('"@type": "Product"', product_html)
+        self.assertIn('property="og:type" content="product"', product_html)
+
+        checkout_html = self.client.get(reverse('checkout')).content.decode('utf-8')
+        self.assertIn('content="noindex, follow"', checkout_html)
+
+    @override_settings(GA4_MEASUREMENT_ID='', META_PIXEL_ID='')
+    def test_analytics_omitted_when_unconfigured(self):
+        html_text = self.client.get(reverse('home')).content.decode('utf-8')
+        self.assertNotIn('googletagmanager.com/gtag/js', html_text)
+        self.assertNotIn('connect.facebook.net/en_US/fbevents.js', html_text)
+
+    @override_settings(GA4_MEASUREMENT_ID='G-TEST123456', META_PIXEL_ID='1234567890')
+    def test_analytics_rendered_when_configured(self):
+        html_text = self.client.get(reverse('home')).content.decode('utf-8')
+        self.assertIn('G-TEST123456', html_text)
+        self.assertIn('anonymize_ip: true', html_text)
+        self.assertIn('1234567890', html_text)

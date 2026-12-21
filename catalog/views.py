@@ -5,17 +5,19 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_POST
 
-from .models import ConsultationRequest, Review
+from .models import ConsultationRequest, Product, Review
+from .seo import build_seo_context
 from .services.security import get_client_ip, is_rate_limited, verify_turnstile
 from .services.telegram import send_manager_notification
 
 
-def _render_page(request, template_name, initial_page, extra=None):
+def _render_page(request, template_name, initial_page, extra=None, product=None):
     context = {
         'initial_page': initial_page,
         'selected_product_id': '',
         'initial_category': request.GET.get('category', ''),
         'initial_tab': request.GET.get('tab', ''),
+        'seo': build_seo_context(request, initial_page, product=product),
     }
     if extra:
         context.update(extra)
@@ -31,11 +33,13 @@ def catalog_view(request):
 
 
 def product_detail(request, slug):
+    product_obj = Product.objects.select_related('category').filter(slug=slug, is_active=True).first()
     return _render_page(
         request,
         'product_detail.html',
         'product',
         extra={'selected_product_id': slug},
+        product=product_obj,
     )
 
 

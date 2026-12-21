@@ -1359,6 +1359,27 @@ function handleWindowScroll() {
   }
 }
 
+function trackAnalyticsPageView(page, targetUrl) {
+  // Суворе правило приватності: ніколи не передаємо відповіді Care Finder чи дані форм.
+  try {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'page_view', {
+        page_path: targetUrl,
+        page_title: document.title
+      });
+    }
+    if (typeof window.fbq === 'function') {
+      window.fbq('track', 'PageView');
+      if (page === 'product' && state.selectedProductId) {
+        window.fbq('track', 'ViewContent', {
+          content_type: 'product',
+          content_ids: [state.selectedProductId]
+        });
+      }
+    }
+  } catch (err) {}
+}
+
 function navigate(page, subParam = null, pushHistory = true) {
   closeAllOverlays();
   const targetUrl = getUrlForPage(page, subParam);
@@ -1389,6 +1410,7 @@ function navigate(page, subParam = null, pushHistory = true) {
       window.history.pushState({ page, subParam, productId: state.selectedProductId }, '', targetUrl);
     }
   }
+  trackAnalyticsPageView(page, targetUrl);
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

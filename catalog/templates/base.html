@@ -5,7 +5,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token }}" />
-  <title>{% block title %}Єва Таран — незалежна партнерка LR Health & Beauty в Україні{% endblock %}</title>
+  <title>{% block title %}{{ seo.title|default:"Єва Таран — незалежна партнерка LR Health & Beauty в Україні" }}{% endblock %}</title>
+  {% if seo %}
+  <meta name="description" content="{{ seo.description }}" />
+  <meta name="robots" content="{{ seo.robots }}" />
+  <link rel="canonical" href="{{ seo.canonical_url }}" />
+  <meta property="og:locale" content="uk_UA" />
+  <meta property="og:type" content="{{ seo.og_type }}" />
+  <meta property="og:site_name" content="{{ OWNER_SHORT_NAME }} · LR Health & Beauty" />
+  <meta property="og:title" content="{{ seo.title }}" />
+  <meta property="og:description" content="{{ seo.description }}" />
+  <meta property="og:url" content="{{ seo.canonical_url }}" />
+  <meta property="og:image" content="{{ seo.og_image }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ seo.title }}" />
+  <meta name="twitter:description" content="{{ seo.description }}" />
+  <meta name="twitter:image" content="{{ seo.og_image }}" />
+  <script type="application/ld+json">{{ seo.json_ld_json|safe }}</script>
+  {% endif %}
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,6 +34,26 @@
   <link rel="stylesheet" href="{% static 'css/tailwind.min.css' %}" />
   <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
   {% block extra_css %}{% endblock %}
+  {% if GA4_MEASUREMENT_ID %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ GA4_MEASUREMENT_ID|urlencode }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '{{ GA4_MEASUREMENT_ID|escapejs }}', { anonymize_ip: true, allow_google_signals: false });
+  </script>
+  {% endif %}
+  {% if META_PIXEL_ID %}
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '{{ META_PIXEL_ID|escapejs }}');
+    fbq('track', 'PageView');
+  </script>
+  {% endif %}
 </head>
 <body class="min-h-screen flex flex-col pb-20 lg:pb-0 selection:bg-burgundy selection:text-ivory">
 

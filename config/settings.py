@@ -213,3 +213,7 @@ TRUSTED_PROXY_COUNT = int(os.environ.get('TRUSTED_PROXY_COUNT', '1'))
 # Сповіщення менеджера в Telegram
 TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
 TELEGRAM_MANAGER_CHAT_ID = os.environ.get('TELEGRAM_MANAGER_CHAT_ID', '').strip()
+
+# Аналітика (підключається лише якщо задані ID; дані форм і Care Finder не передаються)
+GA4_MEASUREMENT_ID = os.environ.get('GA4_MEASUREMENT_ID', '').strip()
+META_PIXEL_ID = os.environ.get('META_PIXEL_ID', '').strip()

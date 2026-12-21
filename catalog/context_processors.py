@@ -45,6 +45,8 @@ def site_context(request):
         'SITE_URL': getattr(settings, 'SITE_URL', 'http://127.0.0.1:8000/'),
         'CLOUDINARY_CLOUD_NAME': getattr(settings, 'CLOUDINARY_CLOUD_NAME', ''),
         'TURNSTILE_SITE_KEY': getattr(settings, 'CLOUDFLARE_TURNSTILE_SITE_KEY', ''),
+        'GA4_MEASUREMENT_ID': getattr(settings, 'GA4_MEASUREMENT_ID', ''),
+        'META_PIXEL_ID': getattr(settings, 'META_PIXEL_ID', ''),
         'SITE_SETTINGS': site_settings,
         'FOOTER_BG_URL': footer_bg_url,
         'CLOUDINARY_OVERRIDES_JSON': json.dumps(overrides, ensure_ascii=False),
