@@ -2,9 +2,12 @@
 <footer id="footer-contacts" class="relative bg-[#1E1A1C] text-ivory border-t border-champagne/30 overflow-hidden isolate">
   <img
     src="{{ FOOTER_BG_URL|default:'https://res.cloudinary.com/delonpzna/image/upload/v1797703799/eva_lr_shop/backgrounds/lr-business-meeting.webp'|cld_bg:1600 }}"
+    srcset="{% cld_srcset FOOTER_BG_URL|default:'https://res.cloudinary.com/delonpzna/image/upload/v1797703799/eva_lr_shop/backgrounds/lr-business-meeting.webp' '640,1024,1600' %}"
+    sizes="100vw"
     alt=""
     aria-hidden="true"
     loading="lazy"
+    decoding="async"
     onerror="this.style.display='none'"
     class="pointer-events-none absolute -inset-4 w-[calc(100%+2rem)] h-[calc(100%+2rem)] object-cover blur-[6px] scale-105 opacity-45 z-0"
   />

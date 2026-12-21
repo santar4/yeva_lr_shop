@@ -232,8 +232,10 @@
                 <div data-reveal onclick="navigate('catalog', '${cat.id}')" class="${catSpans[idx] || 'lg:col-span-6'} group relative cursor-pointer rounded-[4px] min-h-[195px] sm:min-h-[215px] overflow-hidden bg-charcoal">
                   <img
                     src="${escapeHtml(cat.imageUrl)}"
+                    ${cldSrcset(cat.imageUrl, [480, 760, 1100]) ? `srcset="${escapeHtml(cldSrcset(cat.imageUrl, [480, 760, 1100]))}" sizes="(max-width: 639px) 94vw, (max-width: 1023px) 48vw, 55vw"` : ''}
                     alt="${escapeHtml(cat.name)}"
                     loading="lazy"
+                    decoding="async"
                     onload="this.classList.add('is-loaded')"
                     onerror="this.style.display='none'"
                     class="media-fade absolute inset-0 w-full h-full object-cover group-hover:scale-[1.04] transition duration-700"
@@ -391,7 +393,7 @@
                   ${PHOTO_REVIEWS.map(photo => `
                     <button onclick="openPhotoLightbox('${escapeHtml(photo.label)}', '${escapeHtml(photo.caption || '')}', '${escapeHtml(photo.imageUrl || '')}')" class="group text-left space-y-2">
                       <div class="aspect-[4/3] rounded-[4px] overflow-hidden bg-charcoal/10">
-                        ${photo.imageUrl ? `<img src="${escapeHtml(photo.imageUrl)}" alt="${escapeHtml(photo.label)}" loading="lazy" onload="this.classList.add('is-loaded')" onerror="this.style.display='none'" class="media-fade w-full h-full object-cover group-hover:scale-[1.04] transition duration-500" />` : ''}
+                        ${photo.imageUrl ? `<img src="${escapeHtml(photo.imageUrl)}" ${cldSrcset(photo.imageUrl, [320, 560, 800]) ? `srcset="${escapeHtml(cldSrcset(photo.imageUrl, [320, 560, 800]))}" sizes="(max-width: 639px) 46vw, 23vw"` : ''} alt="${escapeHtml(photo.label)}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none'" class="media-fade w-full h-full object-cover group-hover:scale-[1.04] transition duration-500" />` : ''}
                       </div>
                       <div>
                         <p class="text-xs font-bold text-charcoal group-hover:text-burgundy transition">${escapeHtml(photo.label)}</p>
@@ -479,8 +481,10 @@
                     <div class="aspect-[4/4.2] rounded-[4px] overflow-hidden bg-[#E8E1D5]">
                       <img
                         src="${escapeHtml(post.image)}"
+                        ${cldSrcset(post.image, [300, 520, 760]) ? `srcset="${escapeHtml(cldSrcset(post.image, [300, 520, 760]))}" sizes="(max-width: 639px) 46vw, (max-width: 1023px) 30vw, 19vw"` : ''}
                         alt="${escapeHtml(post.title)}"
                         loading="lazy"
+                        decoding="async"
                         onload="this.classList.add('is-loaded')"
                         onerror="this.style.display='none'"
                         class="media-fade w-full h-full object-cover group-hover:scale-[1.04] transition duration-700"

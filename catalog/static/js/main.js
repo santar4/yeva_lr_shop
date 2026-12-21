@@ -10,14 +10,19 @@ function cldUrl(url, width = 900, mode = 'default') {
   const normalized = String(url).replace(/^http:\/\//i, 'https://');
   const marker = '/upload/';
   if (!normalized.includes(marker)) return normalized;
-  if (/\/upload\/(?:[a-z]{1,3}_[^/]+)(?:,[a-z]{1,3}_[^/]+)*\//.test(normalized)) return normalized;
+  const cleanUrl = normalized.replace(/\/upload\/(?:[a-z]{1,3}_[^/]+)(?:,[a-z]{1,3}_[^/]+)*\//, marker);
   let transform = `f_auto,q_auto:good,c_limit,w_${width}`;
   if (mode === 'bg') {
     transform = `f_auto,q_auto:eco,c_limit,w_${width}`;
   } else if (mode === 'portrait') {
     transform = `f_auto,q_auto:good,c_fill,g_face,w_${width}`;
   }
-  return normalized.replace(marker, `${marker}${transform}/`);
+  return cleanUrl.replace(marker, `${marker}${transform}/`);
+}
+
+function cldSrcset(url, widths = [400, 700, 1000], mode = 'default') {
+  if (!url || !String(url).includes('/upload/')) return '';
+  return widths.map(w => `${cldUrl(url, w, mode)} ${w}w`).join(', ');
 }
 
 const CLD_ASSETS = {
@@ -695,11 +700,16 @@ function getProductVisualHtml(product, compact = false, customImageUrl = null) {
   `;
 
   if (imgSrc) {
+    const widths = compact ? [160, 320] : [360, 640, 960];
+    const sizesAttr = compact ? '96px' : '(max-width: 639px) 48vw, (max-width: 1023px) 45vw, 25vw';
+    const srcset = cldSrcset(imgSrc, widths);
     return `
       <img
         src="${escapeHtml(imgSrc)}"
+        ${srcset ? `srcset="${escapeHtml(srcset)}" sizes="${sizesAttr}"` : ''}
         alt="${escapeHtml(product ? product.name : 'Продукція догляду')}"
         loading="lazy"
+        decoding="async"
         onload="this.classList.add('is-loaded')"
         onerror="handleMediaFallback(this)"
         class="media-fade w-full h-full object-cover"
@@ -736,12 +746,17 @@ function getEvaEditorialPortraitHtml(variant = 'hero', options = {}) {
     const imgCropClass = options.cropVariant === 'about'
       ? 'w-full h-full object-cover object-center'
       : 'w-full h-full object-cover object-[50%_18%]';
+    const isHero = variant === 'hero';
+    const portraitSrcset = cldSrcset(portraitSrc, [420, 720, 1080], 'portrait');
     return `
       <div class="group relative w-full h-full select-none overflow-hidden rounded-[4px] border border-charcoal/12 bg-parchment/60">
         ${hasPhoto ? `
           <img
             src="${portraitSrc}"
+            ${portraitSrcset ? `srcset="${escapeHtml(portraitSrcset)}" sizes="(max-width: 1023px) 92vw, 42vw"` : ''}
             alt="Єва Таран — незалежна партнерка LR Health & Beauty в Україні"
+            ${isHero ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'}
+            decoding="async"
             class="${imgCropClass}"
           />
           <label for="${inputId}" class="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition duration-200 absolute top-3 right-3 z-20 px-3 py-1.5 rounded-[4px] glass-card text-[11px] font-bold text-charcoal hover:bg-burgundy hover:text-ivory cursor-pointer">
@@ -1741,8 +1756,10 @@ function renderPromoBannersAfter(sectionId) {
         >
           <img
             src="${escapeHtml(b.imageUrl)}"
+            ${cldSrcset(b.imageUrl, [640, 1024, 1400]) ? `srcset="${escapeHtml(cldSrcset(b.imageUrl, [640, 1024, 1400]))}" sizes="95vw"` : ''}
             alt="${escapeHtml(b.title)}"
             loading="lazy"
+            decoding="async"
             onload="this.classList.add('is-loaded')"
             onerror="this.style.display='none'"
             class="media-fade absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition duration-700"
@@ -2272,7 +2289,7 @@ function renderProductPage() {
                         aria-label="Ракурс ${idx + 1}"
                         class="aspect-[4/3] rounded-md overflow-hidden border-2 transition ${state.selectedImageIndex === idx ? 'border-burgundy shadow-sm' : 'border-hairline opacity-75 hover:opacity-100'}"
                       >
-                        <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(product.name)} — ракурс ${idx + 1}" loading="lazy" onload="this.classList.add('is-loaded')" onerror="this.style.display='none'" class="media-fade w-full h-full object-cover" />
+                        <img src="${escapeHtml(imgUrl)}" ${cldSrcset(imgUrl, [240, 480]) ? `srcset="${escapeHtml(cldSrcset(imgUrl, [240, 480]))}" sizes="30vw"` : ''} alt="${escapeHtml(product.name)} — ракурс ${idx + 1}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none'" class="media-fade w-full h-full object-cover" />
                       </button>
                     `).join('')}
                   </div>
