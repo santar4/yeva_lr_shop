@@ -2216,20 +2216,25 @@ function updateCatalogInPlace() {
 
   document.querySelectorAll('[data-cat-btn]').forEach(btn => {
     const isActive = btn.dataset.catBtn === data.category;
-    btn.classList.toggle('bg-charcoal', isActive);
+    btn.classList.toggle('bg-burgundy', isActive);
     btn.classList.toggle('text-ivory', isActive);
+    btn.classList.toggle('hover:bg-burgundy-hover', isActive);
     btn.classList.toggle('bg-paper-sand', !isActive);
     btn.classList.toggle('text-charcoal', !isActive);
+    btn.classList.toggle('hover:bg-burgundy-soft', !isActive);
+    btn.classList.toggle('hover:text-burgundy', !isActive);
   });
 
   document.querySelectorAll('[data-view-btn]').forEach(btn => {
     const isActive = btn.dataset.viewBtn === data.viewMode;
-    btn.classList.toggle('bg-charcoal', isActive);
+    btn.classList.toggle('bg-burgundy', isActive);
     btn.classList.toggle('text-ivory', isActive);
-    btn.classList.toggle('border-charcoal', isActive);
+    btn.classList.toggle('border-burgundy', isActive);
     btn.classList.toggle('bg-ivory', !isActive);
     btn.classList.toggle('border-charcoal/20', !isActive);
     btn.classList.toggle('text-charcoal', !isActive);
+    btn.classList.toggle('hover:border-burgundy', !isActive);
+    btn.classList.toggle('hover:text-burgundy', !isActive);
   });
 
   resultsEl.querySelectorAll('[data-reveal]').forEach(el => {
@@ -2253,7 +2258,7 @@ function renderCatalogPage() {
 
         <div id="catalog-category-bar" class="-mx-4 px-4 sm:mx-0 sm:px-0 pb-4 border-b border-charcoal/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
           ${CATEGORIES.map(c => `
-            <button data-cat-btn="${c.id}" onclick="setCatalogCategory('${c.id}')" class="min-h-[44px] px-3.5 py-2 rounded-[4px] text-xs font-bold whitespace-nowrap transition shrink-0 ${category === c.id ? 'bg-charcoal text-ivory' : 'bg-paper-sand text-charcoal hover:bg-burgundy-soft hover:text-burgundy'}">
+            <button data-cat-btn="${c.id}" onclick="setCatalogCategory('${c.id}')" class="min-h-[44px] px-3.5 py-2 rounded-[4px] text-xs font-bold whitespace-nowrap transition shrink-0 ${category === c.id ? 'bg-burgundy text-ivory hover:bg-burgundy-hover' : 'bg-paper-sand text-charcoal hover:bg-burgundy-soft hover:text-burgundy'}">
               ${c.name}
             </button>
           `).join('')}
@@ -2294,8 +2299,8 @@ function renderCatalogPage() {
           </div>
 
           <div class="md:col-span-2 flex items-center justify-start md:justify-end gap-2">
-            <button data-view-btn="grid" onclick="setCatalogFilter('viewMode', 'grid')" aria-label="Сітка" class="min-h-[44px] px-3.5 py-2 rounded-[4px] border text-xs font-bold transition ${viewMode === 'grid' ? 'bg-charcoal text-ivory border-charcoal' : 'bg-ivory border-charcoal/20 text-charcoal'}">Сітка</button>
-            <button data-view-btn="list" onclick="setCatalogFilter('viewMode', 'list')" aria-label="Список" class="min-h-[44px] px-3.5 py-2 rounded-[4px] border text-xs font-bold transition ${viewMode === 'list' ? 'bg-charcoal text-ivory border-charcoal' : 'bg-ivory border-charcoal/20 text-charcoal'}">Список</button>
+            <button data-view-btn="grid" onclick="setCatalogFilter('viewMode', 'grid')" aria-label="Сітка" class="min-h-[44px] px-3.5 py-2 rounded-[4px] border text-xs font-bold transition ${viewMode === 'grid' ? 'bg-burgundy text-ivory border-burgundy' : 'bg-ivory border-charcoal/20 text-charcoal hover:border-burgundy hover:text-burgundy'}">Сітка</button>
+            <button data-view-btn="list" onclick="setCatalogFilter('viewMode', 'list')" aria-label="Список" class="min-h-[44px] px-3.5 py-2 rounded-[4px] border text-xs font-bold transition ${viewMode === 'list' ? 'bg-burgundy text-ivory border-burgundy' : 'bg-ivory border-charcoal/20 text-charcoal hover:border-burgundy hover:text-burgundy'}">Список</button>
           </div>
         </div>
 
