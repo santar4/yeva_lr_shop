@@ -714,6 +714,156 @@ window.CARE_FINDER_TREE = {
             }
           ]
         }
+      },
+      {
+        id: 'gift-set',
+        title: 'Готовий набір або подарунок',
+        subtitle: 'Комплексні підбірки LR для себе, близьких або родини',
+        next: {
+          question: 'Для кого підбираєте набір?',
+          options: [
+            {
+              id: 'for-self',
+              title: 'Для себе',
+              subtitle: 'Готове поєднання засобів без довгого пошуку',
+              next: {
+                question: 'Який напрям набору ближчий?',
+                options: [
+                  {
+                    id: 'skin-set',
+                    title: 'Догляд за шкірою',
+                    subtitle: 'Серії LR Aloe Via та LR Zeitgard',
+                    next: {
+                      question: 'Який обсяг набору вам зручніший?',
+                      options: [
+                        {
+                          id: 'compact',
+                          title: 'Компактний набір',
+                          subtitle: 'Базовий догляд з алое',
+                          result: {
+                            slugs: ['lr-aloe-via-special-care'],
+                            requiresDisclaimer: false,
+                            reason: 'Компактний базовий набір LR Aloe Via для знайомства з доглядом LR.'
+                          }
+                        },
+                        {
+                          id: 'complete',
+                          title: 'Розширений догляд',
+                          subtitle: 'Догляд з алое + лінійка для обличчя LR Zeitgard',
+                          result: {
+                            slugs: ['lr-aloe-via-special-care', 'lr-zeitgard-face'],
+                            requiresDisclaimer: false,
+                            reason: 'Поєднання базового набору LR Aloe Via та засобів догляду за обличчям LR Zeitgard.'
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    id: 'care-and-ration',
+                    title: 'Догляд + щоденний раціон',
+                    subtitle: 'Поєднання косметики та позицій LR Lifetakt',
+                    next: {
+                      question: 'Який формат набору краще підходить?',
+                      options: [
+                        {
+                          id: 'beauty-duo',
+                          title: 'Обличчя + Еліксир 5в1',
+                          subtitle: 'Дві популярні позиції для щоденної рутини',
+                          result: {
+                            slugs: ['lr-zeitgard-face', 'lr-lifetakt-beauty-elixir'],
+                            requiresDisclaimer: true,
+                            reason: 'Поєднання догляду за обличчям LR Zeitgard та питних ампул LR Lifetakt 5in1 Beauty Elixir.'
+                          }
+                        },
+                        {
+                          id: 'full-trio',
+                          title: 'Комплекс із 3 позицій',
+                          subtitle: 'Догляд з алое, обличчя та 5in1 Beauty Elixir',
+                          result: {
+                            slugs: ['lr-aloe-via-special-care', 'lr-zeitgard-face', 'lr-lifetakt-beauty-elixir'],
+                            requiresDisclaimer: true,
+                            reason: 'Комплексна підбірка для щоденного догляду та доповнення б’юті-раціону.'
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              id: 'as-gift',
+              title: 'На подарунок',
+              subtitle: 'Універсальні набори, які легко подарувати',
+              next: {
+                question: 'Який характер подарунка шукаєте?',
+                options: [
+                  {
+                    id: 'universal-care',
+                    title: 'Універсальний догляд для кожного',
+                    subtitle: 'Без прив’язки до складних індивідуальних нюансів',
+                    next: {
+                      question: 'Який масштаб подарунка плануєте?',
+                      options: [
+                        {
+                          id: 'gift-base',
+                          title: 'Один готовий набір',
+                          subtitle: 'Набір LR Aloe Via у подарунковому форматі',
+                          result: {
+                            slugs: ['lr-aloe-via-special-care'],
+                            requiresDisclaimer: false,
+                            reason: 'Універсальний подарунковий варіант — базовий набір догляду LR Aloe Via.'
+                          }
+                        },
+                        {
+                          id: 'gift-extended',
+                          title: 'Подарунковий комплект (2 позиції)',
+                          subtitle: 'Набір LR Aloe Via + догляд для обличчя LR Zeitgard',
+                          result: {
+                            slugs: ['lr-aloe-via-special-care', 'lr-zeitgard-face'],
+                            requiresDisclaimer: false,
+                            reason: 'Розширений подарунковий комплект із засобів LR Aloe Via та LR Zeitgard.'
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    id: 'beauty-gift',
+                    title: 'Б’юті-подарунок',
+                    subtitle: 'Догляд за обличчям та питні шоти 5в1',
+                    next: {
+                      question: 'Який склад подарунка обрати?',
+                      options: [
+                        {
+                          id: 'gift-5in1',
+                          title: 'Еліксир краси 5в1',
+                          subtitle: 'Ефектний сучасний формат у питних ампулах',
+                          result: {
+                            slugs: ['lr-lifetakt-beauty-elixir'],
+                            requiresDisclaimer: true,
+                            reason: 'LR Lifetakt 5in1 Beauty Elixir — популярний формат подарунка з українського каталогу LR.'
+                          }
+                        },
+                        {
+                          id: 'gift-beauty-duo',
+                          title: 'Догляд для обличчя + 5в1',
+                          subtitle: 'Поєднання LR Zeitgard і 5in1 Beauty Elixir',
+                          result: {
+                            slugs: ['lr-zeitgard-face', 'lr-lifetakt-beauty-elixir'],
+                            requiresDisclaimer: true,
+                            reason: 'Б’юті-комплект із LR Zeitgard та LR Lifetakt 5in1 Beauty Elixir.'
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     ]
   }

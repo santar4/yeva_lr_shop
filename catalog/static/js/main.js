@@ -812,19 +812,15 @@ function getEvaEditorialPortraitHtml(variant = 'hero', options = {}) {
       `}
 
       <div class="relative z-20 flex items-center justify-between gap-2">
-        <span class="px-3.5 py-1.5 rounded-full bg-ivory/95 text-[11px] uppercase tracking-wider text-charcoal border border-hairline">
-          Єва Таран · Personal Beauty Space
+        <span class="px-3 py-1 rounded-[4px] bg-ivory/95 text-[11px] uppercase tracking-wider text-charcoal border border-hairline">
+          Єва Таран · LR Україна
         </span>
         ${hasPhoto ? `
-          <label for="${inputId}" class="px-2.5 py-1 rounded-full bg-ivory/90 border border-hairline text-[10px] font-medium text-burgundy hover:border-burgundy cursor-pointer">
+          <label for="${inputId}" class="px-2.5 py-1 rounded-[4px] bg-ivory/90 border border-hairline text-[10px] font-medium text-burgundy hover:border-burgundy cursor-pointer">
             Змінити фото
           </label>
           <input id="${inputId}" type="file" accept="image/*" onchange="handleOwnerPhotoUpload(this)" class="hidden" />
-        ` : `
-          <span class="px-2.5 py-1 rounded-full bg-burgundy-soft text-burgundy text-[10px] font-semibold">
-            Editorial Frame
-          </span>
-        `}
+        ` : ''}
       </div>
     </div>
   `;
@@ -1035,7 +1031,7 @@ function openLegalModal(docType) {
     body = `
       <div class="space-y-3 text-sm text-olive leading-relaxed">
         <p>Цей розділ призначений для Політики конфіденційності персонального сайту ${escapeHtml(EVA_CONTACTS.ownerFullName)}.</p>
-        <p>Контактні дані, залишені у формах консультації (ім’я, обраний канал зв’язку та опис запиту), призначені виключно для зворотного зв’язку з користувачем. У поточній версії прототипу форми працюють локально у браузері без передачі даних на зовнішні сервери.</p>
+        <p>Контактні дані, залишені у формах консультації або відгуків (ім’я, обраний канал зв’язку та опис запиту), використовуються виключно для зворотного зв’язку з користувачем від Єви Таран та не передаються третім особам або рекламним сервісам.</p>
         <p class="text-xs text-olive/85">Повний юридичний текст політики конфіденційності буде додано перед публічним запуском сайту.</p>
       </div>
     `;
@@ -2258,17 +2254,14 @@ function renderProductPage() {
               const gallery = (product.gallery && product.gallery.length > 0) ? product.gallery : (product.imageUrl ? [product.imageUrl] : []);
               const activeImg = gallery[state.selectedImageIndex] || product.imageUrl || '';
               return `
-                <div class="relative aspect-[4/4.3] rounded-3xl placeholder-art border border-hairline overflow-hidden">
+                <div class="relative aspect-[4/4.3] rounded-md placeholder-art border border-hairline overflow-hidden">
                   <div class="w-full h-full">
                     ${getProductVisualHtml(product, false, activeImg)}
                   </div>
                   <div class="absolute top-4 inset-x-4 flex justify-between items-center pointer-events-none">
-                    ${product.badge ? `<span class="px-3 py-1 rounded-md bg-ivory/95 text-xs font-medium text-charcoal border border-hairline">${product.badge}</span>` : '<span></span>'}
-                    ${product.volume ? `<span class="px-2.5 py-1 rounded-md bg-ivory/90 text-xs text-olive">${escapeHtml(product.volume)}</span>` : '<span></span>'}
+                    ${product.badge ? `<span class="px-3 py-1 rounded-[4px] bg-ivory/95 text-xs font-medium text-charcoal border border-hairline">${product.badge}</span>` : '<span></span>'}
+                    ${product.volume ? `<span class="px-2.5 py-1 rounded-[4px] bg-ivory/90 text-xs text-olive">${escapeHtml(product.volume)}</span>` : '<span></span>'}
                   </div>
-                  <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg glass-card text-[10px] text-charcoal">
-                    Демо-візуалізація макета · ${escapeHtml(product.series)}
-                  </span>
                 </div>
                 ${gallery.length > 1 ? `
                   <div class="grid grid-cols-3 gap-3">
@@ -2763,7 +2756,7 @@ function renderPartnershipPage() {
   return `
     <div class="page-view section-photo-bg scrim-dark" ${bgPhotoStyle('partnershipPage')}>
       <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-8 py-12 sm:py-16 space-y-16">
-        <div class="glass-dark text-ivory rounded-3xl p-8 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-hidden">
+        <div class="glass-dark text-ivory rounded-md p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-hidden">
           <div class="relative z-10 lg:col-span-8 space-y-5">
             <span class="inline-block px-3 py-1 rounded-full bg-ivory/15 text-champagne text-xs tracking-wider uppercase">Особиста консультація Єви Таран</span>
             <h1 class="font-display text-4xl sm:text-5xl leading-tight font-normal">
@@ -2788,18 +2781,18 @@ function renderPartnershipPage() {
         </div>
 
         <div id="partner-form-block" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-4">
-          <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 space-y-4">
+          <div class="lg:col-span-5 glass-card rounded-md p-6 sm:p-8 space-y-4">
             <p class="text-xs uppercase tracking-[0.16em] text-burgundy font-bold">Консультація щодо партнерства</p>
             <h2 class="font-display text-3xl sm:text-4xl text-charcoal">Особисте знайомство та відповіді на запитання</h2>
             <p class="text-sm text-charcoal/85 font-medium leading-relaxed">
               Залиште контакти та оберіть зручний спосіб зворотного зв’язку — Єва Таран особисто зв’яжеться з вами, щоб розповісти про партнерську діяльність LR.
             </p>
-            <p class="text-xs text-charcoal/80 bg-ivory/70 border border-white/60 p-4 rounded-xl leading-relaxed">
+            <p class="text-xs text-charcoal/80 bg-ivory/70 border border-white/60 p-4 rounded-md leading-relaxed">
               Зверніть увагу: ця форма є виключно запитом на особисту консультацію з Євою Таран і не здійснює автоматичної реєстрації партнера в LR Health & Beauty.
             </p>
           </div>
 
-          <div class="lg:col-span-7 surface-card-ivory rounded-3xl p-6 sm:p-10">
+          <div class="lg:col-span-7 surface-card-ivory rounded-md p-6 sm:p-10">
             <form id="partner-form" onsubmit="submitPartnerForm(event)" novalidate class="space-y-4">
               <div>
                 <label for="part-name" class="block text-xs font-medium text-charcoal mb-1.5">Ваше ім’я *</label>
