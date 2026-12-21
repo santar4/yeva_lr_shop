@@ -1048,7 +1048,7 @@ function openLegalModal(docType) {
   }
 
   content.innerHTML = `
-    <button onclick="closeLegalModal()" aria-label="Закрити" class="absolute top-4 right-4 p-2 rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
+    <button onclick="closeLegalModal()" aria-label="Закрити" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-11 h-11 flex items-center justify-center rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
     <span class="inline-block px-2.5 py-1 rounded bg-burgundy-soft text-burgundy text-[11px] font-semibold uppercase tracking-wider">${badge}</span>
     <h3 class="font-display text-3xl text-charcoal mt-2 mb-4">${title}</h3>
     ${body}
@@ -1505,15 +1505,15 @@ function renderCartDrawer() {
           <div>
             <div class="flex items-start justify-between gap-2">
               <h4 onclick="closeCartDrawer(); openProduct('${p.id}')" class="text-sm font-medium text-charcoal leading-snug cursor-pointer hover:text-burgundy">${p.name}</h4>
-              <button onclick="removeFromCart('${p.id}')" aria-label="Видалити" class="text-olive hover:text-terracotta p-1">✕</button>
+              <button onclick="removeFromCart('${p.id}')" aria-label="Видалити" class="w-9 h-9 -mr-1.5 -mt-1.5 flex items-center justify-center rounded-lg text-olive hover:text-terracotta hover:bg-sand/50 transition shrink-0">✕</button>
             </div>
             <p class="text-xs text-olive mt-1">${formatProductPrice(p)}</p>
           </div>
-          <div class="flex items-center justify-between mt-3">
+          <div class="flex items-center justify-between gap-2 mt-3">
             <div class="inline-flex items-center border border-hairline rounded-lg bg-ivory">
-              <button onclick="updateCartQty('${p.id}', -1)" class="w-8 h-8 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-l-lg">−</button>
+              <button onclick="updateCartQty('${p.id}', -1)" aria-label="Зменшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-l-lg">−</button>
               <span class="w-8 text-center text-xs font-medium tabular-nums">${item.qty}</span>
-              <button onclick="updateCartQty('${p.id}', 1)" class="w-8 h-8 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-r-lg">+</button>
+              <button onclick="updateCartQty('${p.id}', 1)" aria-label="Збільшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-r-lg">+</button>
             </div>
             <span class="text-[10px] text-olive">${formatProductSku(p)}</span>
           </div>
@@ -1682,7 +1682,7 @@ function openQuickView(productId) {
   const content = document.getElementById('quick-view-content');
 
   content.innerHTML = `
-    <button onclick="closeQuickView()" aria-label="Закрити" class="absolute top-5 right-5 p-2 rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
+    <button onclick="closeQuickView()" aria-label="Закрити" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-11 h-11 flex items-center justify-center rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
     <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
       <div class="sm:col-span-5 aspect-[4/5] rounded-2xl placeholder-art border border-hairline overflow-hidden relative flex items-center justify-center">
         ${getProductVisualHtml(p)}
@@ -1818,20 +1818,20 @@ function renderProductCard(product, mode = 'grid') {
             </span>
           ` : ''}
 
-          <button onclick="toggleWishlist('${product.id}')" aria-label="Додати в обране" class="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-[4px] bg-ivory/85 backdrop-blur-sm flex items-center justify-center transition ${isSaved ? 'text-burgundy opacity-100' : 'text-charcoal opacity-80 group-hover:opacity-100 hover:text-burgundy'}">
+          <button onclick="toggleWishlist('${product.id}')" aria-label="Додати в обране" class="absolute top-2 right-2 z-10 w-10 h-10 sm:w-9 sm:h-9 rounded-[4px] bg-ivory/85 backdrop-blur-sm flex items-center justify-center transition ${isSaved ? 'text-burgundy opacity-100' : 'text-charcoal opacity-85 group-hover:opacity-100 hover:text-burgundy'}">
             <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
             </svg>
           </button>
 
-          <button onclick="openQuickView('${product.id}')" class="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity duration-200 absolute bottom-2 inset-x-2 z-10 py-1.5 px-2 rounded-[4px] bg-ivory/95 text-[11px] font-bold text-charcoal hover:bg-ivory">
+          <button onclick="openQuickView('${product.id}')" class="hidden sm:block opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity duration-200 absolute bottom-2 inset-x-2 z-10 py-2 px-2 rounded-[4px] bg-ivory/95 text-[11px] font-bold text-charcoal hover:bg-ivory">
             Швидкий огляд
           </button>
         </div>
 
-        <div class="pt-3 space-y-1">
-          <p class="text-[10px] uppercase tracking-[0.12em] text-olive font-bold">${product.categoryLabel}</p>
-          <h3 onclick="openProduct('${product.id}')" class="font-sans font-bold text-sm leading-snug text-charcoal cursor-pointer group-hover:text-burgundy transition line-clamp-2">
+        <div class="pt-2.5 sm:pt-3 space-y-1">
+          <p class="text-[10px] uppercase tracking-[0.12em] text-olive font-bold truncate">${product.categoryLabel}</p>
+          <h3 onclick="openProduct('${product.id}')" class="font-sans font-bold text-[13px] sm:text-sm leading-snug text-charcoal cursor-pointer group-hover:text-burgundy transition line-clamp-2">
             ${product.name}
           </h3>
         </div>
@@ -1839,7 +1839,7 @@ function renderProductCard(product, mode = 'grid') {
 
       <div class="pt-2.5 mt-2.5 border-t border-charcoal/12 space-y-2">
         <p class="text-[11px] font-semibold text-olive leading-tight">Ціна та наявність — за запитом</p>
-        <button onclick="addToCart('${product.id}', 1, this)" class="w-full py-2.5 px-3 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition">
+        <button onclick="addToCart('${product.id}', 1, this)" class="w-full min-h-[44px] py-2.5 px-2.5 sm:px-3 rounded-[5px] bg-burgundy text-ivory text-[11px] sm:text-xs font-bold hover:bg-burgundy-hover transition">
           Додати до замовлення
         </button>
       </div>
@@ -1853,7 +1853,7 @@ function openVideoReviewModal() {
   const modal = document.getElementById('review-modal');
   const content = document.getElementById('review-modal-content');
   content.innerHTML = `
-    <button onclick="closeReviewModal()" aria-label="Закрити" class="absolute top-4 right-4 p-2 rounded-lg text-olive hover:text-charcoal">✕</button>
+    <button onclick="closeReviewModal()" aria-label="Закрити" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-11 h-11 flex items-center justify-center rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
     <span class="text-[11px] uppercase tracking-wider text-forest font-semibold">Відеовідгук клієнта</span>
     <h3 class="font-display text-2xl text-charcoal mt-1 mb-4">${escapeHtml(FEATURED_VIDEO_REVIEW.title)}</h3>
     ${FEATURED_VIDEO_REVIEW.videoUrl ? `
@@ -1872,8 +1872,8 @@ function openPhotoLightbox(title, caption, imageUrl = '') {
   const modal = document.getElementById('review-modal');
   const content = document.getElementById('review-modal-content');
   content.innerHTML = `
-    <button onclick="closeReviewModal()" aria-label="Закрити" class="absolute top-4 right-4 p-2 rounded-lg text-olive hover:text-charcoal">✕</button>
-    <h3 class="font-display text-2xl text-charcoal mb-3">${title}</h3>
+    <button onclick="closeReviewModal()" aria-label="Закрити" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-11 h-11 flex items-center justify-center rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
+    <h3 class="font-display text-2xl text-charcoal mb-3 pr-10">${title}</h3>
     ${imageUrl ? `
       <img src="${imageUrl}" alt="${title}" class="w-full max-h-[65vh] object-contain rounded-2xl border border-hairline" />
       ${caption ? `<p class="text-xs text-olive mt-3">${caption}</p>` : ''}
@@ -1892,21 +1892,21 @@ function openAddReviewModal() {
   const modal = document.getElementById('review-modal');
   const content = document.getElementById('review-modal-content');
   content.innerHTML = `
-    <button onclick="closeReviewModal()" aria-label="Закрити" class="absolute top-4 right-4 p-2 rounded-lg text-olive hover:text-charcoal">✕</button>
+    <button onclick="closeReviewModal()" aria-label="Закрити" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-11 h-11 flex items-center justify-center rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
     <div id="review-form-box">
       <span class="inline-block px-2.5 py-1 rounded bg-burgundy-soft text-burgundy text-[11px] font-semibold uppercase tracking-wider">Ваш досвід</span>
-      <h3 class="font-display text-3xl text-charcoal mt-2">Залишити відгук про продукцію</h3>
+      <h3 class="font-display text-2xl sm:text-3xl text-charcoal mt-2 pr-8">Залишити відгук про продукцію</h3>
       <p class="text-xs text-olive mt-1">Усі відгуки проходять попередню адміністративну модерацію перед публікацією.</p>
 
       <form onsubmit="submitNewReviewDemo(event)" novalidate class="mt-5 space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-charcoal mb-1">Ваше ім’я *</label>
-            <input id="rev-author" type="text" placeholder="Олена" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-sm" />
+            <input id="rev-author" type="text" placeholder="Олена" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
           </div>
           <div>
             <label class="block text-xs font-medium text-charcoal mb-1">Оцінка *</label>
-            <select id="rev-rating" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-sm">
+            <select id="rev-rating" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm">
               <option value="5">★★★★★ (5 / 5)</option>
               <option value="4">★★★★☆ (4 / 5)</option>
             </select>
@@ -1915,12 +1915,12 @@ function openAddReviewModal() {
 
         <div>
           <label class="block text-xs font-medium text-charcoal mb-1">Назва товару або серії LR *</label>
-          <input id="rev-product" type="text" placeholder="Наприклад, Aloe Vera Спеціальний набір" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-sm" />
+          <input id="rev-product" type="text" placeholder="Наприклад, Aloe Vera Спеціальний набір" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
         </div>
 
         <div>
           <label class="block text-xs font-medium text-charcoal mb-1">Текст відгуку *</label>
-          <textarea id="rev-text" rows="3" placeholder="Поділіться враженнями..." class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-sm"></textarea>
+          <textarea id="rev-text" rows="3" placeholder="Поділіться враженнями..." class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm"></textarea>
         </div>
 
         <div>
@@ -2085,9 +2085,9 @@ function renderCatalogPage() {
           </div>
         </div>
 
-        <div class="pb-4 border-b border-charcoal/10 flex items-center gap-2 overflow-x-auto">
+        <div class="-mx-4 px-4 sm:mx-0 sm:px-0 pb-4 border-b border-charcoal/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
           ${CATEGORIES.map(c => `
-            <button onclick="setCatalogCategory('${c.id}')" class="px-3.5 py-2 rounded-[4px] text-xs font-bold whitespace-nowrap transition ${category === c.id ? 'bg-charcoal text-ivory' : 'bg-paper-sand text-charcoal hover:bg-burgundy-soft hover:text-burgundy'}">
+            <button onclick="setCatalogCategory('${c.id}')" class="min-h-[44px] px-3.5 py-2 rounded-[4px] text-xs font-bold whitespace-nowrap transition shrink-0 ${category === c.id ? 'bg-charcoal text-ivory' : 'bg-paper-sand text-charcoal hover:bg-burgundy-soft hover:text-burgundy'}">
               ${c.name}
             </button>
           `).join('')}
@@ -2119,31 +2119,31 @@ function renderCatalogPage() {
               value="${escapeHtml(search)}"
               oninput="setCatalogFilter('search', this.value)"
               placeholder="Пошук за назвою або серією..."
-              class="w-full pl-9 pr-4 py-2.5 rounded-[4px] bg-ivory border border-charcoal/20 text-xs sm:text-sm focus:outline-none focus:border-burgundy transition"
+              class="w-full min-h-[44px] pl-9 pr-4 py-2.5 rounded-[4px] bg-ivory border border-charcoal/20 text-base sm:text-sm focus:outline-none focus:border-burgundy transition"
             />
-            <svg class="w-4 h-4 text-olive absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-olive absolute left-3 top-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 6.05 6.05a7.5 7.5 0 0 0 10.6 10.6Z" />
             </svg>
           </div>
 
           <div class="md:col-span-3">
-            <select onchange="setCatalogFilter('purpose', this.value)" class="w-full px-3 py-2.5 rounded-[4px] bg-ivory border border-charcoal/20 text-xs sm:text-sm text-charcoal focus:outline-none focus:border-burgundy">
+            <select onchange="setCatalogFilter('purpose', this.value)" class="w-full min-h-[44px] px-3 py-2.5 rounded-[4px] bg-ivory border border-charcoal/20 text-base sm:text-sm text-charcoal focus:outline-none focus:border-burgundy">
               <option value="all" ${purpose === 'all' ? 'selected' : ''}>Призначення: Усі</option>
               ${purposes.filter(p => p !== 'all').map(p => `<option value="${p}" ${purpose === p ? 'selected' : ''}>${p}</option>`).join('')}
             </select>
           </div>
 
           <div class="md:col-span-2">
-            <select onchange="setCatalogFilter('sort', this.value)" class="w-full px-3 py-2.5 rounded-[4px] bg-ivory border border-charcoal/20 text-xs sm:text-sm text-charcoal focus:outline-none focus:border-burgundy">
+            <select onchange="setCatalogFilter('sort', this.value)" class="w-full min-h-[44px] px-3 py-2.5 rounded-[4px] bg-ivory border border-charcoal/20 text-base sm:text-sm text-charcoal focus:outline-none focus:border-burgundy">
               <option value="popular" ${sort === 'popular' ? 'selected' : ''}>За популярністю</option>
               <option value="new" ${sort === 'new' ? 'selected' : ''}>Спочатку новинки</option>
               <option value="name-asc" ${sort === 'name-asc' ? 'selected' : ''}>За назвою (А–Я)</option>
             </select>
           </div>
 
-          <div class="md:col-span-2 flex items-center justify-end gap-2">
-            <button onclick="setCatalogFilter('viewMode', 'grid')" aria-label="Сітка" class="px-3 py-2 rounded-[4px] border text-xs font-bold transition ${viewMode === 'grid' ? 'bg-charcoal text-ivory border-charcoal' : 'bg-ivory border-charcoal/20 text-charcoal'}">Сітка</button>
-            <button onclick="setCatalogFilter('viewMode', 'list')" aria-label="Список" class="px-3 py-2 rounded-[4px] border text-xs font-bold transition ${viewMode === 'list' ? 'bg-charcoal text-ivory border-charcoal' : 'bg-ivory border-charcoal/20 text-charcoal'}">Список</button>
+          <div class="md:col-span-2 flex items-center justify-start md:justify-end gap-2">
+            <button onclick="setCatalogFilter('viewMode', 'grid')" aria-label="Сітка" class="min-h-[44px] px-3.5 py-2 rounded-[4px] border text-xs font-bold transition ${viewMode === 'grid' ? 'bg-charcoal text-ivory border-charcoal' : 'bg-ivory border-charcoal/20 text-charcoal'}">Сітка</button>
+            <button onclick="setCatalogFilter('viewMode', 'list')" aria-label="Список" class="min-h-[44px] px-3.5 py-2 rounded-[4px] border text-xs font-bold transition ${viewMode === 'list' ? 'bg-charcoal text-ivory border-charcoal' : 'bg-ivory border-charcoal/20 text-charcoal'}">Список</button>
           </div>
         </div>
 
@@ -2163,7 +2163,7 @@ function renderCatalogPage() {
             </div>
           </div>
         ` : `
-          <div class="${viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-8' : 'border-t border-charcoal/15'}">
+          <div class="${viewMode === 'grid' ? 'grid grid-cols-2 lg:grid-cols-4 gap-x-3.5 sm:gap-x-5 gap-y-6 sm:gap-y-8' : 'border-t border-charcoal/15'}">
             ${filtered.map(p => renderProductCard(p, viewMode)).join('')}
           </div>
         `}
@@ -2270,7 +2270,7 @@ function renderProductPage() {
                         type="button"
                         onclick="selectProductImage(${idx})"
                         aria-label="Ракурс ${idx + 1}"
-                        class="aspect-[4/3] rounded-2xl overflow-hidden border-2 transition ${state.selectedImageIndex === idx ? 'border-burgundy shadow-sm' : 'border-hairline opacity-75 hover:opacity-100'}"
+                        class="aspect-[4/3] rounded-md overflow-hidden border-2 transition ${state.selectedImageIndex === idx ? 'border-burgundy shadow-sm' : 'border-hairline opacity-75 hover:opacity-100'}"
                       >
                         <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(product.name)} — ракурс ${idx + 1}" loading="lazy" onload="this.classList.add('is-loaded')" onerror="this.style.display='none'" class="media-fade w-full h-full object-cover" />
                       </button>
@@ -2288,7 +2288,7 @@ function renderProductPage() {
                 <span>·</span>
                 <span>${formatProductSku(product)}</span>
               </div>
-              <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] leading-tight text-charcoal">${product.name}</h1>
+              <h1 class="font-display text-2xl sm:text-4xl lg:text-[42px] leading-tight text-charcoal">${product.name}</h1>
             </div>
 
             <div class="p-5 rounded-2xl surface-card-parchment flex flex-wrap items-center justify-between gap-4">
@@ -2329,9 +2329,9 @@ function renderProductPage() {
             </div>
 
             <div class="pt-4">
-              <div class="flex items-center gap-2 border-b border-hairline overflow-x-auto pb-px">
+              <div class="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-1 sm:gap-2 border-b border-hairline overflow-x-auto no-scrollbar pb-px">
                 ${tabs.map(t => `
-                  <button onclick="setProductTab('${t.id}')" class="px-3.5 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition ${state.productTab === t.id ? 'border-burgundy text-burgundy' : 'border-transparent text-olive hover:text-charcoal'}">
+                  <button onclick="setProductTab('${t.id}')" class="min-h-[44px] px-3.5 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition shrink-0 ${state.productTab === t.id ? 'border-burgundy text-burgundy' : 'border-transparent text-olive hover:text-charcoal'}">
                     ${t.label}
                   </button>
                 `).join('')}
@@ -2682,7 +2682,7 @@ function renderAboutPage() {
 
           <div class="lg:col-span-7 space-y-5">
             <p class="editorial-kicker text-burgundy">Єва Таран · Незалежна партнерка LR Health & Beauty в Україні</p>
-            <h1 class="font-display text-4xl sm:text-5xl text-charcoal leading-tight">
+            <h1 class="font-display text-3xl sm:text-5xl text-charcoal leading-tight">
               Особистий підбір догляду без зайвого тиску
             </h1>
             <p class="text-base text-charcoal/85 font-medium leading-relaxed">
@@ -2759,13 +2759,13 @@ function renderPartnershipPage() {
         <div class="glass-dark text-ivory rounded-md p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-hidden">
           <div class="relative z-10 lg:col-span-8 space-y-5">
             <span class="inline-block px-3 py-1 rounded-full bg-ivory/15 text-champagne text-xs tracking-wider uppercase">Особиста консультація Єви Таран</span>
-            <h1 class="font-display text-4xl sm:text-5xl leading-tight font-normal">
+            <h1 class="font-display text-3xl sm:text-5xl leading-tight font-normal">
               Знайомство з партнерською моделлю LR Health & Beauty
             </h1>
-            <p class="text-base text-ivory/85 leading-relaxed max-w-2xl">
+            <p class="text-sm sm:text-base text-ivory/85 leading-relaxed max-w-2xl">
               Я — Єва Віталіївна Таран, незалежна партнерка LR Health & Beauty в Україні. Якщо вам цікаво дізнатися, як влаштована партнерська діяльність, я особисто проведу консультацію, познайомлю з асортиментом LR та розповім про навчання й підтримку.
             </p>
-            <a href="#partner-form-block" class="inline-block px-7 py-4 rounded-xl bg-ivory text-charcoal text-sm font-semibold hover:bg-champagne transition">
+            <a href="#partner-form-block" class="inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] px-7 py-3.5 rounded-xl bg-ivory text-charcoal text-sm font-semibold hover:bg-champagne transition">
               Дізнатися про партнерство
             </a>
           </div>
@@ -2796,7 +2796,7 @@ function renderPartnershipPage() {
             <form id="partner-form" onsubmit="submitPartnerForm(event)" novalidate class="space-y-4">
               <div>
                 <label for="part-name" class="block text-xs font-medium text-charcoal mb-1.5">Ваше ім’я *</label>
-                <input id="part-name" type="text" placeholder="Ваше ім’я" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm" />
+                <input id="part-name" type="text" placeholder="Ваше ім’я" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                 <p id="err-part-name" class="hidden text-xs text-terracotta mt-1">Вкажіть ваше ім’я</p>
               </div>
 
@@ -2805,40 +2805,40 @@ function renderPartnershipPage() {
                 <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Бажаний спосіб зв’язку">
                   <label class="cursor-pointer">
                     <input type="radio" name="partner-channel" value="instagram" checked onchange="updatePartnerChannelField()" class="peer sr-only" />
-                    <span class="block text-center px-2.5 py-2.5 rounded-xl border border-hairline bg-parchment/45 text-xs font-medium text-charcoal peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Instagram Direct</span>
+                    <span class="min-h-[44px] flex items-center justify-center text-center px-2 py-2 rounded-xl border border-hairline bg-parchment/45 text-[11px] sm:text-xs font-medium text-charcoal leading-tight peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Instagram Direct</span>
                   </label>
                   <label class="cursor-pointer">
                     <input type="radio" name="partner-channel" value="telegram" onchange="updatePartnerChannelField()" class="peer sr-only" />
-                    <span class="block text-center px-2.5 py-2.5 rounded-xl border border-hairline bg-parchment/45 text-xs font-medium text-charcoal peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Telegram</span>
+                    <span class="min-h-[44px] flex items-center justify-center text-center px-2 py-2 rounded-xl border border-hairline bg-parchment/45 text-[11px] sm:text-xs font-medium text-charcoal leading-tight peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Telegram</span>
                   </label>
                   <label class="cursor-pointer">
                     <input type="radio" name="partner-channel" value="phone" onchange="updatePartnerChannelField()" class="peer sr-only" />
-                    <span class="block text-center px-2.5 py-2.5 rounded-xl border border-hairline bg-parchment/45 text-xs font-medium text-charcoal peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Телефон</span>
+                    <span class="min-h-[44px] flex items-center justify-center text-center px-2 py-2 rounded-xl border border-hairline bg-parchment/45 text-[11px] sm:text-xs font-medium text-charcoal leading-tight peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Телефон</span>
                   </label>
                 </div>
               </div>
 
               <div id="part-field-instagram">
                 <label for="part-instagram" class="block text-xs font-medium text-charcoal mb-1.5">Ваш нік в Instagram *</label>
-                <input id="part-instagram" type="text" placeholder="@ваш_нік_в_instagram" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm" />
+                <input id="part-instagram" type="text" placeholder="@ваш_нік_в_instagram" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                 <p id="err-part-instagram" class="hidden text-xs text-terracotta mt-1">Вкажіть ваш нікнейм в Instagram</p>
               </div>
 
               <div id="part-field-telegram" class="hidden">
                 <label for="part-telegram" class="block text-xs font-medium text-charcoal mb-1.5">Ваш Telegram (@username або номер) *</label>
-                <input id="part-telegram" type="text" placeholder="@username або +380..." class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm" />
+                <input id="part-telegram" type="text" placeholder="@username або +380..." class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                 <p id="err-part-telegram" class="hidden text-xs text-terracotta mt-1">Вкажіть ваш контакт у Telegram</p>
               </div>
 
               <div id="part-field-phone" class="hidden">
                 <label for="part-phone" class="block text-xs font-medium text-charcoal mb-1.5">Ваш номер телефону *</label>
-                <input id="part-phone" type="tel" placeholder="+380 (__) ___ __ __" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm" />
+                <input id="part-phone" type="tel" placeholder="+380 (__) ___ __ __" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                 <p id="err-part-phone" class="hidden text-xs text-terracotta mt-1">Вкажіть ваш номер телефону</p>
               </div>
 
               <div>
                 <label for="part-reason" class="block text-xs font-medium text-charcoal mb-1.5">Які запитання щодо партнерства вас цікавлять? *</label>
-                <textarea id="part-reason" rows="3" placeholder="Напишіть коротко, про що ви хотіли б дізнатися на консультації..." class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm"></textarea>
+                <textarea id="part-reason" rows="3" placeholder="Напишіть коротко, про що ви хотіли б дізнатися на консультації..." class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm"></textarea>
                 <p id="err-part-reason" class="hidden text-xs text-terracotta mt-1">Коротко опишіть ваше запитання</p>
               </div>
 
@@ -2986,14 +2986,14 @@ function renderAccountPage() {
         </div>
 
         <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div class="lg:col-span-3 flex lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0">
+          <div class="lg:col-span-3 -mx-4 px-4 sm:mx-0 sm:px-0 flex lg:flex-col gap-2 overflow-x-auto no-scrollbar pb-2 lg:pb-0">
             ${[
               ['profile', 'Особисті дані'],
               ['orders', 'Історія замовлень'],
               ['addresses', 'Збережені адреси'],
               ['wishlist', `Обране (${state.wishlist.length})`]
             ].map(([id, label]) => `
-              <button onclick="setAccountTab('${id}')" class="px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-medium whitespace-nowrap transition ${tab === id ? 'bg-burgundy text-ivory' : 'surface-card-ivory text-charcoal hover:border-burgundy'}">
+              <button onclick="setAccountTab('${id}')" class="min-h-[44px] px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-medium whitespace-nowrap transition shrink-0 ${tab === id ? 'bg-burgundy text-ivory' : 'surface-card-ivory text-charcoal hover:border-burgundy'}">
                 ${label}
               </button>
             `).join('')}

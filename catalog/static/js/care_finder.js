@@ -81,7 +81,7 @@
             <button
               type="button"
               onclick="window.goToCareStep(${item.stepIndex})"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-parchment/80 border border-charcoal/15 text-[11px] font-medium text-charcoal hover:border-burgundy hover:text-burgundy transition"
+              class="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-[4px] bg-parchment/80 border border-charcoal/15 text-xs font-medium text-charcoal hover:border-burgundy hover:text-burgundy transition"
               title="Повернутися до цього кроку"
             >
               <span class="text-burgundy font-bold">${item.stepIndex + 1}.</span>
@@ -123,11 +123,11 @@
           </div>
 
           ${stepIdx > 0 ? `
-            <div class="pt-4 border-t border-charcoal/12 flex items-center justify-between gap-3">
-              <button type="button" onclick="window.goToCareStep(${stepIdx - 1})" class="px-4 py-2 rounded-[4px] border border-charcoal/25 text-xs sm:text-sm font-semibold text-charcoal hover:border-burgundy hover:text-burgundy transition">
+            <div class="pt-4 border-t border-charcoal/12 flex flex-wrap items-center justify-between gap-3">
+              <button type="button" onclick="window.goToCareStep(${stepIdx - 1})" class="min-h-[44px] px-4 py-2 rounded-[4px] border border-charcoal/25 text-xs sm:text-sm font-semibold text-charcoal hover:border-burgundy hover:text-burgundy transition">
                 ← Назад
               </button>
-              <button type="button" onclick="window.resetCareFinder()" class="text-xs text-olive underline underline-offset-4 hover:text-burgundy transition">
+              <button type="button" onclick="window.resetCareFinder()" class="min-h-[44px] px-2 text-xs text-olive underline underline-offset-4 hover:text-burgundy transition">
                 Почати спочатку
               </button>
             </div>
@@ -159,11 +159,11 @@
             <h2 class="font-display text-2xl sm:text-3xl text-charcoal">Рекомендована підбірка</h2>
             <p class="text-xs sm:text-sm text-olive leading-relaxed max-w-2xl">${escapeHtml(resolved.result.reason)}</p>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="window.goToCareStep(${Math.max(0, resolved.trail.length - 1)})" class="px-3.5 py-2 rounded-[4px] border border-charcoal/20 bg-ivory text-xs font-semibold text-charcoal hover:border-burgundy transition">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="window.goToCareStep(${Math.max(0, resolved.trail.length - 1)})" class="min-h-[44px] px-4 py-2 rounded-[4px] border border-charcoal/20 bg-ivory text-xs font-semibold text-charcoal hover:border-burgundy transition">
               ← Назад
             </button>
-            <button type="button" onclick="window.resetCareFinder()" class="px-3.5 py-2 rounded-[4px] bg-charcoal text-ivory text-xs font-semibold hover:bg-burgundy transition">
+            <button type="button" onclick="window.resetCareFinder()" class="min-h-[44px] px-4 py-2 rounded-[4px] bg-charcoal text-ivory text-xs font-semibold hover:bg-burgundy transition">
               Пройти заново
             </button>
           </div>
@@ -192,7 +192,7 @@
             <h3 class="font-display text-xl sm:text-2xl text-charcoal">Уточнити деталі з Євою</h3>
             <p class="text-xs sm:text-sm text-olive mt-0.5">Єва підкаже конкретні позиції, об’єми та актуальну наявність за каталогом LR.</p>
           </div>
-          <button type="button" onclick="openConsultModal({ type: 'selection', context: '${escapeHtml(consultContext)}' })" class="px-6 py-3 rounded-[5px] bg-burgundy text-ivory text-xs sm:text-sm font-semibold hover:bg-burgundy-hover transition shrink-0">
+          <button type="button" onclick="openConsultModal({ type: 'selection', context: '${escapeHtml(consultContext)}' })" class="w-full sm:w-auto min-h-[44px] px-6 py-3 rounded-[5px] bg-burgundy text-ivory text-xs sm:text-sm font-semibold hover:bg-burgundy-hover transition shrink-0">
             Обговорити з Євою
           </button>
         </div>

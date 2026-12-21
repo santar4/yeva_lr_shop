@@ -595,12 +595,35 @@ h1.font-display {
   opacity: 0.65;
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+#reviews-section,
+#footer-contacts,
+#partner-form-block {
+  scroll-margin-top: 76px;
+}
+
 #app-root > .page-view > section:first-child,
 #app-root > .page-view.section-photo-bg,
 #app-root > .page-view.glass-photo-section,
 #app-root > .page-view.bg-paper-ivory,
 #app-root > .page-view.bg-paper-sand {
-  padding-top: 72px;
+  padding-top: 68px;
+}
+@media (min-width: 640px) {
+  #app-root > .page-view > section:first-child,
+  #app-root > .page-view.section-photo-bg,
+  #app-root > .page-view.glass-photo-section,
+  #app-root > .page-view.bg-paper-ivory,
+  #app-root > .page-view.bg-paper-sand {
+    padding-top: 72px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

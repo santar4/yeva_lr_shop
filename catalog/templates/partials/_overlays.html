@@ -8,26 +8,28 @@
           <p class="font-display text-2xl text-charcoal">{{ OWNER_SHORT_NAME }}</p>
           <p class="text-[10px] uppercase tracking-wider text-charcoal/75 font-semibold mt-0.5">{{ PARTNER_STATUS }}</p>
         </div>
-        <button onclick="closeMobileMenu()" aria-label="Закрити меню" class="p-2 text-charcoal hover:bg-white/40 rounded-lg transition">
+        <button onclick="closeMobileMenu()" aria-label="Закрити меню" class="w-11 h-11 -mr-2 flex items-center justify-center text-charcoal hover:bg-white/40 rounded-lg transition shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <nav class="mt-6 flex flex-col gap-1 text-base text-charcoal">
-        <button onclick="closeMobileMenu(); navigate('home')" class="text-left py-3 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Головна</button>
-        <button onclick="closeMobileMenu(); navigate('catalog')" class="text-left py-3 px-3 rounded-lg hover:bg-white/40 font-semibold flex items-center justify-between transition">
+      <nav class="mt-5 flex flex-col gap-1 text-base text-charcoal">
+        <button onclick="closeMobileMenu(); navigate('home')" class="text-left min-h-[44px] py-2.5 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Головна</button>
+        <button onclick="closeMobileMenu(); navigate('catalog')" class="text-left min-h-[44px] py-2.5 px-3 rounded-lg hover:bg-white/40 font-semibold flex items-center justify-between transition">
           <span>Каталог продукції LR</span>
           <span class="text-xs text-charcoal/70 font-medium">Розділи</span>
         </button>
-        <button onclick="closeMobileMenu(); navigate('care-finder')" class="text-left py-3 px-3 rounded-lg bg-burgundy/15 border border-burgundy/25 text-burgundy font-semibold flex items-center justify-between transition">
-          <span>Інтерактивний підбір догляду</span>
+        <button onclick="closeMobileMenu(); navigate('care-finder')" class="text-left min-h-[44px] py-2.5 px-3 rounded-lg bg-burgundy/15 border border-burgundy/25 text-burgundy font-semibold flex items-center justify-between transition">
+          <span>Підбір догляду</span>
           <span class="text-xs px-2 py-0.5 bg-burgundy text-ivory rounded">4 кроки</span>
         </button>
-        <button onclick="closeMobileMenu(); navigate('about')" class="text-left py-3 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Про мене</button>
-        <button onclick="closeMobileMenu(); navigate('partnership')" class="text-left py-3 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Партнерство</button>
-        <button onclick="closeMobileMenu(); navigate('account', 'profile')" class="text-left py-3 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Особистий кабінет</button>
+        <button onclick="closeMobileMenu(); navigate('about')" class="text-left min-h-[44px] py-2.5 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Про мене</button>
+        <button onclick="closeMobileMenu(); navigate('partnership')" class="text-left min-h-[44px] py-2.5 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Партнерство</button>
+        <button onclick="closeMobileMenu(); scrollToSection('reviews-section')" class="text-left min-h-[44px] py-2.5 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Відгуки</button>
+        <button onclick="closeMobileMenu(); scrollToSection('footer-contacts')" class="text-left min-h-[44px] py-2.5 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Контакти</button>
+        <button onclick="closeMobileMenu(); navigate('account', 'profile')" class="text-left min-h-[44px] py-2.5 px-3 rounded-lg hover:bg-white/40 font-semibold transition">Особистий кабінет</button>
       </nav>
     </div>
 
@@ -73,7 +75,7 @@
         <h2 class="font-display text-2xl text-charcoal">Ваш кошик</h2>
         <p id="cart-drawer-count" class="text-xs text-olive mt-0.5">1 позиція обрано</p>
       </div>
-      <button onclick="closeCartDrawer()" aria-label="Закрити кошик" class="p-2 rounded-lg text-olive hover:text-charcoal hover:bg-sand transition">
+      <button onclick="closeCartDrawer()" aria-label="Закрити кошик" class="w-11 h-11 -mr-2 flex items-center justify-center rounded-lg text-olive hover:text-charcoal hover:bg-sand transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
         </svg>
@@ -108,7 +110,7 @@
 <div id="consult-modal" role="dialog" aria-modal="true" aria-labelledby="consult-modal-title" class="overlay-shell fixed inset-0 z-50 items-center justify-center p-4">
   <div onclick="closeConsultModal()" class="fixed inset-0 bg-charcoal/60 backdrop-blur-xs"></div>
   <div class="relative z-10 w-full max-w-lg glass-modal rounded-2xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
-    <button onclick="closeConsultModal()" aria-label="Закрити модальне вікно" class="absolute top-5 right-5 p-2 rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
+    <button onclick="closeConsultModal()" aria-label="Закрити модальне вікно" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-11 h-11 flex items-center justify-center rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
 
     <div id="consult-form-wrapper">
       <span class="inline-block text-[11px] uppercase tracking-[0.16em] text-burgundy font-semibold px-2.5 py-1 rounded bg-burgundy-soft">Особиста консультація</span>
@@ -130,7 +132,7 @@
 
         <div>
           <label for="consult-type" class="block text-xs font-medium text-charcoal mb-1.5">Тема звернення *</label>
-          <select id="consult-type" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm text-charcoal focus:outline-none focus:border-burgundy transition">
+          <select id="consult-type" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm text-charcoal focus:outline-none focus:border-burgundy transition">
             <option value="selection">Хочу підібрати продукцію LR</option>
             <option value="product">Маю питання щодо конкретного товару</option>
             <option value="consultation">Потрібна персональна консультація</option>
@@ -142,7 +144,7 @@
 
         <div>
           <label for="consult-name" class="block text-xs font-medium text-charcoal mb-1.5">Ваше ім’я *</label>
-          <input id="consult-name" type="text" placeholder="Наприклад, Марія" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm focus:outline-none focus:border-burgundy transition" />
+          <input id="consult-name" type="text" placeholder="Наприклад, Марія" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm focus:outline-none focus:border-burgundy transition" />
           <p id="err-consult-name" class="hidden text-xs text-terracotta mt-1">Будь ласка, вкажіть ваше ім’я</p>
         </div>
 
@@ -151,40 +153,40 @@
           <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Бажаний спосіб зв’язку">
             <label class="cursor-pointer">
               <input type="radio" name="consult-channel" value="instagram" checked onchange="updateConsultChannelField()" class="peer sr-only" />
-              <span class="block text-center px-2.5 py-2.5 rounded-xl border border-hairline bg-parchment/45 text-xs font-medium text-charcoal peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Instagram Direct</span>
+              <span class="min-h-[44px] flex items-center justify-center text-center px-2 py-2 rounded-xl border border-hairline bg-parchment/45 text-[11px] sm:text-xs font-medium text-charcoal leading-tight peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Instagram Direct</span>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="consult-channel" value="telegram" onchange="updateConsultChannelField()" class="peer sr-only" />
-              <span class="block text-center px-2.5 py-2.5 rounded-xl border border-hairline bg-parchment/45 text-xs font-medium text-charcoal peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Telegram</span>
+              <span class="min-h-[44px] flex items-center justify-center text-center px-2 py-2 rounded-xl border border-hairline bg-parchment/45 text-[11px] sm:text-xs font-medium text-charcoal leading-tight peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Telegram</span>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="consult-channel" value="phone" onchange="updateConsultChannelField()" class="peer sr-only" />
-              <span class="block text-center px-2.5 py-2.5 rounded-xl border border-hairline bg-parchment/45 text-xs font-medium text-charcoal peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Телефон</span>
+              <span class="min-h-[44px] flex items-center justify-center text-center px-2 py-2 rounded-xl border border-hairline bg-parchment/45 text-[11px] sm:text-xs font-medium text-charcoal leading-tight peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">Телефон</span>
             </label>
           </div>
         </div>
 
         <div id="consult-field-instagram">
           <label for="consult-instagram" class="block text-xs font-medium text-charcoal mb-1.5">Ваш нік в Instagram (для відповіді в Direct) *</label>
-          <input id="consult-instagram" type="text" placeholder="@ваш_нік_в_instagram" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm focus:outline-none focus:border-burgundy transition" />
+          <input id="consult-instagram" type="text" placeholder="@ваш_нік_в_instagram" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm focus:outline-none focus:border-burgundy transition" />
           <p id="err-consult-instagram" class="hidden text-xs text-terracotta mt-1">Вкажіть ваш нікнейм в Instagram</p>
         </div>
 
         <div id="consult-field-telegram" class="hidden">
           <label for="consult-telegram" class="block text-xs font-medium text-charcoal mb-1.5">Ваш Telegram (@username або номер) *</label>
-          <input id="consult-telegram" type="text" placeholder="@username або +380..." class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm focus:outline-none focus:border-burgundy transition" />
+          <input id="consult-telegram" type="text" placeholder="@username або +380..." class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm focus:outline-none focus:border-burgundy transition" />
           <p id="err-consult-telegram" class="hidden text-xs text-terracotta mt-1">Вкажіть ваш контакт у Telegram</p>
         </div>
 
         <div id="consult-field-phone" class="hidden">
           <label for="consult-phone" class="block text-xs font-medium text-charcoal mb-1.5">Ваш номер телефону для дзвінка *</label>
-          <input id="consult-phone" type="tel" placeholder="+380 (__) ___ __ __" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm focus:outline-none focus:border-burgundy transition" />
+          <input id="consult-phone" type="tel" placeholder="+380 (__) ___ __ __" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm focus:outline-none focus:border-burgundy transition" />
           <p id="err-consult-phone" class="hidden text-xs text-terracotta mt-1">Вкажіть ваш номер телефону</p>
         </div>
 
         <div>
           <label for="consult-note" class="block text-xs font-medium text-charcoal mb-1.5">Опис запиту</label>
-          <textarea id="consult-note" rows="3" placeholder="Опишіть ваш запит щодо підбору засобів, замовлення або консультації..." class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm focus:outline-none focus:border-burgundy transition"></textarea>
+          <textarea id="consult-note" rows="3" placeholder="Опишіть ваш запит щодо підбору засобів, замовлення або консультації..." class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm focus:outline-none focus:border-burgundy transition"></textarea>
         </div>
 
         <div>
@@ -235,8 +237,8 @@
   <div id="legal-modal-content" class="relative z-10 w-full max-w-xl glass-modal rounded-xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto"></div>
 </div>
 
-<!-- FLOATING CONTACT BUTTON -->
-<div id="floating-contact-root" class="fixed bottom-[78px] lg:bottom-6 right-4 sm:right-6 z-40">
+<!-- FLOATING CONTACT BUTTON (Desktop only; mobile has sticky bottom bar) -->
+<div id="floating-contact-root" class="hidden lg:block fixed bottom-6 right-6 z-40">
   <div id="floating-contact-menu" role="menu" aria-label="Зв'язатися з Євою Таран" class="hidden mb-3 w-64 rounded-2xl glass-modal shadow-2xl p-4 space-y-2.5">
     <div class="flex items-center justify-between pb-2 border-b border-hairline">
       <p class="font-display text-xl text-charcoal">Зв’язатися з Євою</p>
@@ -267,21 +269,21 @@
 </div>
 
 <!-- MOBILE BOTTOM STICKY ACTION BAR -->
-<nav aria-label="Швидка мобільна навігація" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory/80 backdrop-blur-xl border-t border-white/60 px-2 py-2">
+<nav aria-label="Швидка мобільна навігація" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory/90 backdrop-blur-xl border-t border-charcoal/10 px-2 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]">
   <div class="grid grid-cols-3 gap-1.5 max-w-md mx-auto">
-    <button onclick="navigate('catalog')" class="py-2 px-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-charcoal hover:bg-sand/60 transition">
+    <button onclick="navigate('catalog')" class="min-h-[48px] py-1.5 px-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-charcoal hover:bg-sand/60 transition">
       <svg class="w-4 h-4 text-forest" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
       </svg>
       <span>Каталог</span>
     </button>
-    <button onclick="navigate('care-finder')" class="py-2 px-2 rounded-xl bg-burgundy-soft flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-burgundy transition">
+    <button onclick="navigate('care-finder')" class="min-h-[48px] py-1.5 px-2 rounded-xl bg-burgundy-soft flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-burgundy transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" />
       </svg>
       <span>Підбір догляду</span>
     </button>
-    <button onclick="openConsultModal({ type: 'consultation', context: 'Мобільна панель зв’язку' })" class="py-2 px-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-charcoal hover:bg-sand/60 transition">
+    <button onclick="openConsultModal({ type: 'consultation', context: 'Мобільна панель зв’язку' })" class="min-h-[48px] py-1.5 px-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-charcoal hover:bg-sand/60 transition">
       <svg class="w-4 h-4 text-burgundy" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
       </svg>
@@ -296,13 +298,13 @@
   onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
   aria-label="Повернутися вгору"
   title="Вгору"
-  class="fixed bottom-[136px] lg:bottom-20 right-4 sm:right-6 z-40 w-10 h-10 rounded-full glass-card text-charcoal shadow-md hover:border-burgundy hover:text-burgundy flex items-center justify-center text-sm"
+  class="fixed bottom-[82px] lg:bottom-20 right-4 sm:right-6 z-40 w-11 h-11 rounded-full glass-card text-charcoal shadow-md hover:border-burgundy hover:text-burgundy flex items-center justify-center text-sm"
 >
   ↑
 </button>
 
 <!-- TOAST NOTIFICATION -->
-<div id="toast-notification" role="status" aria-live="polite" class="hidden fixed bottom-20 lg:bottom-6 left-4 sm:left-6 z-50 max-w-sm bg-charcoal text-ivory px-4 py-3.5 rounded-xl shadow-lg border border-ivory/10 flex items-center gap-3 text-sm">
+<div id="toast-notification" role="status" aria-live="polite" class="hidden fixed bottom-20 lg:bottom-6 inset-x-4 sm:inset-x-auto sm:left-6 z-50 sm:max-w-sm bg-charcoal text-ivory px-4 py-3.5 rounded-xl shadow-lg border border-ivory/10 flex items-center gap-3 text-sm">
   <span class="w-2 h-2 rounded-full bg-champagne shrink-0"></span>
   <span id="toast-message">Повідомлення</span>
 </div>
