@@ -122,7 +122,7 @@ class Command(BaseCommand):
                 'title': 'Зимові набори для обличчя та тіла',
                 'subtitle': 'Продумані поєднання засобів для щоденного догляду в холодний сезон.',
                 'cta_label': 'Дивитися акційні набори →',
-                'image': f'{folder}/products/lr-super-omega-roses',
+                'image': f'{folder}/backgrounds/lr-super-omega-tulips',
                 'order': 2,
             },
         ]
@@ -159,7 +159,7 @@ class Command(BaseCommand):
             },
             {
                 'slug': 'lr-zeitgard-face',
-                'name': 'LR Zeitgard — Догляд за обличчям (Beauty Diamonds / Serox / Powerlift)',
+                'name': 'LR Zeitgard — Догляд за обличчям (Beauty Diamonds / Serox / Powerlift / Racine Q10)',
                 'series': 'LR Zeitgard',
                 'category': cat_map['zeitgard'],
                 'purpose': 'Живлення та догляд',
@@ -221,7 +221,7 @@ class Command(BaseCommand):
                 'purpose': 'Щоденний раціон',
                 'badge': 'Хіт продажів',
                 'image': f'{folder}/backgrounds/lr-super-omega-tulips',
-                'gallery': [f'{folder}/products/lr-super-omega-roses'],
+                'gallery': [],
                 'campaigns': ['winter-sets'],
                 'short_description': 'Комплекс Омега-3 у капсулах із серії LR Lifetakt для доповнення щоденного раціону. Не є лікарським засобом.',
                 'description': 'LR Lifetakt Super Omega — дієтична добавка у капсулах. Не є лікарським засобом. Точний склад та рекомендації щодо споживання вказані на офіційній етикетці LR.',
@@ -286,6 +286,9 @@ class Command(BaseCommand):
             elif not item['gallery']:
                 prod.gallery_images.filter(
                     image__icontains='lr-aloe-via-christmas-box'
+                ).delete()
+                prod.gallery_images.filter(
+                    image__icontains='lr-super-omega-roses'
                 ).delete()
 
         self.stdout.write(

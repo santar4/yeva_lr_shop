@@ -146,7 +146,7 @@ const DEMO_MEDIA = {
   aloeGel: cldUrl(CLD_ASSETS.aloeDrinkingGel, 900),
   nutrition: cldUrl(CLD_ASSETS.figuActive, 900),
   faceCream: cldUrl(CLD_ASSETS.zeitgardRacineQ10, 900),
-  perfume: cldUrl(CLD_ASSETS.superOmegaRoses, 900),
+  perfume: cldUrl(CLD_ASSETS.superOmegaTulips, 900),
   bodyCare: cldUrl(CLD_ASSETS.proBalance, 900),
   giftSet: cldUrl(CLD_ASSETS.aloeViaChristmasBox, 900),
   editorialFlatlay: cldUrl(CLD_ASSETS.aloeViaChristmasBox, 900),
@@ -154,9 +154,9 @@ const DEMO_MEDIA = {
   spaBotanical: cldUrl(CLD_ASSETS.mindMasterGold, 900),
   botanicalOils: cldUrl(CLD_ASSETS.superOmegaTulips, 900),
   minimalBottle: cldUrl(CLD_ASSETS.beautyElixir5in1, 900),
-  calmAtmosphere: cldUrl(CLD_ASSETS.superOmegaRoses, 1200),
+  calmAtmosphere: cldUrl(CLD_ASSETS.superOmegaTulips, 1200),
   newYearPromo: cldUrl(CLD_ASSETS.aloeViaChristmasBox, 1400),
-  winterSetsPromo: cldUrl(CLD_ASSETS.superOmegaRoses, 1400)
+  winterSetsPromo: cldUrl(CLD_ASSETS.superOmegaTulips, 1400)
 };
 
 const PROMO_CAMPAIGNS = [
@@ -241,7 +241,7 @@ const PRODUCTS = [
   },
   {
     id: 'lr-zeitgard-face',
-    name: 'LR Zeitgard — Догляд за обличчям (Beauty Diamonds / Serox / Powerlift)',
+    name: 'LR Zeitgard — Догляд за обличчям (Beauty Diamonds / Serox / Powerlift / Racine Q10)',
     series: 'LR Zeitgard',
     category: 'zeitgard',
     categoryLabel: 'LR Zeitgard',
@@ -364,7 +364,7 @@ const PRODUCTS = [
     goals: ['balance', 'energy'],
     badge: 'Хіт продажів',
     imageUrl: cldUrl(CLD_ASSETS.superOmegaTulips, 900),
-    gallery: [cldUrl(CLD_ASSETS.superOmegaTulips, 1100), cldUrl(CLD_ASSETS.superOmegaRoses, 1100)],
+    gallery: [cldUrl(CLD_ASSETS.superOmegaTulips, 1100)],
     sku: '',
     price: null,
     volume: '',
