@@ -151,7 +151,7 @@ class Command(BaseCommand):
                 'purpose': 'Щоденний догляд',
                 'badge': 'Хіт продажів',
                 'image': f'{folder}/products/lr-aloe-via-special-care',
-                'gallery': [f'{folder}/products/lr-aloe-via-christmas-box'],
+                'gallery': [],
                 'campaigns': ['new-year', 'winter-sets'],
                 'short_description': 'Базовий набір догляду за шкірою з лінійки LR Aloe Via. Точна комплектація, артикул та ціна уточнюються за актуальним каталогом LR.',
                 'description': 'Комплексний набір засобів лінійки LR Aloe Via для щоденного догляду за шкірою. Повний склад (INCI) та спосіб застосування вказані на офіційній упаковці виробника.',
@@ -283,6 +283,10 @@ class Command(BaseCommand):
                         alt=prod.name,
                         order=idx,
                     )
+            elif not item['gallery']:
+                prod.gallery_images.filter(
+                    image__icontains='lr-aloe-via-christmas-box'
+                ).delete()
 
         self.stdout.write(
             self.style.SUCCESS(

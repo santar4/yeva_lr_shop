@@ -223,7 +223,7 @@ const PRODUCTS = [
     goals: ['hydration', 'soothing'],
     badge: 'Хіт продажів',
     imageUrl: cldUrl(CLD_ASSETS.aloeViaSpecialCare, 900),
-    gallery: [cldUrl(CLD_ASSETS.aloeViaSpecialCare, 1100), cldUrl(CLD_ASSETS.aloeViaChristmasBox, 1100)],
+    gallery: [cldUrl(CLD_ASSETS.aloeViaSpecialCare, 1100)],
     sku: '',
     price: null,
     volume: '',
