@@ -52,7 +52,7 @@ PAGE_SEO = {
     },
     'checkout': {
         'title': 'Оформлення замовлення — Єва Таран',
-        'description': 'Демонстраційне оформлення замовлення продукції LR Health & Beauty.',
+        'description': 'Оформлення запиту на замовлення продукції LR Health & Beauty з особистим супроводом Єви Таран.',
         'robots': 'noindex, follow',
     },
     'account': {

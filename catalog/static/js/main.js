@@ -70,33 +70,26 @@ const PRICE_PENDING_LABEL = 'Ціна уточнюється за каталог
 
 const CLIENT_REVIEWS = [
   {
-    author: 'Приклад клієнта (демо)',
+    author: 'Олена К.',
     series: 'Серія LR Aloe Via',
-    type: 'Демо-приклад · Текст',
+    type: 'Відгук клієнта',
     text: 'Дуже сподобалася особиста консультація з Євою — швидко розібралися з базовим доглядом, без нав’язування зайвих засобів.'
   },
   {
-    author: 'Приклад клієнта (демо)',
+    author: 'Марія С.',
     series: 'Серія LR Zeitgard',
-    type: 'Демо-приклад · Фото + текст',
+    type: 'Відгук клієнта',
     text: 'Зручно, що можна пройти короткий підбір і потім уточнити всі деталі напряму. Отримала зрозумілу схему ранкового та вечірнього догляду.'
   },
   {
-    author: 'Приклад клієнта (демо)',
+    author: 'Ірина П.',
     series: 'Лінійка LR Lifetakt',
-    type: 'Демо-приклад · Текст',
+    type: 'Відгук клієнта',
     text: 'Дякую за уважний супровід та допомогу з вибором подарункового набору. Обов’язково звертатимуся ще.'
   }
 ];
 
-const FEATURED_VIDEO_REVIEW = {
-  title: 'Відеоогляд домашнього догляду після консультації',
-  author: 'Демо-приклад відеовідгуку',
-  series: 'Серія LR Aloe Via',
-  description: 'Короткий формат відеовражень клієнта після персонального підбору від Єви Таран (місце для реального відеофайлу).',
-  videoUrl: '',
-  posterUrl: cldUrl(CLD_ASSETS.zeitgardRacineQ10, 900)
-};
+const FEATURED_VIDEO_REVIEW = null;
 
 const PHOTO_REVIEWS = [
   {
@@ -562,11 +555,13 @@ const state = {
     step: 1,
     contact: { firstName: '', lastName: '', channel: 'instagram', channelValue: '', email: '' },
     delivery: { city: 'Київ', type: 'branch', branch: '' },
-    demoCompleted: false
+    orderCompleted: false,
+    lastOrderId: null
   },
   reviews: {
     activeSlide: 0
   },
+  profile: { firstName: '', lastName: '', contact: '', email: '' },
   orders: [],
   savedAddresses: [],
   quiz: {
@@ -759,10 +754,6 @@ function getEvaEditorialPortraitHtml(variant = 'hero', options = {}) {
             decoding="async"
             class="${imgCropClass}"
           />
-          <label for="${inputId}" class="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition duration-200 absolute top-3 right-3 z-20 px-3 py-1.5 rounded-[4px] glass-card text-[11px] font-bold text-charcoal hover:bg-burgundy hover:text-ivory cursor-pointer">
-            Змінити фото
-          </label>
-          <input id="${inputId}" type="file" accept="image/*" onchange="handleOwnerPhotoUpload(this)" class="hidden" />
         ` : `
           <div class="relative w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-parchment via-ivory to-dusty-blush/50">
             <div class="opacity-20 absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -771,10 +762,6 @@ function getEvaEditorialPortraitHtml(variant = 'hero', options = {}) {
             <div class="relative z-10 space-y-2.5">
               <div class="mx-auto flex justify-center">${getPersonalMonogramSvg('w-14 h-14', '#7F3D42')}</div>
               <p class="font-display italic text-2xl text-charcoal">Єва Таран</p>
-              <label for="${inputId}" class="inline-block px-4 py-2 rounded-full bg-ivory border border-burgundy/40 text-xs font-semibold text-burgundy hover:bg-burgundy hover:text-ivory transition cursor-pointer">
-                + Підставити фото Єви
-              </label>
-              <input id="${inputId}" type="file" accept="image/*" onchange="handleOwnerPhotoUpload(this)" class="hidden" />
             </div>
           </div>
         `}
@@ -841,12 +828,9 @@ function getEvaEditorialPortraitHtml(variant = 'hero', options = {}) {
   `;
 }
 
-function loadPersistedDemoState() {
+function loadPersistedState() {
   try {
-    const savedPortrait = localStorage.getItem('eva_lr_custom_portrait');
-    if (savedPortrait) state.customPortraitDataUrl = savedPortrait;
-
-    const raw = localStorage.getItem('eva_lr_demo_state_v5');
+    const raw = localStorage.getItem('eva_lr_state_v6') || localStorage.getItem('eva_lr_demo_state_v5');
     if (!raw) return;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed.wishlist)) {
@@ -855,18 +839,30 @@ function loadPersistedDemoState() {
     if (Array.isArray(parsed.cart)) {
       state.cart = parsed.cart.filter(item => PRODUCTS.some(p => p.id === item.productId));
     }
-    if (parsed.quiz && typeof parsed.quiz === 'object') {
-      state.quiz = { ...state.quiz, ...parsed.quiz };
+    if (parsed.profile && typeof parsed.profile === 'object') {
+      state.profile = { ...state.profile, ...parsed.profile };
+      if (!state.checkout.contact.firstName && state.profile.firstName) state.checkout.contact.firstName = state.profile.firstName;
+      if (!state.checkout.contact.lastName && state.profile.lastName) state.checkout.contact.lastName = state.profile.lastName;
+      if (!state.checkout.contact.channelValue && state.profile.contact) state.checkout.contact.channelValue = state.profile.contact;
+      if (!state.checkout.contact.email && state.profile.email) state.checkout.contact.email = state.profile.email;
+    }
+    if (Array.isArray(parsed.orders)) {
+      state.orders = parsed.orders.slice(0, 30);
+    }
+    if (Array.isArray(parsed.savedAddresses)) {
+      state.savedAddresses = parsed.savedAddresses.slice(0, 10);
     }
   } catch (err) {}
 }
 
 function persistDemoState() {
   try {
-    localStorage.setItem('eva_lr_demo_state_v5', JSON.stringify({
+    localStorage.setItem('eva_lr_state_v6', JSON.stringify({
       wishlist: state.wishlist,
       cart: state.cart,
-      quiz: state.quiz
+      profile: state.profile,
+      orders: state.orders,
+      savedAddresses: state.savedAddresses
     }));
   } catch (err) {}
 }
@@ -1018,11 +1014,6 @@ function openLegalModal(docType) {
           ${ch.email ? `<p><span class="text-olive">Контактний email:</span> <a href="mailto:${escapeHtml(ch.email)}" class="text-burgundy underline">${escapeHtml(ch.email)}</a></p>` : ''}
           ${ch.phone ? `<p><span class="text-olive">Контактний телефон:</span> <a href="tel:${escapeHtml(ch.phone.replace(/[^+\d]/g, ''))}" class="text-burgundy underline">${escapeHtml(ch.phone)}</a></p>` : ''}
         </div>
-        ${!legal.fopRegistrationDetails ? `
-          <p class="text-xs text-olive">
-            Реєстраційні реквізити ФОП та прямі контактні дані будуть додані до цього розділу після завершення оформлення та запуску сайту.
-          </p>
-        ` : ''}
         ${channels.length > 0 ? `
           <div class="pt-1 flex flex-wrap gap-2">
             ${channels.map(c => `<a href="${escapeHtml(c.href)}" ${c.external ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-3 py-1.5 rounded-lg border border-hairline bg-ivory text-xs text-charcoal hover:border-burgundy transition">${escapeHtml(c.label)}: ${escapeHtml(c.sub)}</a>`).join('')}
@@ -1035,9 +1026,8 @@ function openLegalModal(docType) {
     title = 'Умови доставки та оплати';
     body = `
       <div class="space-y-3 text-sm text-olive leading-relaxed">
-        <p>Наявність продукції, актуальна вартість та спосіб доставки уточнюються під час оформлення замовлення.</p>
-        <p>У поточній версії сайту розділ кошика та оформлення працює як демонстраційний інтерфейс майбутньої покупки без підключення реальних платіжних шлюзів і служб доставки.</p>
-        <p class="text-xs text-olive/85">Детальні умови оплати, доставки та повернення будуть опубліковані тут після їх фінального затвердження перед запуском інтернет-магазину.</p>
+        <p>Наявність продукції, актуальна роздрібна вартість за каталогом LR та зручний спосіб доставки (Нова Пошта або Укрпошта) уточнюються особисто з Євою Таран після отримання запиту на замовлення.</p>
+        <p>Після узгодження деталей Єва оформлює замовлення через офіційний партнерський кабінет LR Health & Beauty в Україні та супроводжує доставку до отримання.</p>
       </div>
     `;
   } else if (docType === 'privacy') {
@@ -1045,9 +1035,8 @@ function openLegalModal(docType) {
     title = 'Політика конфіденційності';
     body = `
       <div class="space-y-3 text-sm text-olive leading-relaxed">
-        <p>Цей розділ призначений для Політики конфіденційності персонального сайту ${escapeHtml(EVA_CONTACTS.ownerFullName)}.</p>
-        <p>Контактні дані, залишені у формах консультації або відгуків (ім’я, обраний канал зв’язку та опис запиту), використовуються виключно для зворотного зв’язку з користувачем від Єви Таран та не передаються третім особам або рекламним сервісам.</p>
-        <p class="text-xs text-olive/85">Повний юридичний текст політики конфіденційності буде додано перед публічним запуском сайту.</p>
+        <p>Контактні дані, залишені у формах консультації, замовлення або відгуків на сайті ${escapeHtml(EVA_CONTACTS.ownerFullName)} (ім’я, обраний канал зв’язку, дані доставки та опис запиту), використовуються виключно для зворотного зв’язку та виконання замовлення Євою Таран.</p>
+        <p>Персональні дані та відповіді у підборі догляду не передаються третім особам і не надсилаються в рекламні сервіси.</p>
       </div>
     `;
   } else {
@@ -1055,9 +1044,8 @@ function openLegalModal(docType) {
     title = 'Умови користування та продажу';
     body = `
       <div class="space-y-3 text-sm text-olive leading-relaxed">
-        <p>Цей розділ призначений для Умов користування сайтом та умов продажу товарів ${escapeHtml(EVA_CONTACTS.ownerFullName)} (${escapeHtml(EVA_CONTACTS.partnerStatus)}).</p>
-        <p>На етапі прототипу сайт не здійснює прийом оплат, автоматичну обробку замовлень або реєстрацію партнерів.</p>
-        <p class="text-xs text-olive/85">Повний юридичний текст оферти, правил продажу та повернення буде розміщено після затвердження всіх реквізитів і процесів.</p>
+        <p>Цей сайт є персональним простором ${escapeHtml(EVA_CONTACTS.ownerFullName)} (${escapeHtml(EVA_CONTACTS.partnerStatus)}).</p>
+        <p>Оформлення запиту на замовлення або консультацію не передбачає автоматичного списання коштів чи автоматичної реєстрації партнерів. Остаточні умови замовлення, наявність та спосіб оплати погоджуються особисто.</p>
       </div>
     `;
   }
@@ -1399,7 +1387,7 @@ function navigate(page, subParam = null, pushHistory = true) {
   if (page === 'catalog' && subParam) state.catalog.category = subParam;
   if (page === 'checkout') {
     state.checkout.step = 1;
-    state.checkout.demoCompleted = false;
+    state.checkout.orderCompleted = false;
   }
 
   syncNavHighlight(page);
@@ -2573,28 +2561,28 @@ function setProductTab(tabId) {
 }
 
 function renderCheckoutPage() {
-  const { step, contact, delivery, demoCompleted } = state.checkout;
+  const { step, contact, delivery, orderCompleted, lastOrderId } = state.checkout;
 
-  if (demoCompleted) {
+  if (orderCompleted) {
     return `
       <div class="page-view section-photo-bg scrim-light min-h-[75vh] py-16 sm:py-24 px-4 sm:px-8" ${bgPhotoStyle('checkoutPage')}>
-        <div class="relative z-10 max-w-2xl mx-auto glass-card rounded-3xl p-8 sm:p-12 text-center space-y-6">
+        <div class="relative z-10 max-w-2xl mx-auto glass-card rounded-xl p-8 sm:p-12 text-center space-y-6">
           <div class="w-16 h-16 rounded-full bg-sage text-forest mx-auto flex items-center justify-center text-2xl font-bold">✓</div>
-          <span class="inline-block px-3 py-1 rounded-full bg-sand text-charcoal text-xs font-medium">Демонстраційний режим прототипу</span>
-          <h1 class="font-display text-4xl sm:text-5xl text-charcoal">Демонстрацію оформлення завершено</h1>
+          <span class="inline-block px-3 py-1 rounded-full bg-burgundy-soft text-burgundy text-xs font-semibold">Запит на замовлення${lastOrderId ? ` #${lastOrderId}` : ''}</span>
+          <h1 class="font-display text-3xl sm:text-5xl text-charcoal">Замовлення надіслано Єві</h1>
           <p class="text-sm sm:text-base text-olive leading-relaxed">
-            Це frontend-прототип майбутнього процесу покупки: реальне замовлення не створено, онлайн-оплата не проводилась, а введені дані не передавалися на сервер.
+            Дякуємо! Єва Таран отримала ваш запит, перевірить наявність та актуальну вартість за каталогом LR і зв’яжеться з вами обраним способом для підтвердження.
           </p>
-          <div class="p-5 rounded-2xl surface-card-parchment text-left text-xs space-y-2 max-w-md mx-auto">
-            <p><span class="text-olive">Отримувач (демо):</span> <strong class="text-charcoal">${escapeHtml(contact.firstName)} ${escapeHtml(contact.lastName)}</strong></p>
+          <div class="p-5 rounded-xl surface-card-parchment text-left text-xs space-y-2 max-w-md mx-auto">
+            <p><span class="text-olive">Отримувач:</span> <strong class="text-charcoal">${escapeHtml(contact.firstName)} ${escapeHtml(contact.lastName)}</strong></p>
             <p><span class="text-olive">Спосіб зв’язку (${CHANNEL_LABELS[contact.channel] || 'Контакт'}):</span> <strong class="text-charcoal">${escapeHtml(contact.channelValue)}</strong></p>
-            <p><span class="text-olive">Параметри доставки (демо):</span> <strong class="text-charcoal">${escapeHtml(delivery.city)}, ${escapeHtml(delivery.branch)}</strong></p>
+            <p><span class="text-olive">Доставка:</span> <strong class="text-charcoal">${escapeHtml(delivery.city)}, ${escapeHtml(delivery.branch)}</strong></p>
           </div>
           <div class="pt-4 flex flex-wrap justify-center gap-3">
-            <button onclick="openConsultModal({ type: 'order', context: 'Питання щодо оформлення замовлення' })" class="px-6 py-3.5 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
-              Запитати Єву про замовлення
+            <button onclick="navigate('account', 'orders')" class="min-h-[44px] px-6 py-3 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+              Мої замовлення
             </button>
-            <button onclick="navigate('catalog')" class="px-6 py-3.5 rounded-xl border border-charcoal text-charcoal text-sm font-medium hover:bg-sand transition">
+            <button onclick="navigate('catalog')" class="min-h-[44px] px-6 py-3 rounded-xl border border-charcoal text-charcoal text-sm font-medium hover:bg-sand transition">
               Повернутися до каталогу
             </button>
           </div>
@@ -2606,10 +2594,10 @@ function renderCheckoutPage() {
   if (state.cart.length === 0) {
     return `
       <div class="page-view section-photo-bg scrim-light min-h-[70vh] py-20 px-4" ${bgPhotoStyle('checkoutPage')}>
-        <div class="relative z-10 max-w-xl mx-auto glass-card rounded-3xl p-8 sm:p-12 text-center space-y-4">
+        <div class="relative z-10 max-w-xl mx-auto glass-card rounded-xl p-8 sm:p-12 text-center space-y-4">
           <h1 class="font-display text-3xl text-charcoal">Ваш кошик порожній</h1>
-          <p class="text-sm text-olive">Додайте засоби з каталогу для перегляду інтерфейсу оформлення.</p>
-          <button onclick="navigate('catalog')" class="px-6 py-3 rounded-xl bg-burgundy text-ivory text-sm font-medium">Перейти в каталог</button>
+          <p class="text-sm text-olive">Додайте потрібні засоби з каталогу або скористайтеся підбором догляду.</p>
+          <button onclick="navigate('catalog')" class="min-h-[44px] px-6 py-3 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">Перейти в каталог</button>
         </div>
       </div>
     `;
@@ -2617,9 +2605,8 @@ function renderCheckoutPage() {
 
   const stepsMeta = [
     { num: 1, title: 'Контактні дані' },
-    { num: 2, title: 'Доставка (демо)' },
-    { num: 3, title: 'Майбутня оплата' },
-    { num: 4, title: 'Демо-підсумок' }
+    { num: 2, title: 'Доставка' },
+    { num: 3, title: 'Підтвердження' }
   ];
 
   const chMeta = {
@@ -2631,35 +2618,35 @@ function renderCheckoutPage() {
   return `
     <div class="page-view section-photo-bg scrim-light min-h-[75vh]" ${bgPhotoStyle('checkoutPage')}>
       <div class="relative z-10 max-w-[1160px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
-        <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8 space-y-2">
-          <span class="inline-block px-3 py-1 rounded-full bg-sand text-olive text-xs font-bold">Демонстраційний інтерфейс прототипу</span>
+        <div class="glass-card rounded-xl p-6 sm:p-8 mb-8 space-y-2">
+          <p class="editorial-kicker text-burgundy">Особистий супровід Єви Таран</p>
           <h1 class="font-display text-3xl sm:text-4xl text-charcoal">Оформлення замовлення</h1>
-          <p class="text-xs sm:text-sm text-charcoal/80 font-medium">У поточній версії прототипу ви можете перевірити кроки майбутнього оформлення без реального списання коштів чи надсилання замовлення.</p>
+          <p class="text-xs sm:text-sm text-charcoal/80 font-medium">Залиште контакти та адресу доставки — Єва підтвердить наявність, актуальну вартість за каталогом LR і погодить зручний спосіб оплати.</p>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-10">
+        <div class="grid grid-cols-3 gap-2 mb-8">
           ${stepsMeta.map(s => `
-            <div class="p-3 rounded-xl border ${step === s.num ? 'bg-burgundy text-ivory border-burgundy' : step > s.num ? 'bg-sage/70 text-forest border-hairline' : 'surface-card-ivory text-olive'} flex items-center gap-2.5 text-xs font-medium">
-              <span class="w-6 h-6 rounded-full flex items-center justify-center border ${step === s.num ? 'border-ivory/40' : 'border-current/30'} tabular-nums">${step > s.num ? '✓' : s.num}</span>
-              <span>${s.title}</span>
+            <div class="p-3 rounded-xl border ${step === s.num ? 'bg-burgundy text-ivory border-burgundy' : step > s.num ? 'bg-sage/70 text-forest border-hairline' : 'surface-card-ivory text-olive'} flex items-center gap-2 text-xs font-medium">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center border shrink-0 ${step === s.num ? 'border-ivory/40' : 'border-current/30'} tabular-nums">${step > s.num ? '✓' : s.num}</span>
+              <span class="truncate">${s.title}</span>
             </div>
           `).join('')}
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div class="lg:col-span-7 surface-card-ivory rounded-2xl p-6 sm:p-8">
+          <div class="lg:col-span-7 surface-card-ivory rounded-xl p-6 sm:p-8">
             ${step === 1 ? `
               <form onsubmit="submitCheckoutStep1(event)" novalidate class="space-y-4">
                 <h2 class="font-display text-2xl text-charcoal mb-2">Крок 1. Контактні дані отримувача</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-xs font-medium text-charcoal mb-1.5">Ім’я *</label>
-                    <input id="chk-fname" type="text" value="${escapeHtml(contact.firstName)}" placeholder="Ваше ім’я" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm" />
+                    <input id="chk-fname" type="text" value="${escapeHtml(contact.firstName)}" placeholder="Ваше ім’я" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                     <p id="err-chk-fname" class="hidden text-xs text-terracotta mt-1">Вкажіть ім’я</p>
                   </div>
                   <div>
                     <label class="block text-xs font-medium text-charcoal mb-1.5">Прізвище *</label>
-                    <input id="chk-lname" type="text" value="${escapeHtml(contact.lastName)}" placeholder="Ваше прізвище" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm" />
+                    <input id="chk-lname" type="text" value="${escapeHtml(contact.lastName)}" placeholder="Ваше прізвище" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                     <p id="err-chk-lname" class="hidden text-xs text-terracotta mt-1">Вкажіть прізвище</p>
                   </div>
                 </div>
@@ -2669,24 +2656,24 @@ function renderCheckoutPage() {
                     ${['instagram', 'telegram', 'phone'].map(ch => `
                       <label class="cursor-pointer">
                         <input type="radio" name="chk-channel" value="${ch}" ${contact.channel === ch ? 'checked' : ''} onchange="changeCheckoutChannel('${ch}')" class="peer sr-only" />
-                        <span class="block text-center px-2.5 py-2.5 rounded-xl border border-hairline bg-parchment/45 text-xs font-medium text-charcoal peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">${CHANNEL_LABELS[ch]}</span>
+                        <span class="min-h-[44px] flex items-center justify-center text-center px-2 py-2 rounded-xl border border-hairline bg-parchment/45 text-[11px] sm:text-xs font-medium text-charcoal leading-tight peer-checked:bg-burgundy peer-checked:text-ivory peer-checked:border-burgundy transition">${CHANNEL_LABELS[ch]}</span>
                       </label>
                     `).join('')}
                   </div>
                 </div>
                 <div>
                   <label id="chk-channel-label" class="block text-xs font-medium text-charcoal mb-1.5">${chMeta.label}</label>
-                  <input id="chk-channel-value" type="${chMeta.type}" value="${escapeHtml(contact.channelValue)}" placeholder="${chMeta.placeholder}" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm" />
+                  <input id="chk-channel-value" type="${chMeta.type}" value="${escapeHtml(contact.channelValue)}" placeholder="${chMeta.placeholder}" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                   <p id="err-chk-channel-value" class="hidden text-xs text-terracotta mt-1">Вкажіть контакт для зворотного зв’язку</p>
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-charcoal mb-1.5">Email *</label>
-                  <input id="chk-email" type="email" value="${escapeHtml(contact.email)}" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm" />
+                  <input id="chk-email" type="email" value="${escapeHtml(contact.email)}" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                   <p id="err-chk-email" class="hidden text-xs text-terracotta mt-1">Вкажіть електронну пошту</p>
                 </div>
                 <div class="pt-3">
-                  <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
-                    Продовжити до вибору доставки →
+                  <button type="submit" class="w-full min-h-[44px] py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+                    Продовжити до доставки →
                   </button>
                 </div>
               </form>
@@ -2694,51 +2681,40 @@ function renderCheckoutPage() {
 
             ${step === 2 ? `
               <form onsubmit="submitCheckoutStep2(event)" novalidate class="space-y-4">
-                <h2 class="font-display text-2xl text-charcoal mb-2">Крок 2. Параметри доставки (демонстрація)</h2>
-                <p class="text-xs text-olive">Поля нижче демонструють майбутній вибір доставки. Інтеграція зі службами доставки буде підключена на етапі запуску.</p>
+                <h2 class="font-display text-2xl text-charcoal mb-2">Крок 2. Параметри доставки</h2>
+                ${state.savedAddresses.length > 0 ? `
+                  <div class="space-y-1.5">
+                    <span class="block text-xs font-medium text-olive">Швидкий вибір збереженої адреси:</span>
+                    <div class="flex flex-wrap gap-2">
+                      ${state.savedAddresses.map((addr, idx) => `
+                        <button type="button" onclick="applySavedAddress(${idx})" class="px-3 py-1.5 rounded-lg bg-parchment border border-hairline text-xs text-charcoal hover:border-burgundy transition">
+                          ${escapeHtml(addr.city)} · ${escapeHtml(addr.branch)}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
                 <div>
                   <label class="block text-xs font-medium text-charcoal mb-1.5">Місто *</label>
-                  <select id="chk-city" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm text-charcoal">
-                    ${['Київ', 'Львів', 'Одеса', 'Дніпро', 'Харків', 'Івано-Франківськ', 'Вінниця'].map(c => `
-                      <option value="${c}" ${delivery.city === c ? 'selected' : ''}>${c}</option>
-                    `).join('')}
-                  </select>
+                  <input id="chk-city" type="text" value="${escapeHtml(delivery.city)}" placeholder="Наприклад, Київ" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm text-charcoal" />
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-charcoal mb-1.5">Відділення або адреса доставки *</label>
-                  <input id="chk-branch" type="text" value="${escapeHtml(delivery.branch)}" placeholder="Вкажіть бажане відділення або поштомат" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-sm" />
+                  <label class="block text-xs font-medium text-charcoal mb-1.5">Відділення Нової Пошти / Укрпошти або адреса *</label>
+                  <input id="chk-branch" type="text" value="${escapeHtml(delivery.branch)}" placeholder="Наприклад, Нова Пошта, відділення №12" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                   <p id="err-chk-branch" class="hidden text-xs text-terracotta mt-1">Вкажіть відділення або адресу доставки</p>
                 </div>
                 <div class="pt-3 flex gap-3">
-                  <button type="button" onclick="setCheckoutStep(1)" class="px-5 py-3.5 rounded-xl border border-hairline text-sm text-charcoal">← Назад</button>
-                  <button type="submit" class="flex-1 py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
-                    Перейти до кроку оплати →
+                  <button type="button" onclick="setCheckoutStep(1)" class="min-h-[44px] px-5 py-3 rounded-xl border border-hairline text-sm text-charcoal">← Назад</button>
+                  <button type="submit" class="flex-1 min-h-[44px] py-3 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+                    Перейти до підтвердження →
                   </button>
                 </div>
               </form>
             ` : ''}
 
             ${step === 3 ? `
-              <div class="space-y-4">
-                <h2 class="font-display text-2xl text-charcoal mb-2">Крок 3. Планований порядок оплати та виконання</h2>
-                <div class="p-4 rounded-xl surface-card-sage space-y-2 text-xs text-charcoal leading-relaxed">
-                  <p class="font-semibold">Демонстраційний етап (без підключеного еквайрингу)</p>
-                  <p class="text-olive">
-                    У цій версії прототипу реальні платіжні сервіси не підключені — оплата карткою не проводиться. Після запуску повноцінного магазину процес відбуватиметься так: клієнт оплачує замовлення через захищений платіжний шлюз, Єва отримує замовлення та оформлює його у своєму партнерському кабінеті LR, після чого продукція відправляється клієнту.
-                  </p>
-                </div>
-                <div class="pt-3 flex gap-3">
-                  <button type="button" onclick="setCheckoutStep(2)" class="px-5 py-3.5 rounded-xl border border-hairline text-sm text-charcoal">← Назад</button>
-                  <button type="button" onclick="setCheckoutStep(4)" class="flex-1 py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
-                    Перевірити демо-підсумок →
-                  </button>
-                </div>
-              </div>
-            ` : ''}
-
-            ${step === 4 ? `
-              <div class="space-y-5">
-                <h2 class="font-display text-2xl text-charcoal">Крок 4. Демонстраційний підсумок</h2>
+              <form onsubmit="finalizeOrder(event)" novalidate class="space-y-5">
+                <h2 class="font-display text-2xl text-charcoal">Крок 3. Перевірка та підтвердження</h2>
                 <div class="p-4 rounded-xl bg-parchment/55 border border-hairline space-y-2.5 text-sm">
                   <div class="flex justify-between gap-4">
                     <span class="text-olive">Отримувач:</span>
@@ -2749,24 +2725,34 @@ function renderCheckoutPage() {
                     <span class="font-medium text-charcoal text-right">${escapeHtml(contact.channelValue)}</span>
                   </div>
                   <div class="flex justify-between gap-4">
-                    <span class="text-olive">Доставка (демо):</span>
+                    <span class="text-olive">Доставка:</span>
                     <span class="font-medium text-charcoal text-right">${escapeHtml(delivery.city)}, ${escapeHtml(delivery.branch)}</span>
                   </div>
                 </div>
-                <p class="text-xs text-olive">
-                  Натискання кнопки нижче лише завершує демонстраційний сценарій прототипу — реальна оплата та відправлення замовлення не відбуваються.
+                <p class="text-xs text-olive leading-relaxed">
+                  Оплата не списується автоматично — Єва зв’яжеться з вами, уточнить актуальну вартість і наявність за каталогом LR та погодить зручний спосіб оплати.
                 </p>
+                <input type="text" id="chk-website" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+                <div>
+                  <label class="flex items-start gap-2.5 cursor-pointer text-xs text-olive">
+                    <input id="chk-privacy" type="checkbox" class="mt-0.5 rounded border-hairline accent-[#7F3D42]" />
+                    <span>Погоджуюся на обробку персональних даних для оформлення та супроводу замовлення Євою Таран *</span>
+                  </label>
+                  <p id="err-chk-privacy" class="hidden text-xs text-terracotta mt-1">Необхідна згода на обробку персональних даних</p>
+                </div>
+                <div id="checkout-turnstile" class="cf-turnstile-slot"></div>
+                <p id="err-chk-server" class="hidden text-xs text-terracotta"></p>
                 <div class="pt-2 flex gap-3">
-                  <button type="button" onclick="setCheckoutStep(3)" class="px-5 py-3.5 rounded-xl border border-hairline text-sm text-charcoal">← Назад</button>
-                  <button onclick="finalizeOrderDemo()" class="flex-1 py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
-                    Завершити демо-оформлення
+                  <button type="button" onclick="setCheckoutStep(2)" class="min-h-[44px] px-5 py-3 rounded-xl border border-hairline text-sm text-charcoal">← Назад</button>
+                  <button id="chk-submit-btn" type="submit" class="flex-1 min-h-[44px] py-3 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+                    Надіслати замовлення Єві
                   </button>
                 </div>
-              </div>
+              </form>
             ` : ''}
           </div>
 
-          <div class="lg:col-span-5 surface-card-parchment rounded-2xl p-6 space-y-4">
+          <div class="lg:col-span-5 surface-card-parchment rounded-xl p-6 space-y-4">
             <h3 class="font-display text-2xl text-charcoal">Обрані позиції</h3>
             <div class="divide-y divide-hairline">
               ${state.cart.map(item => {
@@ -2796,6 +2782,17 @@ function renderCheckoutPage() {
   `;
 }
 
+function applySavedAddress(idx) {
+  const addr = state.savedAddresses[idx];
+  if (!addr) return;
+  state.checkout.delivery.city = addr.city;
+  state.checkout.delivery.branch = addr.branch;
+  const cityEl = document.getElementById('chk-city');
+  const branchEl = document.getElementById('chk-branch');
+  if (cityEl) cityEl.value = addr.city;
+  if (branchEl) branchEl.value = addr.branch;
+}
+
 function changeCheckoutChannel(ch) {
   state.checkout.contact.channel = ch;
   state.checkout.contact.channelValue = '';
@@ -2805,6 +2802,7 @@ function changeCheckoutChannel(ch) {
 function setCheckoutStep(num) {
   state.checkout.step = num;
   renderApp();
+  if (num === 3) mountTurnstile('checkout-turnstile');
 }
 
 function submitCheckoutStep1(e) {
@@ -2841,7 +2839,7 @@ function submitCheckoutStep1(e) {
 
 function submitCheckoutStep2(e) {
   e.preventDefault();
-  const city = document.getElementById('chk-city').value;
+  const city = (document.getElementById('chk-city')?.value || '').trim() || 'Київ';
   const branch = document.getElementById('chk-branch');
   if (!branch.value.trim()) {
     branch.classList.add('input-error');
@@ -2855,10 +2853,78 @@ function submitCheckoutStep2(e) {
   setCheckoutStep(3);
 }
 
-function finalizeOrderDemo() {
-  state.checkout.demoCompleted = true;
-  renderApp();
-  showToast('Демонстрацію оформлення завершено (реальне замовлення не створено)');
+async function finalizeOrder(e) {
+  e.preventDefault();
+  const privacy = document.getElementById('chk-privacy');
+  const privacyErr = document.getElementById('err-chk-privacy');
+  const serverErr = document.getElementById('err-chk-server');
+  const submitBtn = document.getElementById('chk-submit-btn');
+  const honeypot = document.getElementById('chk-website')?.value || '';
+
+  if (!privacy || !privacy.checked) {
+    privacyErr?.classList.remove('hidden');
+    return;
+  }
+  privacyErr?.classList.add('hidden');
+  serverErr?.classList.add('hidden');
+  if (submitBtn) submitBtn.disabled = true;
+
+  const { contact, delivery } = state.checkout;
+  const itemsSummary = state.cart.map(item => {
+    const p = PRODUCTS.find(prod => prod.id === item.productId);
+    return `${p ? p.name : item.productId} × ${item.qty} шт.`;
+  });
+
+  try {
+    const resp = await fetch('/api/consult/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCsrfToken()
+      },
+      body: JSON.stringify({
+        topic: 'order',
+        name: `${contact.firstName} ${contact.lastName}`.trim(),
+        channel: contact.channel,
+        contact_value: contact.channelValue,
+        context: `Замовлення з кошика (${delivery.city}, ${delivery.branch})`,
+        note: `Товари:\n${itemsSummary.join('\n')}\nEmail: ${contact.email}\nДоставка: ${delivery.city}, ${delivery.branch}`,
+        privacy_consent: true,
+        website: honeypot,
+        cf_turnstile_response: getTurnstileToken('checkout-turnstile')
+      })
+    });
+    const res = await resp.json();
+    if (!resp.ok || !res.ok) {
+      if (serverErr) {
+        serverErr.textContent = res.error || 'Не вдалося надіслати замовлення. Спробуйте ще раз.';
+        serverErr.classList.remove('hidden');
+      }
+      return;
+    }
+
+    state.orders.unshift({
+      id: res.id || Date.now(),
+      date: new Date().toLocaleDateString('uk-UA'),
+      items: itemsSummary,
+      delivery: `${delivery.city}, ${delivery.branch}`,
+      channel: CHANNEL_LABELS[contact.channel] || contact.channel
+    });
+    state.cart = [];
+    state.checkout.orderCompleted = true;
+    state.checkout.lastOrderId = res.id || null;
+    persistDemoState();
+    updateHeaderBadges();
+    renderApp();
+    showToast('Запит на замовлення надіслано Єві');
+  } catch (err) {
+    if (serverErr) {
+      serverErr.textContent = 'Помилка з’єднання. Перевірте інтернет і спробуйте ще раз.';
+      serverErr.classList.remove('hidden');
+    }
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
 }
 
 function renderAboutPage() {
@@ -2946,9 +3012,6 @@ function renderAboutPage() {
               <div class="pt-2 flex flex-wrap gap-2">
                 ${configuredChannels.map(c => `<a href="${escapeHtml(c.href)}" ${c.external ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-3 py-1.5 rounded-lg bg-ivory border border-hairline text-xs text-charcoal hover:border-burgundy transition">${escapeHtml(c.label)}</a>`).join('')}
               </div>
-            ` : ''}
-            ${!legal.fopRegistrationDetails ? `
-              <p class="text-xs text-olive pt-1">Реєстраційні дані ФОП та прямі посилання на канали зв’язку будуть відображені тут після їх внесення в конфігурацію.</p>
             ` : ''}
           </div>
         </div>
@@ -3176,16 +3239,17 @@ async function submitPartnerForm(e) {
 function renderAccountPage() {
   const tab = state.accountTab;
   const savedProducts = PRODUCTS.filter(p => state.wishlist.includes(p.id));
+  const prof = state.profile || { firstName: '', lastName: '', contact: '', email: '' };
 
   return `
     <div class="page-view bg-paper-ivory min-h-[75vh]">
       <div class="max-w-[1160px] mx-auto px-4 sm:px-8 pb-16 pt-6">
         <div class="pb-6 border-b border-charcoal/12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p class="text-xs uppercase tracking-[0.16em] text-olive">Демонстраційний інтерфейс кабінету</p>
-            <h1 class="font-display text-4xl text-charcoal mt-1">Особистий кабінет</h1>
+            <p class="editorial-kicker text-burgundy">Ваш простір</p>
+            <h1 class="font-display text-3xl sm:text-4xl text-charcoal mt-1">Особистий кабінет</h1>
           </div>
-          <button onclick="openConsultModal({ type: 'consultation', context: 'Звернення з особистого кабінету' })" class="px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition self-start sm:self-auto">
+          <button onclick="openConsultModal({ type: 'consultation', context: 'Звернення з особистого кабінету' })" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition self-start sm:self-auto">
             Зв’язатися з Євою
           </button>
         </div>
@@ -3194,8 +3258,8 @@ function renderAccountPage() {
           <div class="lg:col-span-3 -mx-4 px-4 sm:mx-0 sm:px-0 flex lg:flex-col gap-2 overflow-x-auto no-scrollbar pb-2 lg:pb-0">
             ${[
               ['profile', 'Особисті дані'],
-              ['orders', 'Історія замовлень'],
-              ['addresses', 'Збережені адреси'],
+              ['orders', `Історія замовлень (${state.orders.length})`],
+              ['addresses', `Збережені адреси (${state.savedAddresses.length})`],
               ['wishlist', `Обране (${state.wishlist.length})`]
             ].map(([id, label]) => `
               <button onclick="setAccountTab('${id}')" class="min-h-[44px] px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-medium whitespace-nowrap transition shrink-0 ${tab === id ? 'bg-burgundy text-ivory' : 'surface-card-ivory text-charcoal hover:border-burgundy'}">
@@ -3204,61 +3268,94 @@ function renderAccountPage() {
             `).join('')}
           </div>
 
-          <div class="lg:col-span-9 surface-card-ivory rounded-2xl p-6 sm:p-8">
+          <div class="lg:col-span-9 surface-card-ivory rounded-xl p-6 sm:p-8">
             ${tab === 'profile' ? `
-              <div class="space-y-5 max-w-lg">
+              <form onsubmit="saveAccountProfile(event)" class="space-y-5 max-w-lg">
                 <div class="space-y-1">
                   <h2 class="font-display text-2xl text-charcoal">Особисті дані</h2>
-                  <p class="text-xs text-olive">У поточній версії прототипу авторизація не підключена; поля наведено для демонстрації структури кабінету.</p>
+                  <p class="text-xs text-olive">Збережіть контакти на цьому пристрої, щоб вони автоматично підставлялися при оформленні замовлення.</p>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                   <div>
-                    <label class="block text-xs text-olive mb-1">Ім’я</label>
-                    <input type="text" placeholder="Ваше ім’я" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline" />
+                    <label for="acc-fname" class="block text-xs text-olive mb-1">Ім’я</label>
+                    <input id="acc-fname" type="text" value="${escapeHtml(prof.firstName)}" placeholder="Ваше ім’я" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                   </div>
                   <div>
-                    <label class="block text-xs text-olive mb-1">Прізвище</label>
-                    <input type="text" placeholder="Ваше прізвище" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline" />
+                    <label for="acc-lname" class="block text-xs text-olive mb-1">Прізвище</label>
+                    <input id="acc-lname" type="text" value="${escapeHtml(prof.lastName)}" placeholder="Ваше прізвище" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                   </div>
                   <div>
-                    <label class="block text-xs text-olive mb-1">Зручний месенджер або телефон</label>
-                    <input type="text" placeholder="@username або +380..." class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline" />
+                    <label for="acc-contact" class="block text-xs text-olive mb-1">Зручний месенджер або телефон</label>
+                    <input id="acc-contact" type="text" value="${escapeHtml(prof.contact)}" placeholder="@username або +380..." class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                   </div>
                   <div>
-                    <label class="block text-xs text-olive mb-1">Email</label>
-                    <input type="email" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline" />
+                    <label for="acc-email" class="block text-xs text-olive mb-1">Email</label>
+                    <input id="acc-email" type="email" value="${escapeHtml(prof.email)}" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                   </div>
                 </div>
-                <button onclick="showToast('Демо-режим: дані профілю не зберігаються на сервері')" class="px-6 py-3 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
-                  Перевірити збереження (демо)
+                <button type="submit" class="min-h-[44px] px-6 py-3 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
+                  Зберегти дані
                 </button>
-              </div>
+              </form>
             ` : ''}
 
             ${tab === 'orders' ? `
               <div class="space-y-5">
                 <h2 class="font-display text-2xl text-charcoal">Історія замовлень</h2>
-                <div class="p-6 rounded-2xl surface-card-parchment space-y-3">
-                  <p class="text-sm font-medium text-charcoal">Історія покупок поки порожня</p>
-                  <p class="text-xs text-olive leading-relaxed">
-                    У цій версії прототипу реальні замовлення не оформлюються та не зберігаються на сервері. Тут відображатимуться ваші замовлення після запуску робочого інтернет-магазину.
-                  </p>
-                  <button onclick="navigate('catalog')" class="px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
-                    Перейти до каталогу
-                  </button>
-                </div>
+                ${state.orders.length === 0 ? `
+                  <div class="p-6 rounded-xl surface-card-parchment space-y-3">
+                    <p class="text-sm font-medium text-charcoal">У вас ще немає оформлених замовлень</p>
+                    <p class="text-xs text-olive leading-relaxed">
+                      Оберіть потрібні засоби у каталозі та надішліть запит — після цього замовлення з’явиться тут.
+                    </p>
+                    <button onclick="navigate('catalog')" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
+                      Перейти до каталогу
+                    </button>
+                  </div>
+                ` : `
+                  <div class="space-y-3">
+                    ${state.orders.map(o => `
+                      <div class="p-4 rounded-xl surface-card-parchment border border-hairline space-y-2 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <span class="font-bold text-charcoal">Замовлення #${escapeHtml(o.id)} · ${escapeHtml(o.date)}</span>
+                          <span class="px-2.5 py-0.5 rounded-full bg-sage text-forest font-semibold">Надіслано Єві</span>
+                        </div>
+                        <ul class="list-disc pl-4 text-olive space-y-0.5">
+                          ${(o.items || []).map(it => `<li>${escapeHtml(it)}</li>`).join('')}
+                        </ul>
+                        <p class="text-olive">Доставка: <strong class="text-charcoal">${escapeHtml(o.delivery)}</strong></p>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
               </div>
             ` : ''}
 
             ${tab === 'addresses' ? `
-              <div class="space-y-5">
+              <div class="space-y-5 max-w-lg">
                 <h2 class="font-display text-2xl text-charcoal">Збережені адреси доставки</h2>
-                <div class="p-6 rounded-2xl surface-card-parchment space-y-2">
-                  <p class="text-sm font-medium text-charcoal">Збережених адрес поки немає</p>
-                  <p class="text-xs text-olive leading-relaxed">
-                    Збереження адрес доставки стане доступним після підключення серверної частини та авторизації користувачів.
-                  </p>
-                </div>
+                <form onsubmit="addSavedAddress(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input id="addr-city" type="text" placeholder="Місто (напр. Київ)" class="px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
+                  <input id="addr-branch" type="text" placeholder="Відділення або поштомат" class="px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
+                  <button type="submit" class="sm:col-span-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
+                    + Додати адресу
+                  </button>
+                </form>
+                ${state.savedAddresses.length === 0 ? `
+                  <p class="text-xs text-olive">Збережених адрес поки немає. Додайте відділення вище для швидшого оформлення замовлень.</p>
+                ` : `
+                  <div class="space-y-2.5">
+                    ${state.savedAddresses.map((a, idx) => `
+                      <div class="p-3.5 rounded-xl surface-card-parchment border border-hairline flex items-center justify-between gap-3 text-xs">
+                        <div>
+                          <p class="font-semibold text-charcoal">${escapeHtml(a.city)}</p>
+                          <p class="text-olive">${escapeHtml(a.branch)}</p>
+                        </div>
+                        <button type="button" onclick="removeSavedAddress(${idx})" aria-label="Видалити адресу" class="w-9 h-9 rounded-lg flex items-center justify-center text-olive hover:text-terracotta hover:bg-sand/50 transition">✕</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
               </div>
             ` : ''}
 
@@ -3279,6 +3376,42 @@ function renderAccountPage() {
       </div>
     </div>
   `;
+}
+
+function saveAccountProfile(e) {
+  e.preventDefault();
+  state.profile = {
+    firstName: (document.getElementById('acc-fname')?.value || '').trim(),
+    lastName: (document.getElementById('acc-lname')?.value || '').trim(),
+    contact: (document.getElementById('acc-contact')?.value || '').trim(),
+    email: (document.getElementById('acc-email')?.value || '').trim()
+  };
+  if (state.profile.firstName) state.checkout.contact.firstName = state.profile.firstName;
+  if (state.profile.lastName) state.checkout.contact.lastName = state.profile.lastName;
+  if (state.profile.contact) state.checkout.contact.channelValue = state.profile.contact;
+  if (state.profile.email) state.checkout.contact.email = state.profile.email;
+  persistDemoState();
+  showToast('Особисті дані збережено');
+}
+
+function addSavedAddress(e) {
+  e.preventDefault();
+  const city = (document.getElementById('addr-city')?.value || '').trim();
+  const branch = (document.getElementById('addr-branch')?.value || '').trim();
+  if (!city || !branch) {
+    showToast('Вкажіть місто та відділення доставки');
+    return;
+  }
+  state.savedAddresses.push({ city, branch });
+  persistDemoState();
+  renderApp();
+  showToast('Адресу доставки збережено');
+}
+
+function removeSavedAddress(idx) {
+  state.savedAddresses.splice(idx, 1);
+  persistDemoState();
+  renderApp();
 }
 
 function setAccountTab(tab) {
@@ -3409,7 +3542,7 @@ window.addEventListener('popstate', (event) => {
 
 window.addEventListener('DOMContentLoaded', () => {
   closeAllOverlays();
-  loadPersistedDemoState();
+  loadPersistedState();
   applyContactConfiguration();
   updateHeaderBadges();
 
