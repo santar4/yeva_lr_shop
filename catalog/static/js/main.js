@@ -39,7 +39,7 @@ const CLD_ASSETS = {
   beautyElixir5in1: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703803/eva_lr_shop/products/lr-5in1-beauty-elixir.webp',
   figuActive: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703804/eva_lr_shop/products/lr-figu-active.webp',
   proBalance: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703804/eva_lr_shop/products/lr-lifetakt-pro-balance.webp',
-  superOmegaRoses: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703805/eva_lr_shop/products/lr-super-omega-roses.webp'
+  superOmegaRoses: 'https://res.cloudinary.com/delonpzna/image/upload/v1797946093/eva_lr_shop/products/lr-super-omega-roses.webp'
 };
 
 const EVA_CONTACTS = {
@@ -154,9 +154,9 @@ const DEMO_MEDIA = {
   spaBotanical: cldUrl(CLD_ASSETS.mindMasterGold, 900),
   botanicalOils: cldUrl(CLD_ASSETS.superOmegaTulips, 900),
   minimalBottle: cldUrl(CLD_ASSETS.beautyElixir5in1, 900),
-  calmAtmosphere: cldUrl(CLD_ASSETS.superOmegaTulips, 1200),
+  calmAtmosphere: cldUrl(CLD_ASSETS.superOmegaRoses, 1200),
   newYearPromo: cldUrl(CLD_ASSETS.aloeViaChristmasBox, 1400),
-  winterSetsPromo: cldUrl(CLD_ASSETS.superOmegaTulips, 1400)
+  winterSetsPromo: cldUrl(CLD_ASSETS.superOmegaRoses, 1400)
 };
 
 const PROMO_CAMPAIGNS = [
@@ -364,7 +364,7 @@ const PRODUCTS = [
     goals: ['balance', 'energy'],
     badge: 'Хіт продажів',
     imageUrl: cldUrl(CLD_ASSETS.superOmegaTulips, 900),
-    gallery: [cldUrl(CLD_ASSETS.superOmegaTulips, 1100)],
+    gallery: [cldUrl(CLD_ASSETS.superOmegaTulips, 1100), cldUrl(CLD_ASSETS.superOmegaRoses, 1100)],
     sku: '',
     price: null,
     volume: '',
