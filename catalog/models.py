@@ -266,4 +266,4 @@ class Review(models.Model):
         verbose_name_plural = 'Відгуки'
 
     def __str__(self):
-        return f'{self.author} — {self.series or "Відгук"}'
+        return f'{self.author} - {self.series or "Відгук"}'

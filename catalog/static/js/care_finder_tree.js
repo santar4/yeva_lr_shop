@@ -258,7 +258,7 @@ window.CARE_FINDER_TREE = {
                           result: {
                             slugs: ['lr-zeitgard-face'],
                             requiresDisclaimer: false,
-                            reason: 'Для догляду з урахуванням вікових змін підібрано лінійку LR Zeitgard — Єва допоможе обрати конкретну серію.'
+                            reason: 'Для догляду з урахуванням вікових змін підібрано лінійку LR Zeitgard - Єва допоможе обрати конкретну серію.'
                           }
                         },
                         {
@@ -408,7 +408,7 @@ window.CARE_FINDER_TREE = {
                           result: {
                             slugs: ['lr-lifetakt-aloe-drinking-gel'],
                             requiresDisclaimer: true,
-                            reason: 'Для знайомства з питними гелями підібрано LR Lifetakt Aloe Vera Drinking Gel — Єва допоможе обрати смак за каталогом.'
+                            reason: 'Для знайомства з питними гелями підібрано LR Lifetakt Aloe Vera Drinking Gel - Єва допоможе обрати смак за каталогом.'
                           }
                         },
                         {
@@ -703,7 +703,7 @@ window.CARE_FINDER_TREE = {
                               'lr-lifetakt-super-omega'
                             ],
                             requiresDisclaimer: true,
-                            reason: 'Повна підбірка з 4 позицій (LR Figuactiv, ProBalance, питний гель Aloe Vera та Super Omega) — Єва допоможе адаптувати схему під ваш графік.'
+                            reason: 'Повна підбірка з 4 позицій (LR Figuactiv, ProBalance, питний гель Aloe Vera та Super Omega) - Єва допоможе адаптувати схему під ваш графік.'
                           }
                         }
                       ]
@@ -813,7 +813,7 @@ window.CARE_FINDER_TREE = {
                           result: {
                             slugs: ['lr-aloe-via-special-care'],
                             requiresDisclaimer: false,
-                            reason: 'Універсальний подарунковий варіант — базовий набір догляду LR Aloe Via.'
+                            reason: 'Універсальний подарунковий варіант - базовий набір догляду LR Aloe Via.'
                           }
                         },
                         {
@@ -843,7 +843,7 @@ window.CARE_FINDER_TREE = {
                           result: {
                             slugs: ['lr-lifetakt-beauty-elixir'],
                             requiresDisclaimer: true,
-                            reason: 'LR Lifetakt 5in1 Beauty Elixir — популярний формат подарунка з українського каталогу LR.'
+                            reason: 'LR Lifetakt 5in1 Beauty Elixir - популярний формат подарунка з українського каталогу LR.'
                           }
                         },
                         {

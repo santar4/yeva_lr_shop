@@ -1,6 +1,6 @@
 /**
  * ЄДИНА КОНФІГУРАЦІЯ ПРОФІЛЮ, КОНТАКТІВ ТА ЮРИДИЧНОЇ ІНФОРМАЦІЇ ЄВИ ТАРАН
- * Залишайте незаповнені поля порожніми ('') — сайт не показуватиме фіктивні дані
+ * Залишайте незаповнені поля порожніми ('') - сайт не показуватиме фіктивні дані
  * або неактивні кнопки відвідувачам. Банківський IBAN на сторінці не виводиться.
  */
 const CLD_OVERRIDES = (typeof window !== 'undefined' && window.EVA_CLOUDINARY_OVERRIDES) ? window.EVA_CLOUDINARY_OVERRIDES : {};
@@ -73,7 +73,7 @@ const CLIENT_REVIEWS = [
     author: 'Олена К.',
     series: 'Серія LR Aloe Via',
     type: 'Відгук клієнта',
-    text: 'Дуже сподобалася особиста консультація з Євою — швидко розібралися з базовим доглядом, без нав’язування зайвих засобів.'
+    text: 'Дуже сподобалася особиста консультація з Євою - швидко розібралися з базовим доглядом, без нав’язування зайвих засобів.'
   },
   {
     author: 'Марія С.',
@@ -164,7 +164,7 @@ const PROMO_CAMPAIGNS = [
     id: 'new-year',
     title: 'Новорічні товари',
     badge: 'Новорічна акція',
-    description: 'Святкові ідеї догляду та сезонні пропозиції з асортименту LR — актуальну наявність і ціни уточнюємо при оформленні.'
+    description: 'Святкові ідеї догляду та сезонні пропозиції з асортименту LR - актуальну наявність і ціни уточнюємо при оформленні.'
   },
   {
     id: 'winter-sets',
@@ -202,18 +202,18 @@ const PROMO_BANNERS = [
 const CATEGORIES = [
   { id: 'all', name: 'Увесь каталог', desc: 'Ознайомча структура розділів каталогу продукції LR', accent: 'ivory', imageUrl: DEMO_MEDIA.editorialFlatlay },
   { id: 'promo', name: 'Акційні товари', desc: 'Сезонні пропозиції та спеціальні акційні підбірки', accent: 'blush', imageUrl: DEMO_MEDIA.newYearPromo },
-  { id: 'aloe-via', name: 'LR Aloe Via — Догляд з Алое Вера', desc: '44 товари: серія Aloe Fermented, обличчя, тіло, волосся, діти, чоловіки, спецдогляд', accent: 'sage', imageUrl: cldUrl(CLD_ASSETS.aloeViaSpecialCare, 1000) },
-  { id: 'zeitgard', name: 'LR Zeitgard — Догляд за обличчям та Anti-Age', desc: '23 товари: Beauty Diamonds, Serox, Powerlift, сироватки, нічні маски', accent: 'blush', imageUrl: cldUrl(CLD_ASSETS.zeitgardRacineQ10, 1000) },
-  { id: 'drinking-gels', name: 'LR Lifetakt — Питні гелі Aloe Vera', desc: 'LR Health Mission: Honey, Peach, Immune Plus, Sivera, Active Freedom', accent: 'sage', imageUrl: cldUrl(CLD_ASSETS.aloeDrinkingGel, 1000) },
-  { id: 'vitamins-5in1', name: 'LR Lifetakt — Вітаміни, мінерали та 5в1', desc: 'ProBalance, Mind Master, Super Omega, Vita Active, Colostrum, 5in1 Beauty Elixir', accent: 'parchment', imageUrl: cldUrl(CLD_ASSETS.superOmegaTulips, 1000) },
-  { id: 'figuactiv', name: 'LR Figuactiv — Програма Body Mission', desc: '13 товарів: коктейлі, супи, ягідний боул, набори на 1 і 3 місяці', accent: 'ivory', imageUrl: cldUrl(CLD_ASSETS.figuActive, 1000) },
+  { id: 'aloe-via', name: 'LR Aloe Via - Догляд з Алое Вера', desc: '44 товари: серія Aloe Fermented, обличчя, тіло, волосся, діти, чоловіки, спецдогляд', accent: 'sage', imageUrl: cldUrl(CLD_ASSETS.aloeViaSpecialCare, 1000) },
+  { id: 'zeitgard', name: 'LR Zeitgard - Догляд за обличчям та Anti-Age', desc: '23 товари: Beauty Diamonds, Serox, Powerlift, сироватки, нічні маски', accent: 'blush', imageUrl: cldUrl(CLD_ASSETS.zeitgardRacineQ10, 1000) },
+  { id: 'drinking-gels', name: 'LR Lifetakt - Питні гелі Aloe Vera', desc: 'LR Health Mission: Honey, Peach, Immune Plus, Sivera, Active Freedom', accent: 'sage', imageUrl: cldUrl(CLD_ASSETS.aloeDrinkingGel, 1000) },
+  { id: 'vitamins-5in1', name: 'LR Lifetakt - Вітаміни, мінерали та 5в1', desc: 'ProBalance, Mind Master, Super Omega, Vita Active, Colostrum, 5in1 Beauty Elixir', accent: 'parchment', imageUrl: cldUrl(CLD_ASSETS.superOmegaTulips, 1000) },
+  { id: 'figuactiv', name: 'LR Figuactiv - Програма Body Mission', desc: '13 товарів: коктейлі, супи, ягідний боул, набори на 1 і 3 місяці', accent: 'ivory', imageUrl: cldUrl(CLD_ASSETS.figuActive, 1000) },
   { id: 'microsilver-sets', name: 'LR Microsilver Plus та сезонні набори', desc: 'Спецдогляд із мікросріблом + лімітовані колекції й акційні набори місяця', accent: 'blush', imageUrl: cldUrl(CLD_ASSETS.aloeViaChristmasBox, 1000) }
 ];
 
 const PRODUCTS = [
   {
     id: 'lr-aloe-via-special-care',
-    name: 'LR Aloe Via — Набір Aloe Vera Special Care / Fermented',
+    name: 'LR Aloe Via - Набір Aloe Vera Special Care / Fermented',
     series: 'LR Aloe Via',
     category: 'aloe-via',
     categoryLabel: 'LR Aloe Via',
@@ -241,7 +241,7 @@ const PRODUCTS = [
   },
   {
     id: 'lr-zeitgard-face',
-    name: 'LR Zeitgard — Догляд за обличчям (Beauty Diamonds / Serox / Powerlift / Racine Q10)',
+    name: 'LR Zeitgard - Догляд за обличчям (Beauty Diamonds / Serox / Powerlift / Racine Q10)',
     series: 'LR Zeitgard',
     category: 'zeitgard',
     categoryLabel: 'LR Zeitgard',
@@ -269,7 +269,7 @@ const PRODUCTS = [
   },
   {
     id: 'lr-lifetakt-aloe-drinking-gel',
-    name: 'LR Lifetakt — Питний гель Aloe Vera (Immune Plus / Honey / Peach / Sivera / Freedom)',
+    name: 'LR Lifetakt - Питний гель Aloe Vera (Immune Plus / Honey / Peach / Sivera / Freedom)',
     series: 'LR Lifetakt',
     category: 'drinking-gels',
     categoryLabel: 'Питні гелі Aloe Vera',
@@ -298,7 +298,7 @@ const PRODUCTS = [
   },
   {
     id: 'lr-lifetakt-probalance',
-    name: 'LR Lifetakt — ProBalance (мінеральний комплекс)',
+    name: 'LR Lifetakt - ProBalance (мінеральний комплекс)',
     series: 'LR Lifetakt',
     category: 'vitamins-5in1',
     categoryLabel: 'Вітаміни та мінерали',
@@ -314,7 +314,7 @@ const PRODUCTS = [
     countryOfOrigin: '',
     isDemoPlaceholder: true,
     shortDesc: 'Мінеральний комплекс із мінералами та мікроелементами для щоденного балансу раціону. Не є лікарським засобом.',
-    description: 'LR Lifetakt ProBalance — дієтична добавка з мінералами та мікроелементами. Не є лікарським засобом. Склад та рекомендації щодо споживання наводяться відповідно до офіційної етикетки LR.',
+    description: 'LR Lifetakt ProBalance - дієтична добавка з мінералами та мікроелементами. Не є лікарським засобом. Склад та рекомендації щодо споживання наводяться відповідно до офіційної етикетки LR.',
     specs: [
       ['Лінійка', 'LR Lifetakt'],
       ['Категорія', 'Вітаміни, мінерали та 5в1'],
@@ -326,7 +326,7 @@ const PRODUCTS = [
   },
   {
     id: 'lr-lifetakt-mind-master',
-    name: 'LR Lifetakt — Mind Master (Formula Green / Gold)',
+    name: 'LR Lifetakt - Mind Master (Formula Green / Gold)',
     series: 'LR Lifetakt',
     category: 'vitamins-5in1',
     categoryLabel: 'Вітаміни та мінерали',
@@ -342,7 +342,7 @@ const PRODUCTS = [
     countryOfOrigin: '',
     isDemoPlaceholder: true,
     shortDesc: 'Напій для щоденного раціону Formula Green та Formula Gold із вітамінами й мікроелементами. Не є лікарським засобом.',
-    description: 'LR Lifetakt Mind Master — популярний функціональний напій серії LR Lifetakt у варіантах Formula Green та Formula Gold. Не є лікарським засобом.',
+    description: 'LR Lifetakt Mind Master - популярний функціональний напій серії LR Lifetakt у варіантах Formula Green та Formula Gold. Не є лікарським засобом.',
     specs: [
       ['Лінійка', 'LR Lifetakt'],
       ['Категорія', 'Вітаміни, мінерали та 5в1'],
@@ -354,7 +354,7 @@ const PRODUCTS = [
   },
   {
     id: 'lr-lifetakt-super-omega',
-    name: 'LR Lifetakt — Super Omega (комплекс Омега-3)',
+    name: 'LR Lifetakt - Super Omega (комплекс Омега-3)',
     series: 'LR Lifetakt',
     category: 'vitamins-5in1',
     categoryLabel: 'Вітаміни та мінерали',
@@ -371,7 +371,7 @@ const PRODUCTS = [
     countryOfOrigin: '',
     isDemoPlaceholder: true,
     shortDesc: 'Комплекс жирних кислот Омега-3 (EPA та DHA) у капсулах для збалансованого раціону. Не є лікарським засобом.',
-    description: 'LR Lifetakt Super Omega Capsules — комплекс Омега-3 для щоденного доповнення раціону. Не є лікарським засобом. Точний склад та кількість капсул уточнюються за каталогом LR.',
+    description: 'LR Lifetakt Super Omega Capsules - комплекс Омега-3 для щоденного доповнення раціону. Не є лікарським засобом. Точний склад та кількість капсул уточнюються за каталогом LR.',
     specs: [
       ['Лінійка', 'LR Lifetakt'],
       ['Категорія', 'Вітаміни, мінерали та 5в1'],
@@ -383,7 +383,7 @@ const PRODUCTS = [
   },
   {
     id: 'lr-lifetakt-beauty-elixir',
-    name: 'LR Lifetakt — 5in1 Beauty Elixir (Еліксир краси 5в1)',
+    name: 'LR Lifetakt - 5in1 Beauty Elixir (Еліксир краси 5в1)',
     series: 'LR Lifetakt',
     category: 'vitamins-5in1',
     categoryLabel: 'Еліксир краси 5в1',
@@ -399,8 +399,8 @@ const PRODUCTS = [
     volume: '',
     countryOfOrigin: '',
     isDemoPlaceholder: true,
-    shortDesc: 'Еліксир краси 5в1 у питних ампулах — окремий флагманський акцент на офіційному сайті LR в Україні. Не є лікарським засобом.',
-    description: 'LR Lifetakt 5in1 Beauty Elixir — зручний формат питних шотів для щоденної б’юті-рутини зсередини. Також у лінійці доступний 5in1 Men’s Shot. Не є лікарським засобом.',
+    shortDesc: 'Еліксир краси 5в1 у питних ампулах - окремий флагманський акцент на офіційному сайті LR в Україні. Не є лікарським засобом.',
+    description: 'LR Lifetakt 5in1 Beauty Elixir - зручний формат питних шотів для щоденної б’юті-рутини зсередини. Також у лінійці доступний 5in1 Men’s Shot. Не є лікарським засобом.',
     specs: [
       ['Лінійка', 'LR Lifetakt'],
       ['Категорія', 'Вітаміни, мінерали та 5в1'],
@@ -412,7 +412,7 @@ const PRODUCTS = [
   },
   {
     id: 'lr-figuactiv-body-mission',
-    name: 'LR Figuactiv — Body Mission (коктейлі, супи та програма розумного харчування)',
+    name: 'LR Figuactiv - Body Mission (коктейлі, супи та програма розумного харчування)',
     series: 'LR Figuactiv',
     category: 'figuactiv',
     categoryLabel: 'LR Figuactiv',
@@ -429,7 +429,7 @@ const PRODUCTS = [
     countryOfOrigin: '',
     isDemoPlaceholder: true,
     shortDesc: 'Коктейлі, супи, ягідний боул, пластівці та комплексні набори Body Mission на 1 і 3 місяці.',
-    description: 'LR Figuactiv — програма розумного харчування Body Mission: шейки (Tasty Caramel, Lovely Coffee, Smooth Cocoa, Fruity Strawberry, Soft Vanilla), супи (Yummy Veggie, Sweet Potato), Berry Dream Bowl та Crusty Raspberry Flakes.',
+    description: 'LR Figuactiv - програма розумного харчування Body Mission: шейки (Tasty Caramel, Lovely Coffee, Smooth Cocoa, Fruity Strawberry, Soft Vanilla), супи (Yummy Veggie, Sweet Potato), Berry Dream Bowl та Crusty Raspberry Flakes.',
     specs: [
       ['Лінійка', 'LR Figuactiv'],
       ['Категорія', 'Програма Body Mission'],
@@ -749,7 +749,7 @@ function getEvaEditorialPortraitHtml(variant = 'hero', options = {}) {
           <img
             src="${portraitSrc}"
             ${portraitSrcset ? `srcset="${escapeHtml(portraitSrcset)}" sizes="(max-width: 1023px) 92vw, 42vw"` : ''}
-            alt="Єва Таран — незалежна партнерка LR Health & Beauty в Україні"
+            alt="Єва Таран - незалежна партнерка LR Health & Beauty в Україні"
             ${isHero ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'}
             decoding="async"
             class="${imgCropClass}"
@@ -793,7 +793,7 @@ function getEvaEditorialPortraitHtml(variant = 'hero', options = {}) {
       </svg>
 
       ${hasPhoto ? `
-        <img src="${portraitSrc}" alt="Єва Таран — незалежна партнерка LR Health & Beauty в Україні" class="absolute inset-x-8 sm:inset-x-12 bottom-0 top-12 w-[calc(100%-4rem)] sm:w-[calc(100%-6rem)] h-[calc(100%-3rem)] object-cover object-top rounded-t-[160px] border-x border-t border-champagne/40 shadow-sm" />
+        <img src="${portraitSrc}" alt="Єва Таран - незалежна партнерка LR Health & Beauty в Україні" class="absolute inset-x-8 sm:inset-x-12 bottom-0 top-12 w-[calc(100%-4rem)] sm:w-[calc(100%-6rem)] h-[calc(100%-3rem)] object-cover object-top rounded-t-[160px] border-x border-t border-champagne/40 shadow-sm" />
       ` : `
         <div class="relative z-10 my-auto mx-auto w-56 sm:w-64 h-64 sm:h-72 rounded-t-[130px] rounded-b-2xl bg-parchment/85 border border-champagne/55 flex flex-col items-center justify-center p-5 text-center shadow-xs">
           <div class="opacity-25 absolute inset-0 flex items-center justify-center">
@@ -1372,7 +1372,7 @@ function navigate(page, subParam = null, pushHistory = true) {
   closeAllOverlays();
   const targetUrl = getUrlForPage(page, subParam);
 
-  // Якщо цільова сторінка має власний бандл JS/CSS (home.js або care_finder.js) і він не завантажений — реальний перехід по URL
+  // Якщо цільова сторінка має власний бандл JS/CSS (home.js або care_finder.js) і він не завантажений - реальний перехід по URL
   if (page === 'home' && typeof window.renderHomePage !== 'function') {
     window.location.href = targetUrl;
     return;
@@ -1830,7 +1830,7 @@ function renderProductCard(product, mode = 'grid') {
         </div>
         <div class="w-full sm:w-56 shrink-0 flex sm:flex-col items-center sm:items-end justify-between gap-2.5">
           <div class="text-left sm:text-right">
-            <p class="text-xs font-semibold text-olive">Ціна та наявність — за запитом</p>
+            <p class="text-xs font-semibold text-olive">Ціна та наявність - за запитом</p>
           </div>
           <div class="flex items-center gap-2">
             <button onclick="openQuickView('${product.id}')" class="px-3 py-2 rounded-[5px] border border-charcoal/25 text-[11px] font-bold text-charcoal hover:border-charcoal transition">Огляд</button>
@@ -1885,7 +1885,7 @@ function renderProductCard(product, mode = 'grid') {
       </div>
 
       <div class="pt-2.5 mt-2.5 border-t border-charcoal/12 space-y-2">
-        <p class="text-[11px] font-semibold text-olive leading-tight">Ціна та наявність — за запитом</p>
+        <p class="text-[11px] font-semibold text-olive leading-tight">Ціна та наявність - за запитом</p>
         <button onclick="addToCart('${product.id}', 1, this)" class="w-full min-h-[44px] py-2.5 px-2.5 sm:px-3 rounded-[5px] bg-burgundy text-ivory text-[11px] sm:text-xs font-bold hover:bg-burgundy-hover transition">
           Додати до замовлення
         </button>
@@ -2405,7 +2405,7 @@ function renderProductPage() {
                         aria-label="Ракурс ${idx + 1}"
                         class="aspect-[4/3] rounded-md overflow-hidden border-2 transition ${state.selectedImageIndex === idx ? 'border-burgundy shadow-sm' : 'border-hairline opacity-75 hover:opacity-100'}"
                       >
-                        <img src="${escapeHtml(imgUrl)}" ${cldSrcset(imgUrl, [240, 480]) ? `srcset="${escapeHtml(cldSrcset(imgUrl, [240, 480]))}" sizes="30vw"` : ''} alt="${escapeHtml(product.name)} — ракурс ${idx + 1}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none'" class="media-fade w-full h-full object-cover" />
+                        <img src="${escapeHtml(imgUrl)}" ${cldSrcset(imgUrl, [240, 480]) ? `srcset="${escapeHtml(cldSrcset(imgUrl, [240, 480]))}" sizes="30vw"` : ''} alt="${escapeHtml(product.name)} - ракурс ${idx + 1}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none'" class="media-fade w-full h-full object-cover" />
                       </button>
                     `).join('')}
                   </div>
@@ -2621,7 +2621,7 @@ function renderCheckoutPage() {
         <div class="glass-card rounded-xl p-6 sm:p-8 mb-8 space-y-2">
           <p class="editorial-kicker text-burgundy">Особистий супровід Єви Таран</p>
           <h1 class="font-display text-3xl sm:text-4xl text-charcoal">Оформлення замовлення</h1>
-          <p class="text-xs sm:text-sm text-charcoal/80 font-medium">Залиште контакти та адресу доставки — Єва підтвердить наявність, актуальну вартість за каталогом LR і погодить зручний спосіб оплати.</p>
+          <p class="text-xs sm:text-sm text-charcoal/80 font-medium">Залиште контакти та адресу доставки - Єва підтвердить наявність, актуальну вартість за каталогом LR і погодить зручний спосіб оплати.</p>
         </div>
 
         <div class="grid grid-cols-3 gap-2 mb-8">
@@ -2730,7 +2730,7 @@ function renderCheckoutPage() {
                   </div>
                 </div>
                 <p class="text-xs text-olive leading-relaxed">
-                  Оплата не списується автоматично — Єва зв’яжеться з вами, уточнить актуальну вартість і наявність за каталогом LR та погодить зручний спосіб оплати.
+                  Оплата не списується автоматично - Єва зв’яжеться з вами, уточнить актуальну вартість і наявність за каталогом LR та погодить зручний спосіб оплати.
                 </p>
                 <input type="text" id="chk-website" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
                 <div>
@@ -3031,7 +3031,7 @@ function renderPartnershipPage() {
               Знайомство з партнерською моделлю LR Health & Beauty
             </h1>
             <p class="text-sm sm:text-base text-ivory/85 leading-relaxed max-w-2xl">
-              Я — Єва Віталіївна Таран, незалежна партнерка LR Health & Beauty в Україні. Якщо вам цікаво дізнатися, як влаштована партнерська діяльність, я особисто проведу консультацію, познайомлю з асортиментом LR та розповім про навчання й підтримку.
+              Я - Єва Віталіївна Таран, незалежна партнерка LR Health & Beauty в Україні. Якщо вам цікаво дізнатися, як влаштована партнерська діяльність, я особисто проведу консультацію, познайомлю з асортиментом LR та розповім про навчання й підтримку.
             </p>
             <a href="#partner-form-block" class="inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] px-7 py-3.5 rounded-xl bg-ivory text-charcoal text-sm font-semibold hover:bg-champagne transition">
               Дізнатися про партнерство
@@ -3053,7 +3053,7 @@ function renderPartnershipPage() {
             <p class="text-xs uppercase tracking-[0.16em] text-burgundy font-bold">Консультація щодо партнерства</p>
             <h2 class="font-display text-3xl sm:text-4xl text-charcoal">Особисте знайомство та відповіді на запитання</h2>
             <p class="text-sm text-charcoal/85 font-medium leading-relaxed">
-              Залиште контакти та оберіть зручний спосіб зворотного зв’язку — Єва Таран особисто зв’яжеться з вами, щоб розповісти про партнерську діяльність LR.
+              Залиште контакти та оберіть зручний спосіб зворотного зв’язку - Єва Таран особисто зв’яжеться з вами, щоб розповісти про партнерську діяльність LR.
             </p>
             <p class="text-xs text-charcoal/80 bg-ivory/70 border border-white/60 p-4 rounded-md leading-relaxed">
               Зверніть увагу: ця форма є виключно запитом на особисту консультацію з Євою Таран і не здійснює автоматичної реєстрації партнера в LR Health & Beauty.
@@ -3132,7 +3132,7 @@ function renderPartnershipPage() {
               <div class="w-12 h-12 rounded-full bg-moss/15 text-moss mx-auto flex items-center justify-center font-bold">✓</div>
               <h3 class="font-display text-3xl text-charcoal">Запит на консультацію збережено</h3>
               <p id="partner-success-text" class="text-sm text-olive max-w-md mx-auto leading-relaxed">
-                Автоматична реєстрація партнера не відбувається — Єва Таран особисто зв’яжеться з вами обраним способом.
+                Автоматична реєстрація партнера не відбувається - Єва Таран особисто зв’яжеться з вами обраним способом.
               </p>
             </div>
           </div>
@@ -3221,7 +3221,7 @@ async function submitPartnerForm(e) {
 
     const successText = document.getElementById('partner-success-text');
     if (successText) {
-      successText.innerHTML = `Обраний спосіб зв’язку: <strong class="text-charcoal">${CHANNEL_LABELS[channel]}</strong> (${escapeHtml(channelInput.value.trim())}). Автоматичної реєстрації партнера в LR не відбувається — Єва зв’яжеться з вами особисто.`;
+      successText.innerHTML = `Обраний спосіб зв’язку: <strong class="text-charcoal">${CHANNEL_LABELS[channel]}</strong> (${escapeHtml(channelInput.value.trim())}). Автоматичної реєстрації партнера в LR не відбувається - Єва зв’яжеться з вами особисто.`;
     }
     document.getElementById('partner-form').classList.add('hidden');
     document.getElementById('partner-success').classList.remove('hidden');
@@ -3306,7 +3306,7 @@ function renderAccountPage() {
                   <div class="p-6 rounded-xl surface-card-parchment space-y-3">
                     <p class="text-sm font-medium text-charcoal">У вас ще немає оформлених замовлень</p>
                     <p class="text-xs text-olive leading-relaxed">
-                      Оберіть потрібні засоби у каталозі та надішліть запит — після цього замовлення з’явиться тут.
+                      Оберіть потрібні засоби у каталозі та надішліть запит - після цього замовлення з’явиться тут.
                     </p>
                     <button onclick="navigate('catalog')" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
                       Перейти до каталогу

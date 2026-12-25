@@ -13,7 +13,7 @@ class Command(BaseCommand):
         categories_data = [
             {
                 'slug': 'aloe-via',
-                'name': 'LR Aloe Via — Догляд з Алое Вера',
+                'name': 'LR Aloe Via - Догляд з Алое Вера',
                 'description': '44 товари: серія Aloe Fermented, обличчя, тіло, волосся, діти, чоловіки, спецдогляд',
                 'accent': 'sage',
                 'image': f'{folder}/products/lr-aloe-via-special-care',
@@ -21,7 +21,7 @@ class Command(BaseCommand):
             },
             {
                 'slug': 'zeitgard',
-                'name': 'LR Zeitgard — Догляд за обличчям та Anti-Age',
+                'name': 'LR Zeitgard - Догляд за обличчям та Anti-Age',
                 'description': '23 товари: Beauty Diamonds, Serox, Powerlift, сироватки, нічні маски',
                 'accent': 'blush',
                 'image': f'{folder}/products/lr-zeitgard-racine-q10',
@@ -29,7 +29,7 @@ class Command(BaseCommand):
             },
             {
                 'slug': 'drinking-gels',
-                'name': 'LR Lifetakt — Питні гелі Aloe Vera',
+                'name': 'LR Lifetakt - Питні гелі Aloe Vera',
                 'description': 'LR Health Mission: Honey, Peach, Immune Plus, Sivera, Active Freedom',
                 'accent': 'sage',
                 'image': f'{folder}/backgrounds/lr-aloe-vera-drinking-gel',
@@ -37,7 +37,7 @@ class Command(BaseCommand):
             },
             {
                 'slug': 'vitamins-5in1',
-                'name': 'LR Lifetakt — Вітаміни, мінерали та 5в1',
+                'name': 'LR Lifetakt - Вітаміни, мінерали та 5в1',
                 'description': 'ProBalance, Mind Master, Super Omega, Vita Active, Colostrum, 5in1 Beauty Elixir',
                 'accent': 'parchment',
                 'image': f'{folder}/backgrounds/lr-super-omega-tulips',
@@ -45,7 +45,7 @@ class Command(BaseCommand):
             },
             {
                 'slug': 'figuactiv',
-                'name': 'LR Figuactiv — Програма Body Mission',
+                'name': 'LR Figuactiv - Програма Body Mission',
                 'description': '13 товарів: коктейлі, супи, ягідний боул, набори на 1 і 3 місяці',
                 'accent': 'ivory',
                 'image': f'{folder}/products/lr-figu-active',
@@ -81,7 +81,7 @@ class Command(BaseCommand):
                 'slug': 'new-year',
                 'title': 'Новорічні товари',
                 'badge': 'Новорічна акція',
-                'description': 'Святкові ідеї догляду та сезонні пропозиції з асортименту LR — актуальну наявність і ціни уточнюємо при оформленні.',
+                'description': 'Святкові ідеї догляду та сезонні пропозиції з асортименту LR - актуальну наявність і ціни уточнюємо при оформленні.',
             },
             {
                 'slug': 'winter-sets',
@@ -145,7 +145,7 @@ class Command(BaseCommand):
         products_data = [
             {
                 'slug': 'lr-aloe-via-special-care',
-                'name': 'LR Aloe Via — Набір Aloe Vera Special Care / Fermented',
+                'name': 'LR Aloe Via - Набір Aloe Vera Special Care / Fermented',
                 'series': 'LR Aloe Via',
                 'category': cat_map['aloe-via'],
                 'purpose': 'Щоденний догляд',
@@ -159,7 +159,7 @@ class Command(BaseCommand):
             },
             {
                 'slug': 'lr-zeitgard-face',
-                'name': 'LR Zeitgard — Догляд за обличчям (Beauty Diamonds / Serox / Powerlift / Racine Q10)',
+                'name': 'LR Zeitgard - Догляд за обличчям (Beauty Diamonds / Serox / Powerlift / Racine Q10)',
                 'series': 'LR Zeitgard',
                 'category': cat_map['zeitgard'],
                 'purpose': 'Живлення та догляд',
@@ -173,7 +173,7 @@ class Command(BaseCommand):
             },
             {
                 'slug': 'lr-lifetakt-aloe-drinking-gel',
-                'name': 'LR Lifetakt — Питний гель Aloe Vera (Immune Plus / Honey / Peach / Sivera / Freedom)',
+                'name': 'LR Lifetakt - Питний гель Aloe Vera (Immune Plus / Honey / Peach / Sivera / Freedom)',
                 'series': 'LR Lifetakt',
                 'category': cat_map['drinking-gels'],
                 'purpose': 'Щоденний раціон',
@@ -187,7 +187,7 @@ class Command(BaseCommand):
             },
             {
                 'slug': 'lr-lifetakt-probalance',
-                'name': 'LR Lifetakt — ProBalance (мінеральний комплекс)',
+                'name': 'LR Lifetakt - ProBalance (мінеральний комплекс)',
                 'series': 'LR Lifetakt',
                 'category': cat_map['vitamins-5in1'],
                 'purpose': 'Щоденний раціон',
@@ -196,12 +196,12 @@ class Command(BaseCommand):
                 'gallery': [],
                 'campaigns': [],
                 'short_description': 'Дієтична добавка з мінералами у таблетках для доповнення щоденного раціону. Не є лікарським засобом.',
-                'description': 'LR Lifetakt ProBalance — мінеральний комплекс для щоденного раціону. Не є лікарським засобом. Повний склад та рекомендації щодо споживання вказані на офіційній етикетці.',
+                'description': 'LR Lifetakt ProBalance - мінеральний комплекс для щоденного раціону. Не є лікарським засобом. Повний склад та рекомендації щодо споживання вказані на офіційній етикетці.',
                 'order': 4,
             },
             {
                 'slug': 'lr-lifetakt-mind-master',
-                'name': 'LR Lifetakt — Mind Master (Formula Green / Gold)',
+                'name': 'LR Lifetakt - Mind Master (Formula Green / Gold)',
                 'series': 'LR Lifetakt',
                 'category': cat_map['vitamins-5in1'],
                 'purpose': 'Щоденний раціон',
@@ -210,12 +210,12 @@ class Command(BaseCommand):
                 'gallery': [],
                 'campaigns': [],
                 'short_description': 'Функціональний напій LR Lifetakt у варіантах Formula Green та Formula Gold для щоденного раціону. Не є лікарським засобом.',
-                'description': 'LR Lifetakt Mind Master — напій для доповнення щоденного раціону у варіантах Formula Green та Formula Gold. Не є лікарським засобом. Склад наведено на етикетці виробника.',
+                'description': 'LR Lifetakt Mind Master - напій для доповнення щоденного раціону у варіантах Formula Green та Formula Gold. Не є лікарським засобом. Склад наведено на етикетці виробника.',
                 'order': 5,
             },
             {
                 'slug': 'lr-lifetakt-super-omega',
-                'name': 'LR Lifetakt — Super Omega (комплекс Омега-3)',
+                'name': 'LR Lifetakt - Super Omega (комплекс Омега-3)',
                 'series': 'LR Lifetakt',
                 'category': cat_map['vitamins-5in1'],
                 'purpose': 'Щоденний раціон',
@@ -224,12 +224,12 @@ class Command(BaseCommand):
                 'gallery': [f'{folder}/products/lr-super-omega-roses'],
                 'campaigns': ['winter-sets'],
                 'short_description': 'Комплекс Омега-3 у капсулах із серії LR Lifetakt для доповнення щоденного раціону. Не є лікарським засобом.',
-                'description': 'LR Lifetakt Super Omega — дієтична добавка у капсулах. Не є лікарським засобом. Точний склад та рекомендації щодо споживання вказані на офіційній етикетці LR.',
+                'description': 'LR Lifetakt Super Omega - дієтична добавка у капсулах. Не є лікарським засобом. Точний склад та рекомендації щодо споживання вказані на офіційній етикетці LR.',
                 'order': 6,
             },
             {
                 'slug': 'lr-lifetakt-beauty-elixir',
-                'name': 'LR Lifetakt — 5in1 Beauty Elixir (Еліксир краси 5в1)',
+                'name': 'LR Lifetakt - 5in1 Beauty Elixir (Еліксир краси 5в1)',
                 'series': 'LR Lifetakt',
                 'category': cat_map['vitamins-5in1'],
                 'purpose': 'Комплексний догляд',
@@ -238,12 +238,12 @@ class Command(BaseCommand):
                 'gallery': [],
                 'campaigns': ['new-year', 'winter-sets'],
                 'short_description': 'Питні ампули серії LR Lifetakt для доповнення щоденного б’юті-раціону. Не є лікарським засобом.',
-                'description': 'LR Lifetakt 5in1 Beauty Elixir — формат питних шотів для щоденного раціону. Не є лікарським засобом. Повний склад та рекомендації вказані на офіційній упаковці виробника.',
+                'description': 'LR Lifetakt 5in1 Beauty Elixir - формат питних шотів для щоденного раціону. Не є лікарським засобом. Повний склад та рекомендації вказані на офіційній упаковці виробника.',
                 'order': 7,
             },
             {
                 'slug': 'lr-figuactiv-body-mission',
-                'name': 'LR Figuactiv — Body Mission (коктейлі, супи та програма розумного харчування)',
+                'name': 'LR Figuactiv - Body Mission (коктейлі, супи та програма розумного харчування)',
                 'series': 'LR Figuactiv',
                 'category': cat_map['figuactiv'],
                 'purpose': 'Щоденний раціон',
@@ -252,7 +252,7 @@ class Command(BaseCommand):
                 'gallery': [],
                 'campaigns': ['winter-sets'],
                 'short_description': 'Коктейлі, супи, пластівці та набори LR Figuactiv для зручного контролю раціону. Не є лікарським засобом.',
-                'description': 'LR Figuactiv — лінійка продуктів для заміни окремих прийомів їжі та зручного планування раціону. Не є лікарським засобом. Склад та харчова цінність вказані на офіційній упаковці.',
+                'description': 'LR Figuactiv - лінійка продуктів для заміни окремих прийомів їжі та зручного планування раціону. Не є лікарським засобом. Склад та харчова цінність вказані на офіційній упаковці.',
                 'order': 8,
             },
         ]

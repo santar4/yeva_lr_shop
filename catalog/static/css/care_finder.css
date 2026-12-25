@@ -1,4 +1,4 @@
-/* Care Finder — плавні in-place переходи між кроками без перемальовування всієї сторінки */
+/* Care Finder - плавні in-place переходи між кроками без перемальовування всієї сторінки */
 .cf-content-wrap {
   position: relative;
   transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
