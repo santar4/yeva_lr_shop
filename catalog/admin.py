@@ -96,9 +96,10 @@ class ConsultationRequestAdmin(admin.ModelAdmin):
 
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):
-    list_display = ('author', 'series', 'rating', 'is_published', 'created_at')
-    list_filter = ('is_published', 'rating')
+    list_display = ('author', 'series', 'source', 'rating', 'is_published', 'created_at')
+    list_filter = ('is_published', 'source', 'rating')
     list_editable = ('is_published',)
+    fields = ('author', 'series', 'source', 'source_url', 'rating', 'text', 'is_published')
 
 
 @admin.register(PartnerCountry)

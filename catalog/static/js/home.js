@@ -23,91 +23,100 @@
     });
   }
 
-  function handleCarouselTouchStart(e) {
-    touchStartX = e.changedTouches[0].screenX;
+  function renderStarsHtml(rating) {
+    const r = Math.max(1, Math.min(5, Number(rating) || 5));
+    return `<span class="inline-flex items-center gap-0.5 text-sm tracking-tight" aria-label="Оцінка ${r} з 5">${Array.from({ length: 5 }, (_, i) => `<span class="${i < r ? 'text-burgundy' : 'text-charcoal/20'}">★</span>`).join('')}</span>`;
   }
 
-  function handleCarouselTouchEnd(e) {
-    const diff = e.changedTouches[0].screenX - touchStartX;
-    if (Math.abs(diff) > 40) stepReviewSlide(diff < 0 ? 1 : -1);
+  function scrollReviewsBy(direction) {
+    const scroller = document.getElementById('reviews-scroller');
+    if (!scroller) return;
+    const card = scroller.querySelector('.reviews-card-item');
+    const step = card ? (card.getBoundingClientRect().width + 20) : scroller.clientWidth;
+    scroller.scrollBy({ left: direction * step, behavior: 'smooth' });
   }
 
-  function renderReviewCarouselInner(currentSlide) {
-    return `
-      <div class="flex items-center justify-between gap-2 pb-3 border-b border-charcoal/10 text-[11px] uppercase tracking-[0.12em] text-olive font-bold">
-        <span id="review-type-label">${escapeHtml(CLIENT_REVIEWS[currentSlide].type || 'Відгук')}</span>
-        <span id="review-counter" class="tabular-nums text-charcoal">${currentSlide + 1} / ${CLIENT_REVIEWS.length}</span>
-      </div>
-
-      <div class="review-viewport my-auto py-6">
-        <div id="review-carousel-track" class="review-track" style="transform: translate3d(-${currentSlide * 100}%, 0, 0);">
-          ${CLIENT_REVIEWS.map((rev, idx) => `
-            <div data-review-slide="${idx}" class="review-slide space-y-4 ${idx === currentSlide ? 'is-active' : ''}">
-              <p class="font-display text-xl sm:text-2xl text-charcoal leading-snug italic">
-                «${escapeHtml(rev.text)}»
-              </p>
-              <div class="text-xs text-olive font-semibold">
-                <strong class="text-charcoal">${escapeHtml(rev.author)}</strong>${rev.series ? ` · ${escapeHtml(rev.series)}` : ''}
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="pt-4 border-t border-charcoal/10 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-1">
-          ${CLIENT_REVIEWS.map((_, idx) => `
-            <button type="button" onclick="setReviewSlide(${idx})" aria-label="Відгук ${idx + 1}" class="py-3 px-1 flex items-center justify-center">
-              <span data-review-dot="${idx}" class="block h-1.5 transition-all duration-300 ${idx === currentSlide ? 'w-7 bg-burgundy' : 'w-2 bg-charcoal/25 hover:bg-charcoal/50'}"></span>
-            </button>
-          `).join('')}
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="stepReviewSlide(-1)" aria-label="Попередній відгук" class="w-11 h-11 rounded-[4px] border border-charcoal/20 hover:border-charcoal flex items-center justify-center text-charcoal font-bold transition">←</button>
-          <button type="button" onclick="stepReviewSlide(1)" aria-label="Наступний відгук" class="w-11 h-11 rounded-[4px] border border-charcoal/20 hover:border-charcoal flex items-center justify-center text-charcoal font-bold transition">→</button>
-        </div>
-      </div>
-    `;
+  function scrollReviewsToIndex(index) {
+    const scroller = document.getElementById('reviews-scroller');
+    if (!scroller) return;
+    const cards = scroller.querySelectorAll('.reviews-card-item');
+    const target = cards[index];
+    if (!target) return;
+    scroller.scrollTo({ left: target.offsetLeft - scroller.offsetLeft, behavior: 'smooth' });
+    updateReviewDots(index);
   }
 
-  function updateReviewCarouselInPlace() {
-    if (CLIENT_REVIEWS.length === 0) return;
-    const currentSlide = state.reviews.activeSlide % CLIENT_REVIEWS.length;
-    const track = document.getElementById('review-carousel-track');
-    if (!track) return;
-
-    track.style.transform = `translate3d(-${currentSlide * 100}%, 0, 0)`;
-
-    const typeEl = document.getElementById('review-type-label');
-    if (typeEl) typeEl.textContent = CLIENT_REVIEWS[currentSlide].type || 'Відгук';
-
-    const counterEl = document.getElementById('review-counter');
-    if (counterEl) counterEl.textContent = `${currentSlide + 1} / ${CLIENT_REVIEWS.length}`;
-
-    document.querySelectorAll('[data-review-slide]').forEach(slide => {
-      slide.classList.toggle('is-active', Number(slide.dataset.reviewSlide) === currentSlide);
-    });
-
+  function updateReviewDots(activeIdx) {
     document.querySelectorAll('[data-review-dot]').forEach(dot => {
-      const isAct = Number(dot.dataset.reviewDot) === currentSlide;
-      dot.classList.toggle('w-7', isAct);
+      const isAct = Number(dot.dataset.reviewDot) === activeIdx;
+      dot.classList.toggle('w-6', isAct);
       dot.classList.toggle('bg-burgundy', isAct);
       dot.classList.toggle('w-2', !isAct);
       dot.classList.toggle('bg-charcoal/25', !isAct);
     });
   }
 
-  function setReviewSlide(index) {
-    const total = Math.max(1, CLIENT_REVIEWS.length);
-    state.reviews.activeSlide = (index + total) % total;
-    updateReviewCarouselInPlace();
+  function handleReviewsScroll() {
+    const scroller = document.getElementById('reviews-scroller');
+    if (!scroller) return;
+    const cards = scroller.querySelectorAll('.reviews-card-item');
+    if (!cards.length) return;
+    const cardWidth = cards[0].getBoundingClientRect().width + 16;
+    const idx = Math.max(0, Math.min(cards.length - 1, Math.round(scroller.scrollLeft / Math.max(1, cardWidth))));
+    state.reviews.activeSlide = idx;
+    updateReviewDots(idx);
   }
 
-  function stepReviewSlide(delta) {
-    const total = Math.max(1, CLIENT_REVIEWS.length);
-    state.reviews.activeSlide = (state.reviews.activeSlide + delta + total) % total;
-    updateReviewCarouselInPlace();
+  function initReviewsOverflowCheck() {
+    document.querySelectorAll('[data-review-text]').forEach(p => {
+      const idx = p.dataset.reviewText;
+      const btn = document.querySelector(`[data-review-more="${idx}"]`);
+      if (!btn) return;
+      const isClipped = p.scrollHeight > p.clientHeight + 2;
+      btn.classList.toggle('hidden', !isClipped);
+    });
   }
+
+  function openFullReviewModal(index) {
+    const rev = CLIENT_REVIEWS[index];
+    if (!rev) return;
+    closeAllOverlays();
+    const modal = document.getElementById('review-modal');
+    const content = document.getElementById('review-modal-content');
+    if (!modal || !content) return;
+
+    const metaParts = [];
+    if (rev.date) metaParts.push(escapeHtml(rev.date));
+    if (rev.sourceLabel && !rev.isDemo) metaParts.push(escapeHtml(rev.sourceLabel));
+
+    content.innerHTML = `
+      <button onclick="closeReviewModal()" aria-label="Закрити" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-11 h-11 flex items-center justify-center rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center gap-2.5 pr-10">
+          ${renderStarsHtml(rev.rating)}
+          ${rev.isDemo ? `<span class="px-2 py-0.5 rounded-[4px] bg-paper-sand text-[10px] uppercase tracking-wider font-bold text-olive">Демо-приклад</span>` : ''}
+        </div>
+        <p class="text-sm sm:text-base text-charcoal leading-relaxed whitespace-pre-line">«${escapeHtml(rev.text)}»</p>
+        <div class="pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="font-bold text-charcoal">${escapeHtml(rev.author)}</p>
+            ${rev.series ? `<p class="text-olive mt-0.5">${escapeHtml(rev.series)}</p>` : ''}
+            ${metaParts.length ? `<p class="text-olive/80 mt-0.5">${metaParts.join(' · ')}</p>` : ''}
+          </div>
+          ${rev.sourceUrl && !rev.isDemo ? `
+            <a href="${escapeHtml(rev.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="text-burgundy font-bold underline underline-offset-4 hover:text-charcoal transition">
+              Переглянути оригінал ↗
+            </a>
+          ` : ''}
+        </div>
+      </div>
+    `;
+    modal.classList.add('is-open');
+  }
+
+  window.addEventListener('resize', () => {
+    initReviewsOverflowCheck();
+  });
 
   function renderHomePage() {
     const popularProducts = PRODUCTS.slice(0, 8);
@@ -396,71 +405,98 @@
 
         <!-- 5. CLIENT REVIEWS -->
         <section id="reviews-section" class="bg-paper-sand border-b border-charcoal/10 py-14 sm:py-16">
-          <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 space-y-10">
+          <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8">
             <div data-reveal class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-charcoal/12">
               <div>
                 <p class="editorial-kicker text-burgundy">Досвід клієнтів</p>
                 <h2 class="font-display text-3xl sm:text-4xl text-charcoal mt-1.5">Відгуки про консультації та догляд</h2>
               </div>
-              <button onclick="openAddReviewModal()" class="min-h-[44px] px-5 py-2.5 rounded-[4px] border border-charcoal text-charcoal text-xs font-bold hover:bg-charcoal hover:text-ivory transition self-start sm:self-auto">
-                + Залишити відгук
-              </button>
+              <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+                ${(() => {
+                  const realReviews = CLIENT_REVIEWS.filter(r => !r.isDemo);
+                  if (realReviews.length === 0) return '';
+                  const avg = (realReviews.reduce((s, r) => s + (Number(r.rating) || 5), 0) / realReviews.length).toFixed(1);
+                  return `
+                    <div class="px-3.5 py-2 rounded-[4px] bg-paper-ivory border border-charcoal/12 flex items-center gap-2.5">
+                      <span class="font-display text-xl text-charcoal leading-none tabular-nums">${avg}</span>
+                      <div class="leading-tight">
+                        ${renderStarsHtml(Math.round(Number(avg)))}
+                        <p class="text-[10px] text-olive font-semibold">за ${realReviews.length} відгуками</p>
+                      </div>
+                    </div>
+                  `;
+                })()}
+                ${CLIENT_REVIEWS.length > 3 ? `
+                  <div class="hidden md:flex items-center gap-2">
+                    <button type="button" onclick="scrollReviewsBy(-1)" aria-label="Попередні відгуки" class="w-11 h-11 rounded-[4px] border border-charcoal/20 bg-paper-ivory hover:border-burgundy hover:text-burgundy flex items-center justify-center text-charcoal font-bold transition">←</button>
+                    <button type="button" onclick="scrollReviewsBy(1)" aria-label="Наступні відгуки" class="w-11 h-11 rounded-[4px] border border-charcoal/20 bg-paper-ivory hover:border-burgundy hover:text-burgundy flex items-center justify-center text-charcoal font-bold transition">→</button>
+                  </div>
+                ` : ''}
+                <button type="button" onclick="openAddReviewModal()" class="min-h-[44px] px-5 py-2.5 rounded-[4px] border border-charcoal text-charcoal text-xs font-bold hover:bg-charcoal hover:text-ivory transition">
+                  + Залишити відгук
+                </button>
+              </div>
             </div>
 
             ${hasReviews ? `
-              <div data-reveal class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-                ${FEATURED_VIDEO_REVIEW ? `
-                  <div class="lg:col-span-5 flex flex-col justify-between space-y-3">
-                    <div onclick="openVideoReviewModal()" class="group relative aspect-[16/10] rounded-[4px] overflow-hidden cursor-pointer flex flex-col items-center justify-center p-5 text-center bg-charcoal">
-                      ${FEATURED_VIDEO_REVIEW.posterUrl ? `
-                        <img src="${escapeHtml(FEATURED_VIDEO_REVIEW.posterUrl)}" alt="${escapeHtml(FEATURED_VIDEO_REVIEW.title)}" loading="lazy" onload="this.classList.add('is-loaded')" onerror="this.style.display='none'" class="media-fade absolute inset-0 w-full h-full object-cover group-hover:scale-[1.04] transition duration-700" />
-                        <div class="absolute inset-0 bg-[#181416]/55"></div>
-                      ` : ''}
-                      <div class="relative z-10 w-12 h-12 rounded-full bg-ivory text-charcoal flex items-center justify-center shadow-md group-hover:bg-burgundy group-hover:text-ivory transition">
-                        <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-                      </div>
-                      <p class="relative z-10 text-xs font-bold text-ivory mt-3">${escapeHtml(FEATURED_VIDEO_REVIEW.title)}</p>
-                    </div>
-                    <div class="space-y-1">
-                      <div class="flex items-center justify-between text-xs text-olive font-semibold">
-                        <span class="font-bold text-charcoal">${escapeHtml(FEATURED_VIDEO_REVIEW.author)}</span>
-                        <span>${escapeHtml(FEATURED_VIDEO_REVIEW.series)}</span>
-                      </div>
-                      <p class="text-xs text-olive leading-relaxed">${escapeHtml(FEATURED_VIDEO_REVIEW.description)}</p>
-                    </div>
+              <div data-reveal class="space-y-4">
+                <div
+                  id="reviews-scroller"
+                  onscroll="handleReviewsScroll()"
+                  class="reviews-scroller no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 pb-1"
+                >
+                  ${CLIENT_REVIEWS.map((rev, idx) => {
+                    const metaParts = [];
+                    if (rev.date && !rev.isDemo) metaParts.push(escapeHtml(rev.date));
+                    if (rev.sourceLabel && !rev.isDemo) metaParts.push(escapeHtml(rev.sourceLabel));
+                    return `
+                      <article class="reviews-card-item bg-paper-ivory rounded-[6px] border border-charcoal/12 p-5 sm:p-6 flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                          <div class="flex items-center justify-between gap-2">
+                            ${renderStarsHtml(rev.rating)}
+                            ${rev.isDemo ? `<span class="text-[10px] uppercase tracking-[0.12em] font-bold text-olive bg-paper-sand px-2 py-0.5 rounded-[4px]">Демо-приклад</span>` : ''}
+                          </div>
+
+                          <p data-review-text="${idx}" class="text-sm text-charcoal/90 leading-relaxed line-clamp-5">
+                            «${escapeHtml(rev.text)}»
+                          </p>
+
+                          <button
+                            type="button"
+                            data-review-more="${idx}"
+                            onclick="openFullReviewModal(${idx})"
+                            class="hidden text-xs font-bold text-burgundy underline underline-offset-4 hover:text-charcoal transition"
+                          >
+                            Читати повністю
+                          </button>
+                        </div>
+
+                        <div class="pt-4 border-t border-charcoal/10 flex items-end justify-between gap-3">
+                          <div class="min-w-0">
+                            <p class="text-sm font-bold text-charcoal truncate">${escapeHtml(rev.author)}</p>
+                            ${rev.series ? `<p class="text-xs text-olive truncate mt-0.5">${escapeHtml(rev.series)}</p>` : ''}
+                            ${metaParts.length ? `<p class="text-[11px] text-olive/80 mt-0.5">${metaParts.join(' · ')}</p>` : ''}
+                          </div>
+                          ${rev.sourceUrl && !rev.isDemo ? `
+                            <a href="${escapeHtml(rev.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-burgundy underline underline-offset-4 hover:text-charcoal transition shrink-0">
+                              Оригінал ↗
+                            </a>
+                          ` : ''}
+                        </div>
+                      </article>
+                    `;
+                  }).join('')}
+                </div>
+
+                ${CLIENT_REVIEWS.length > 1 ? `
+                  <div class="flex md:hidden items-center justify-center gap-1 pt-1">
+                    ${CLIENT_REVIEWS.map((_, idx) => `
+                      <button type="button" onclick="scrollReviewsToIndex(${idx})" aria-label="Відгук ${idx + 1}" class="py-2 px-1 flex items-center justify-center">
+                        <span data-review-dot="${idx}" class="block h-1.5 rounded-full transition-all duration-300 ${idx === 0 ? 'w-6 bg-burgundy' : 'w-2 bg-charcoal/25'}"></span>
+                      </button>
+                    `).join('')}
                   </div>
                 ` : ''}
-
-                <div
-                  id="testimonial-carousel"
-                  ontouchstart="handleCarouselTouchStart(event)"
-                  ontouchend="handleCarouselTouchEnd(event)"
-                  class="${FEATURED_VIDEO_REVIEW ? 'lg:col-span-7' : 'lg:col-span-12'} bg-paper-ivory rounded-[4px] border border-charcoal/12 p-6 sm:p-8 flex flex-col justify-between"
-                >
-                  ${renderReviewCarouselInner(currentSlide)}
-                </div>
-              </div>
-            ` : ''}
-
-            ${PHOTO_REVIEWS.length > 0 ? `
-              <div data-reveal class="pt-4 border-t border-charcoal/12 space-y-4">
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 class="font-display text-xl sm:text-2xl text-charcoal">Фото-відгуки</h3>
-                  <span class="text-xs text-olive font-medium">Натисніть на кадр, щоб збільшити</span>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  ${PHOTO_REVIEWS.map(photo => `
-                    <button onclick="openPhotoLightbox('${escapeHtml(photo.label)}', '${escapeHtml(photo.caption || '')}', '${escapeHtml(photo.imageUrl || '')}')" class="group text-left space-y-2">
-                      <div class="aspect-[4/3] rounded-[4px] overflow-hidden bg-charcoal/10">
-                        ${photo.imageUrl ? `<img src="${escapeHtml(photo.imageUrl)}" ${cldSrcset(photo.imageUrl, [320, 560, 800]) ? `srcset="${escapeHtml(cldSrcset(photo.imageUrl, [320, 560, 800]))}" sizes="(max-width: 639px) 46vw, 23vw"` : ''} alt="${escapeHtml(photo.label)}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.style.display='none'" class="media-fade w-full h-full object-cover group-hover:scale-[1.04] transition duration-500" />` : ''}
-                      </div>
-                      <div>
-                        <p class="text-xs font-bold text-charcoal group-hover:text-burgundy transition">${escapeHtml(photo.label)}</p>
-                        ${photo.caption ? `<p class="text-[11px] text-olive">${escapeHtml(photo.caption)}</p>` : ''}
-                      </div>
-                    </button>
-                  `).join('')}
-                </div>
               </div>
             ` : ''}
           </div>
@@ -618,8 +654,9 @@
 
   window.renderHomePage = renderHomePage;
   window.toggleFaqAccordion = toggleFaqAccordion;
-  window.handleCarouselTouchStart = handleCarouselTouchStart;
-  window.handleCarouselTouchEnd = handleCarouselTouchEnd;
-  window.setReviewSlide = setReviewSlide;
-  window.stepReviewSlide = stepReviewSlide;
+  window.scrollReviewsBy = scrollReviewsBy;
+  window.scrollReviewsToIndex = scrollReviewsToIndex;
+  window.handleReviewsScroll = handleReviewsScroll;
+  window.initReviewsOverflowCheck = initReviewsOverflowCheck;
+  window.openFullReviewModal = openFullReviewModal;
 })();

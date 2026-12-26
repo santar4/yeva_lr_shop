@@ -74,47 +74,37 @@ const CLIENT_REVIEWS = [
   {
     author: 'Олена К.',
     series: 'Серія LR Aloe Via',
-    type: 'Відгук клієнта',
+    rating: 5,
+    sourceLabel: '',
+    sourceUrl: '',
+    date: '',
+    isDemo: true,
     text: 'Дуже сподобалася особиста консультація з Євою - швидко розібралися з базовим доглядом, без нав’язування зайвих засобів.'
   },
   {
     author: 'Марія С.',
     series: 'Серія LR Zeitgard',
-    type: 'Відгук клієнта',
+    rating: 5,
+    sourceLabel: '',
+    sourceUrl: '',
+    date: '',
+    isDemo: true,
     text: 'Зручно, що можна пройти короткий підбір і потім уточнити всі деталі напряму. Отримала зрозумілу схему ранкового та вечірнього догляду.'
   },
   {
     author: 'Ірина П.',
     series: 'Лінійка LR Lifetakt',
-    type: 'Відгук клієнта',
+    rating: 5,
+    sourceLabel: '',
+    sourceUrl: '',
+    date: '',
+    isDemo: true,
     text: 'Дякую за уважний супровід та допомогу з вибором подарункового набору. Обов’язково звертатимуся ще.'
   }
 ];
 
 const FEATURED_VIDEO_REVIEW = null;
-
-const PHOTO_REVIEWS = [
-  {
-    label: 'Набір базового догляду',
-    caption: 'LR Aloe Via Special Care',
-    imageUrl: cldUrl(CLD_ASSETS.aloeViaSpecialCare, 700)
-  },
-  {
-    label: 'Вечірня рутина догляду',
-    caption: 'LR Zeitgard Racine + Q10',
-    imageUrl: cldUrl(CLD_ASSETS.zeitgardRacineQ10, 700)
-  },
-  {
-    label: 'Щоденні звички догляду',
-    caption: 'LR Lifetakt Super Omega',
-    imageUrl: cldUrl(CLD_ASSETS.superOmegaTulips, 700)
-  },
-  {
-    label: 'Святкове пакування',
-    caption: 'LR Aloe Via Christmas Box',
-    imageUrl: cldUrl(CLD_ASSETS.aloeViaChristmasBox, 700)
-  }
-];
+const PHOTO_REVIEWS = [];
 
 const SECTION_BACKGROUNDS = {
   hero: cldUrl(CLD_OVERRIDES.heroBg || CLD_ASSETS.heroAloeBg, 1600, 'bg'),
@@ -2111,15 +2101,6 @@ function openAddReviewModal() {
           <textarea id="rev-text" rows="3" placeholder="Поділіться враженнями..." class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm"></textarea>
         </div>
 
-        <div>
-          <label class="block text-xs font-medium text-charcoal mb-1">Додати фотографію (попередній перегляд)</label>
-          <input type="file" accept="image/*" onchange="previewReviewPhoto(this)" class="w-full text-xs text-olive file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-sand file:text-charcoal" />
-        </div>
-
-        <div id="rev-photo-preview-wrap" class="hidden">
-          <img id="rev-photo-preview" alt="Прев’ю фото" class="h-24 w-24 object-cover rounded-xl border border-hairline" />
-        </div>
-
         <input type="text" id="rev-website" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
         <label class="flex items-start gap-2 text-xs text-olive cursor-pointer">
           <input id="rev-consent" type="checkbox" class="mt-0.5 accent-[#8C4F52]" />
@@ -4065,6 +4046,9 @@ function renderApp() {
   }
   initScrollMotion();
   markLoadedImages(root);
+  if (typeof window.initReviewsOverflowCheck === 'function') {
+    requestAnimationFrame(() => window.initReviewsOverflowCheck());
+  }
   updateHeaderTheme();
 }
 

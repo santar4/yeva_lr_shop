@@ -244,9 +244,21 @@ class ConsultationRequest(models.Model):
 
 
 class Review(models.Model):
+    SOURCE_CHOICES = [
+        ('site', 'Відгук на сайті'),
+        ('instagram', 'Instagram'),
+        ('telegram', 'Telegram'),
+    ]
+
     author = models.CharField('Автор', max_length=120)
     series = models.CharField('Серія або товар', max_length=160, blank=True)
     review_type = models.CharField('Формат', max_length=60, default='Текст')
+    source = models.CharField('Джерело', max_length=24, choices=SOURCE_CHOICES, default='site')
+    source_url = models.URLField(
+        'Посилання на оригінал (опційно)',
+        blank=True,
+        help_text='Необов’язкове посилання (наприклад, на Instagram). Якщо порожньо - кнопка не показується.',
+    )
     rating = models.PositiveSmallIntegerField('Оцінка', default=5)
     text = models.TextField('Текст відгуку')
     photo = CloudinaryField('Фото відгуку', folder='eva_lr_shop/reviews', blank=True, null=True)

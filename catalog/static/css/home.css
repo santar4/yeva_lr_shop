@@ -41,34 +41,35 @@
   border-color: var(--accent-burgundy);
 }
 
-/* Smooth GPU Review Carousel */
-.review-viewport {
-  overflow: hidden;
-  width: 100%;
-}
-.review-track {
+/* Reviews Horizontal Snap Slider (mobile peek + desktop 3-col) */
+.reviews-scroller {
   display: flex;
-  align-items: center;
-  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
 }
-.review-slide {
-  flex: 0 0 100%;
-  width: 100%;
-  opacity: 0.25;
-  transition: opacity 0.36s ease;
+.reviews-card-item {
+  flex: 0 0 85%;
+  scroll-snap-align: start;
 }
-.review-slide.is-active {
-  opacity: 1;
+@media (min-width: 768px) {
+  .reviews-scroller {
+    gap: 20px;
+  }
+  .reviews-card-item {
+    flex: 0 0 calc((100% - 40px) / 3);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
   .faq-panel,
   .faq-item .faq-icon,
-  .review-track,
-  .review-slide {
+  .reviews-scroller {
     animation: none !important;
     transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

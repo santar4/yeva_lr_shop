@@ -118,8 +118,12 @@ def build_catalog_payload():
                 'author': r.author,
                 'series': r.series,
                 'type': r.review_type,
+                'sourceLabel': r.get_source_display(),
+                'sourceUrl': r.source_url,
                 'rating': r.rating,
+                'date': r.created_at.strftime('%d.%m.%Y'),
                 'text': r.text,
+                'isDemo': False,
             }
             for r in reviews_qs
         ]
