@@ -3301,6 +3301,8 @@ function selectPartnerFormat(fmt) {
     card.classList.toggle('bg-burgundy-soft/75', isSel);
     card.classList.toggle('border-charcoal/15', !isSel);
     card.classList.toggle('bg-ivory/85', !isSel);
+    card.classList.toggle('hover:border-burgundy', !isSel);
+    card.classList.toggle('hover:bg-burgundy-soft/35', !isSel);
     const badge = card.querySelector('[data-format-badge]');
     if (badge) {
       badge.classList.toggle('bg-burgundy', isSel);
@@ -3407,7 +3409,7 @@ function renderPartnershipPage() {
               type="button"
               data-partner-format="business"
               onclick="selectPartnerFormat('business')"
-              class="text-left p-5 sm:p-6 rounded-[6px] border-2 transition space-y-2.5 ${activeFmt === 'business' ? 'border-burgundy bg-burgundy-soft/75' : 'border-charcoal/15 bg-ivory/85 hover:border-burgundy'}"
+              class="text-left p-5 sm:p-6 rounded-[6px] border-2 transition space-y-2.5 ${activeFmt === 'business' ? 'border-burgundy bg-burgundy-soft/75' : 'border-charcoal/15 bg-ivory/85 hover:border-burgundy hover:bg-burgundy-soft/35'}"
             >
               <div class="flex items-center justify-between gap-2">
                 <h3 class="font-display text-2xl text-charcoal">Бізнес-партнер</h3>
@@ -3422,7 +3424,7 @@ function renderPartnershipPage() {
               type="button"
               data-partner-format="vip"
               onclick="selectPartnerFormat('vip')"
-              class="text-left p-5 sm:p-6 rounded-[6px] border-2 transition space-y-2.5 ${activeFmt === 'vip' ? 'border-burgundy bg-burgundy-soft/75' : 'border-charcoal/15 bg-ivory/85 hover:border-burgundy'}"
+              class="text-left p-5 sm:p-6 rounded-[6px] border-2 transition space-y-2.5 ${activeFmt === 'vip' ? 'border-burgundy bg-burgundy-soft/75' : 'border-charcoal/15 bg-ivory/85 hover:border-burgundy hover:bg-burgundy-soft/35'}"
             >
               <div class="flex items-center justify-between gap-2">
                 <h3 class="font-display text-2xl text-charcoal">VIP-клієнт</h3>
