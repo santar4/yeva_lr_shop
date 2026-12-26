@@ -35,40 +35,66 @@
   function renderReviewCarouselInner(currentSlide) {
     return `
       <div class="flex items-center justify-between gap-2 pb-3 border-b border-charcoal/10 text-[11px] uppercase tracking-[0.12em] text-olive font-bold">
-        <span>${escapeHtml(CLIENT_REVIEWS[currentSlide].type || 'Відгук')}</span>
-        <span class="tabular-nums text-charcoal">${currentSlide + 1} / ${CLIENT_REVIEWS.length}</span>
+        <span id="review-type-label">${escapeHtml(CLIENT_REVIEWS[currentSlide].type || 'Відгук')}</span>
+        <span id="review-counter" class="tabular-nums text-charcoal">${currentSlide + 1} / ${CLIENT_REVIEWS.length}</span>
       </div>
 
-      <div class="my-auto py-6 space-y-4">
-        <p class="font-display text-xl sm:text-2xl text-charcoal leading-snug italic">
-          «${escapeHtml(CLIENT_REVIEWS[currentSlide].text)}»
-        </p>
-        <div class="text-xs text-olive font-semibold">
-          <strong class="text-charcoal">${escapeHtml(CLIENT_REVIEWS[currentSlide].author)}</strong>${CLIENT_REVIEWS[currentSlide].series ? ` · ${escapeHtml(CLIENT_REVIEWS[currentSlide].series)}` : ''}
+      <div class="review-viewport my-auto py-6">
+        <div id="review-carousel-track" class="review-track" style="transform: translate3d(-${currentSlide * 100}%, 0, 0);">
+          ${CLIENT_REVIEWS.map((rev, idx) => `
+            <div data-review-slide="${idx}" class="review-slide space-y-4 ${idx === currentSlide ? 'is-active' : ''}">
+              <p class="font-display text-xl sm:text-2xl text-charcoal leading-snug italic">
+                «${escapeHtml(rev.text)}»
+              </p>
+              <div class="text-xs text-olive font-semibold">
+                <strong class="text-charcoal">${escapeHtml(rev.author)}</strong>${rev.series ? ` · ${escapeHtml(rev.series)}` : ''}
+              </div>
+            </div>
+          `).join('')}
         </div>
       </div>
 
       <div class="pt-4 border-t border-charcoal/10 flex items-center justify-between gap-4">
         <div class="flex items-center gap-1">
           ${CLIENT_REVIEWS.map((_, idx) => `
-            <button onclick="setReviewSlide(${idx})" aria-label="Відгук ${idx + 1}" class="py-3 px-1 flex items-center justify-center">
-              <span class="block h-1.5 transition-all ${idx === currentSlide ? 'w-7 bg-burgundy' : 'w-2 bg-charcoal/25 hover:bg-charcoal/50'}"></span>
+            <button type="button" onclick="setReviewSlide(${idx})" aria-label="Відгук ${idx + 1}" class="py-3 px-1 flex items-center justify-center">
+              <span data-review-dot="${idx}" class="block h-1.5 transition-all duration-300 ${idx === currentSlide ? 'w-7 bg-burgundy' : 'w-2 bg-charcoal/25 hover:bg-charcoal/50'}"></span>
             </button>
           `).join('')}
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="stepReviewSlide(-1)" aria-label="Попередній відгук" class="w-11 h-11 rounded-[4px] border border-charcoal/20 hover:border-charcoal flex items-center justify-center text-charcoal font-bold transition">←</button>
-          <button onclick="stepReviewSlide(1)" aria-label="Наступний відгук" class="w-11 h-11 rounded-[4px] border border-charcoal/20 hover:border-charcoal flex items-center justify-center text-charcoal font-bold transition">→</button>
+          <button type="button" onclick="stepReviewSlide(-1)" aria-label="Попередній відгук" class="w-11 h-11 rounded-[4px] border border-charcoal/20 hover:border-charcoal flex items-center justify-center text-charcoal font-bold transition">←</button>
+          <button type="button" onclick="stepReviewSlide(1)" aria-label="Наступний відгук" class="w-11 h-11 rounded-[4px] border border-charcoal/20 hover:border-charcoal flex items-center justify-center text-charcoal font-bold transition">→</button>
         </div>
       </div>
     `;
   }
 
   function updateReviewCarouselInPlace() {
-    const el = document.getElementById('testimonial-carousel');
-    if (!el || CLIENT_REVIEWS.length === 0) return;
+    if (CLIENT_REVIEWS.length === 0) return;
     const currentSlide = state.reviews.activeSlide % CLIENT_REVIEWS.length;
-    el.innerHTML = renderReviewCarouselInner(currentSlide);
+    const track = document.getElementById('review-carousel-track');
+    if (!track) return;
+
+    track.style.transform = `translate3d(-${currentSlide * 100}%, 0, 0)`;
+
+    const typeEl = document.getElementById('review-type-label');
+    if (typeEl) typeEl.textContent = CLIENT_REVIEWS[currentSlide].type || 'Відгук';
+
+    const counterEl = document.getElementById('review-counter');
+    if (counterEl) counterEl.textContent = `${currentSlide + 1} / ${CLIENT_REVIEWS.length}`;
+
+    document.querySelectorAll('[data-review-slide]').forEach(slide => {
+      slide.classList.toggle('is-active', Number(slide.dataset.reviewSlide) === currentSlide);
+    });
+
+    document.querySelectorAll('[data-review-dot]').forEach(dot => {
+      const isAct = Number(dot.dataset.reviewDot) === currentSlide;
+      dot.classList.toggle('w-7', isAct);
+      dot.classList.toggle('bg-burgundy', isAct);
+      dot.classList.toggle('w-2', !isAct);
+      dot.classList.toggle('bg-charcoal/25', !isAct);
+    });
   }
 
   function setReviewSlide(index) {
