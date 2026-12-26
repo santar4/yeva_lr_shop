@@ -4136,11 +4136,25 @@ window.addEventListener('DOMContentLoaded', () => {
   function formatUaPhoneDigits(sub) {
     const d = sub.slice(0, 9);
     let out = '+380';
-    if (d.length > 0) out += ' ' + d.slice(0, 2);
+    if (d.length > 0) out += ' (' + d.slice(0, 2);
+    if (d.length >= 2) out += ')';
     if (d.length > 2) out += ' ' + d.slice(2, 5);
     if (d.length > 5) out += ' ' + d.slice(5, 7);
     if (d.length > 7) out += ' ' + d.slice(7, 9);
     return out;
+  }
+
+  function setPhoneCaretByDigitCount(el, formatted, targetDigits) {
+    let seen = 0;
+    let newPos = formatted.length;
+    for (let i = 0; i < formatted.length; i++) {
+      if (/\d/.test(formatted[i])) seen++;
+      if (seen === targetDigits) {
+        newPos = i + 1;
+        break;
+      }
+    }
+    try { el.setSelectionRange(newPos, newPos); } catch (err) {}
   }
 
   document.addEventListener('focusin', (e) => {
@@ -4161,17 +4175,26 @@ window.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Backspace') {
       const start = el.selectionStart || 0;
       const end = el.selectionEnd || 0;
-      // Якщо виділено все - дозволяємо очистити
       if (start === 0 && end === el.value.length) return;
-      // Якщо курсор на пробілі після цифри (напр. "+380 67| "), стираємо цифру перед пробілом
-      if (start === end && start > 5 && el.value[start - 1] === ' ') {
-        e.preventDefault();
-        const before = el.value.slice(0, start - 2);
-        const after = el.value.slice(start);
-        const sub = extractUaSubscriberDigits(before + after);
-        el.value = sub ? formatUaPhoneDigits(sub) : '+380 ';
-        const pos = Math.max(5, Math.min(el.value.length, start - 2));
-        try { el.setSelectionRange(pos, pos); } catch (err) {}
+      // Якщо курсор стоїть після не-цифри (' ', ')', '('), стираємо найближчу цифру ліворуч
+      if (start === end && start > 4 && /\D/.test(el.value[start - 1])) {
+        let digitIdx = start - 1;
+        while (digitIdx >= 4 && /\D/.test(el.value[digitIdx])) {
+          digitIdx--;
+        }
+        if (digitIdx >= 4) {
+          e.preventDefault();
+          const digitsLeft = el.value.slice(0, digitIdx).replace(/\D/g, '').length;
+          const nextRaw = el.value.slice(0, digitIdx) + el.value.slice(digitIdx + 1);
+          const sub = extractUaSubscriberDigits(nextRaw);
+          const formatted = sub ? formatUaPhoneDigits(sub) : '+380 ';
+          el.value = formatted;
+          if (!sub) {
+            try { el.setSelectionRange(formatted.length, formatted.length); } catch (err) {}
+          } else {
+            setPhoneCaretByDigitCount(el, formatted, Math.max(3, digitsLeft));
+          }
+        }
       }
     }
   });
@@ -4188,19 +4211,11 @@ window.addEventListener('DOMContentLoaded', () => {
     const formatted = sub ? formatUaPhoneDigits(sub) : '+380 ';
     el.value = formatted;
 
-    // Відновлюємо позицію курсора відповідно до кількості цифр ліворуч
-    const targetDigits = Math.max(3, Math.min(3 + sub.length, digitsBeforeCursor));
-    let seen = 0;
-    let newPos = formatted.length;
-    for (let i = 0; i < formatted.length; i++) {
-      if (/\d/.test(formatted[i])) seen++;
-      if (seen === targetDigits) {
-        newPos = i + 1;
-        break;
-      }
+    if (!sub) {
+      try { el.setSelectionRange(formatted.length, formatted.length); } catch (err) {}
+    } else {
+      setPhoneCaretByDigitCount(el, formatted, Math.max(3, Math.min(3 + sub.length, digitsBeforeCursor)));
     }
-    if (!sub) newPos = formatted.length;
-    try { el.setSelectionRange(newPos, newPos); } catch (err) {}
   });
 
   document.addEventListener('focusout', (e) => {
