@@ -575,20 +575,43 @@ const STARTER_SETS = [
 ];
 
 const QUALITY_CERTIFICATES = [
-  { slug: 'sgs-fssc-22000', code: 'SGS FSSC 22000', officialText: '' },
-  { slug: 'sgs-institut-fresenius', code: 'SGS Institut Fresenius', officialText: '' },
-  { slug: 'iasc', code: 'IASC', officialText: '' },
-  { slug: 'dermatest', code: 'Dermatest', officialText: '' },
-  { slug: 'friend-of-the-sea', code: 'Friend of the Sea', officialText: '' },
-  { slug: 'zahnmaennchen', code: 'Zahnmännchen', officialText: '' }
+  {
+    slug: 'sgs-fssc-22000',
+    code: 'SGS FSSC 22000',
+    officialText: 'Міжнародно визнана система сертифікації менеджменту безпечності харчових продуктів (Food Safety System Certification). Підтверджує, що виробництво, переробка та контроль дієтичних добавок і харчових продуктів LR відповідають суворим міжнародним вимогам гігієни та безпеки.'
+  },
+  {
+    slug: 'sgs-institut-fresenius',
+    code: 'SGS Institut Fresenius',
+    officialText: 'Один із провідних незалежних європейських інститутів лабораторного контролю та аналітики. Проводить регулярні незалежні перевірки якості, чистоти сировини та стабільності виробничих процесів для окремих ключових лінійок LR (зокрема питних гелів Aloe Vera).'
+  },
+  {
+    slug: 'iasc',
+    code: 'IASC',
+    officialText: 'International Aloe Science Council (Міжнародна наукова рада з алое) - незалежна наукова організація, яка сертифікує продукцію з алое вера. Знак IASC на відповідних продуктах LR підтверджує контроль вмісту, чистоти та якості сировини алое вера у складі.'
+  },
+  {
+    slug: 'dermatest',
+    code: 'Dermatest',
+    officialText: 'Незалежний німецький інститут дерматологічних досліджень, який тестує косметичні засоби на сумісність зі шкірою та безпечність. Підтверджує дерматологічний контроль відповідних косметичних лінійок LR Health & Beauty.'
+  },
+  {
+    slug: 'friend-of-the-sea',
+    code: 'Friend of the Sea',
+    officialText: 'Міжнародний стандарт сертифікації продуктів, що підтримують відповідальне рибальство та збереження морських екосистем. Застосовується до відповідних продуктів LR із морською сировиною (зокрема джерел омега-3 жирних кислот).'
+  },
+  {
+    slug: 'zahnmaennchen',
+    code: 'Zahnmännchen',
+    officialText: 'Офіційний знак міжнародної асоціації Toothfriendly International («Дружній до зубів»). Присвоюється продуктам, які пройшли незалежні випробування та підтверджені як безпечні для зубної емалі.'
+  }
 ];
 
 const partnerUiState = {
-  selectedFormat: 'vip',
+  selectedFormat: 'business',
   selectedCountry: 'Україна',
   countryQuery: '',
-  countriesExpanded: false,
-  selectedCertSlug: 'sgs-fssc-22000'
+  countriesExpanded: false
 };
 
 function getCsrfToken() {
@@ -3111,32 +3134,25 @@ function renderAboutPage() {
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${QUALITY_CERTIFICATES.map(cert => {
-              const isSelected = partnerUiState.selectedCertSlug === cert.slug;
-              return `
-                <button
-                  type="button"
-                  data-cert-card="${escapeHtml(cert.slug)}"
-                  onclick="selectQualityCertificate('${escapeHtml(cert.slug)}')"
-                  class="text-left p-5 rounded-[6px] border transition flex flex-col justify-between gap-3 min-h-[132px] ${isSelected ? 'bg-burgundy text-ivory border-burgundy shadow-sm' : 'bg-ivory/85 text-charcoal border-charcoal/15 hover:border-burgundy'}"
-                >
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] uppercase tracking-[0.14em] font-bold ${isSelected ? 'text-champagne' : 'text-burgundy'}">Сертифікація LR</span>
-                    <span class="text-xs font-bold ${isSelected ? 'text-ivory' : 'text-olive'}">${isSelected ? '✓' : '→'}</span>
-                  </div>
-                  <div class="space-y-1.5">
-                    <h3 class="font-display text-xl leading-snug">${escapeHtml(cert.code)}</h3>
-                    <p class="text-xs leading-relaxed ${isSelected ? 'text-ivory/85' : 'text-olive'}">
-                      ${cert.officialText ? escapeHtml(cert.officialText) : 'Офіційний опис LR (додається в Django Admin).'}
-                    </p>
-                  </div>
-                </button>
-              `;
-            }).join('')}
-          </div>
-
-          <div id="lr-cert-detail" class="p-4 sm:p-5 rounded-[6px] bg-parchment/80 border border-charcoal/12 text-xs sm:text-sm text-charcoal leading-relaxed">
-            ${renderCertDetailInner()}
+            ${QUALITY_CERTIFICATES.map(cert => `
+              <button
+                type="button"
+                onclick="openQualityCertModal('${escapeHtml(cert.slug)}')"
+                class="group text-left p-5 rounded-[6px] border border-charcoal/15 bg-ivory/85 text-charcoal hover:border-burgundy hover:bg-burgundy-soft/45 transition flex flex-col justify-between gap-3 min-h-[144px]"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] uppercase tracking-[0.14em] font-bold text-burgundy">Сертифікація LR</span>
+                  <span class="text-xs font-bold text-olive group-hover:text-burgundy group-hover:translate-x-0.5 transition">→</span>
+                </div>
+                <div class="space-y-1.5">
+                  <h3 class="font-display text-xl leading-snug group-hover:text-burgundy transition">${escapeHtml(cert.code)}</h3>
+                  <p class="text-xs leading-relaxed text-olive line-clamp-2">
+                    ${cert.officialText ? escapeHtml(cert.officialText) : 'Натисніть, щоб переглянути деталі перевірки.'}
+                  </p>
+                </div>
+                <span class="text-[11px] font-bold text-burgundy underline underline-offset-4">Читати детальніше</span>
+              </button>
+            `).join('')}
           </div>
 
           <p class="text-xs text-olive">
@@ -3191,53 +3207,34 @@ function renderAboutPage() {
   `;
 }
 
-function renderCertDetailInner() {
-  const active = QUALITY_CERTIFICATES.find(c => c.slug === partnerUiState.selectedCertSlug) || QUALITY_CERTIFICATES[0];
-  if (!active) return '';
-  return `
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="space-y-1">
-        <p class="text-[11px] uppercase tracking-[0.14em] font-bold text-burgundy">${escapeHtml(active.code)}</p>
-        <p class="text-charcoal/85">
-          ${active.officialText ? escapeHtml(active.officialText) : 'Поле для офіційного опису з матеріалів LR Health & Beauty (редагується в Django Admin у розділі «Сертифікати якості LR»).'}
-        </p>
-      </div>
-      <button type="button" onclick="openConsultModal({ type: 'consultation', context: 'Питання щодо перевірки якості LR: ${escapeHtml(active.code)}' })" class="min-h-[44px] px-4 py-2 rounded-[4px] border border-charcoal/25 text-xs font-bold text-charcoal hover:border-burgundy hover:text-burgundy transition shrink-0 self-start sm:self-auto">
-        Запитати Єву →
+function openQualityCertModal(slug) {
+  const active = QUALITY_CERTIFICATES.find(c => c.slug === slug) || QUALITY_CERTIFICATES[0];
+  if (!active) return;
+  closeAllOverlays();
+  const modal = document.getElementById('legal-modal');
+  const content = document.getElementById('legal-modal-content');
+  if (!modal || !content) return;
+
+  content.innerHTML = `
+    <button onclick="closeLegalModal()" aria-label="Закрити" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-11 h-11 flex items-center justify-center rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
+    <span class="inline-block px-2.5 py-1 rounded bg-burgundy-soft text-burgundy text-[11px] font-semibold uppercase tracking-wider">Незалежна перевірка якості LR</span>
+    <h3 class="font-display text-2xl sm:text-3xl text-charcoal mt-2 mb-4 pr-8">${escapeHtml(active.code)}</h3>
+    <div class="space-y-3 text-sm text-charcoal/85 leading-relaxed">
+      <p>${active.officialText ? escapeHtml(active.officialText) : 'Офіційний опис цієї перевірки якості LR ще не заповнено.'}</p>
+      <p class="text-xs text-olive pt-2 border-t border-hairline">
+        Знаки якості стосуються відповідних продуктів або виробничих процесів LR Health & Beauty.
+      </p>
+    </div>
+    <div class="pt-5 mt-5 border-t border-hairline flex flex-wrap items-center justify-end gap-2.5">
+      <button onclick="closeLegalModal(); openConsultModal({ type: 'consultation', context: 'Питання щодо перевірки якості LR: ${escapeHtml(active.code)}' })" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-semibold hover:bg-burgundy-hover transition">
+        Запитати Єву
+      </button>
+      <button onclick="closeLegalModal()" class="min-h-[44px] px-5 py-2.5 rounded-xl border border-charcoal text-xs font-medium text-charcoal hover:bg-charcoal hover:text-ivory transition">
+        Закрити
       </button>
     </div>
   `;
-}
-
-function selectQualityCertificate(slug) {
-  partnerUiState.selectedCertSlug = slug;
-  document.querySelectorAll('[data-cert-card]').forEach(btn => {
-    const isSel = btn.dataset.certCard === slug;
-    btn.classList.toggle('bg-burgundy', isSel);
-    btn.classList.toggle('text-ivory', isSel);
-    btn.classList.toggle('border-burgundy', isSel);
-    btn.classList.toggle('shadow-sm', isSel);
-    btn.classList.toggle('bg-ivory/85', !isSel);
-    btn.classList.toggle('text-charcoal', !isSel);
-    btn.classList.toggle('border-charcoal/15', !isSel);
-    const spans = btn.querySelectorAll('span');
-    if (spans[0]) {
-      spans[0].classList.toggle('text-champagne', isSel);
-      spans[0].classList.toggle('text-burgundy', !isSel);
-    }
-    if (spans[1]) {
-      spans[1].textContent = isSel ? '✓' : '→';
-      spans[1].classList.toggle('text-ivory', isSel);
-      spans[1].classList.toggle('text-olive', !isSel);
-    }
-    const p = btn.querySelector('p');
-    if (p) {
-      p.classList.toggle('text-ivory/85', isSel);
-      p.classList.toggle('text-olive', !isSel);
-    }
-  });
-  const detailEl = document.getElementById('lr-cert-detail');
-  if (detailEl) detailEl.innerHTML = renderCertDetailInner();
+  modal.classList.add('is-open');
 }
 
 function getSelectedPartnerCountry() {
@@ -3329,6 +3326,9 @@ function selectPartnerFormat(fmt) {
       ? 'Обговорити формат VIP-клієнта з Євою →'
       : 'Обговорити старт бізнес-партнера з Євою →';
   }
+  document.querySelectorAll('[data-sp-only="true"]').forEach(el => {
+    el.classList.toggle('hidden', fmt !== 'business');
+  });
 }
 
 function openSelectedFormatConsult() {
@@ -3415,21 +3415,6 @@ function renderPartnershipPage() {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <button
               type="button"
-              data-partner-format="vip"
-              onclick="selectPartnerFormat('vip')"
-              class="text-left p-5 sm:p-6 rounded-[6px] border-2 transition space-y-2.5 ${activeFmt === 'vip' ? 'border-burgundy bg-burgundy-soft/75' : 'border-charcoal/15 bg-ivory/85 hover:border-burgundy'}"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display text-2xl text-charcoal">VIP-клієнт</h3>
-                <span data-format-badge class="px-2.5 py-1 rounded-[4px] text-[11px] font-bold ${activeFmt === 'vip' ? 'bg-burgundy text-ivory' : 'bg-paper-sand text-olive'}">${activeFmt === 'vip' ? 'Обрано' : 'Обрати'}</span>
-              </div>
-              <p class="text-xs sm:text-sm text-charcoal/85 leading-relaxed">
-                Купуй продукцію для себе. Партнерські ціни зі знижкою 28-40% залежно від товару та актуальних умов.
-              </p>
-            </button>
-
-            <button
-              type="button"
               data-partner-format="business"
               onclick="selectPartnerFormat('business')"
               class="text-left p-5 sm:p-6 rounded-[6px] border-2 transition space-y-2.5 ${activeFmt === 'business' ? 'border-burgundy bg-burgundy-soft/75' : 'border-charcoal/15 bg-ivory/85 hover:border-burgundy'}"
@@ -3440,6 +3425,21 @@ function renderPartnershipPage() {
               </div>
               <p class="text-xs sm:text-sm text-charcoal/85 leading-relaxed">
                 Розвивай власну клієнтську базу та команду, отримуй винагороду за умовами партнерської програми LR.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              data-partner-format="vip"
+              onclick="selectPartnerFormat('vip')"
+              class="text-left p-5 sm:p-6 rounded-[6px] border-2 transition space-y-2.5 ${activeFmt === 'vip' ? 'border-burgundy bg-burgundy-soft/75' : 'border-charcoal/15 bg-ivory/85 hover:border-burgundy'}"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display text-2xl text-charcoal">VIP-клієнт</h3>
+                <span data-format-badge class="px-2.5 py-1 rounded-[4px] text-[11px] font-bold ${activeFmt === 'vip' ? 'bg-burgundy text-ivory' : 'bg-paper-sand text-olive'}">${activeFmt === 'vip' ? 'Обрано' : 'Обрати'}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-charcoal/85 leading-relaxed">
+                Купуй продукцію для себе. Партнерські ціни зі знижкою 28-40% залежно від товару та актуальних умов.
               </p>
             </button>
           </div>
@@ -3491,7 +3491,10 @@ function renderPartnershipPage() {
                     <div class="space-y-1">
                       <h3 class="font-display text-2xl text-charcoal leading-tight">${escapeHtml(s.title)}</h3>
                       ${s.priceLabel ? `<p class="font-display text-2xl text-burgundy tabular-nums">${escapeHtml(s.priceLabel)}</p>` : ''}
-                      ${s.subtitle ? `<p class="text-xs text-olive font-semibold">${escapeHtml(s.subtitle)}</p>` : ''}
+                      ${s.subtitle ? (() => {
+                        const isSp = /СП/i.test(s.subtitle);
+                        return `<p ${isSp ? `data-sp-only="true"` : ''} class="text-xs text-olive font-semibold ${isSp && activeFmt !== 'business' ? 'hidden' : ''}">${escapeHtml(s.subtitle)}</p>`;
+                      })() : ''}
                     </div>
                     ${Array.isArray(s.items) && s.items.length > 0 ? `
                       <ul class="space-y-1.5 text-xs text-charcoal/85 pt-2 border-t border-charcoal/10">
@@ -3522,10 +3525,10 @@ function renderPartnershipPage() {
         <!-- 3. КРАЇНИ ПРИСУТНОСТІ LR ТА УМОВИ СТАРТУ -->
         <section class="surface-card-ivory rounded-md p-6 sm:p-9 space-y-6">
           <div class="p-5 rounded-[6px] glass-dark text-ivory flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-            <span class="font-display text-3xl sm:text-4xl text-champagne shrink-0 tabular-nums">${totalCountries} країн</span>
+            <span class="font-display text-3xl sm:text-4xl text-champagne shrink-0 tabular-nums">32 країни</span>
             <div class="space-y-1">
               <h2 class="font-display text-2xl sm:text-3xl text-ivory leading-tight">Розвиваємо міжнародний бізнес</h2>
-              <p class="text-xs sm:text-sm text-ivory/85">Партнерство з LR відкриває можливості працювати з клієнтами й командою в країнах присутності компанії.</p>
+              <p class="text-xs sm:text-sm text-ivory/85">За офіційними даними LR Health & Beauty компанія працює на 32 міжнародних ринках і продовжує розширення.</p>
             </div>
           </div>
 

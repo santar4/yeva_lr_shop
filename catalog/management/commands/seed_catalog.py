@@ -396,23 +396,56 @@ class Command(BaseCommand):
             )
 
         certificates_data = [
-            ('sgs-fssc-22000', 'SGS FSSC 22000', 1),
-            ('sgs-institut-fresenius', 'SGS Institut Fresenius', 2),
-            ('iasc', 'IASC', 3),
-            ('dermatest', 'Dermatest', 4),
-            ('friend-of-the-sea', 'Friend of the Sea', 5),
-            ('zahnmaennchen', 'Zahnmännchen', 6),
+            (
+                'sgs-fssc-22000',
+                'SGS FSSC 22000',
+                'Міжнародно визнана система сертифікації менеджменту безпечності харчових продуктів (Food Safety System Certification). Підтверджує, що виробництво, переробка та контроль дієтичних добавок і харчових продуктів LR відповідають суворим міжнародним вимогам гігієни та безпеки.',
+                1,
+            ),
+            (
+                'sgs-institut-fresenius',
+                'SGS Institut Fresenius',
+                'Один із провідних незалежних європейських інститутів лабораторного контролю та аналітики. Проводить регулярні незалежні перевірки якості, чистоти сировини та стабільності виробничих процесів для окремих ключових лінійок LR (зокрема питних гелів Aloe Vera).',
+                2,
+            ),
+            (
+                'iasc',
+                'IASC',
+                'International Aloe Science Council (Міжнародна наукова рада з алое) - незалежна наукова організація, яка сертифікує продукцію з алое вера. Знак IASC на відповідних продуктах LR підтверджує контроль вмісту, чистоти та якості сировини алое вера у складі.',
+                3,
+            ),
+            (
+                'dermatest',
+                'Dermatest',
+                'Незалежний німецький інститут дерматологічних досліджень, який тестує косметичні засоби на сумісність зі шкірою та безпечність. Підтверджує дерматологічний контроль відповідних косметичних лінійок LR Health & Beauty.',
+                4,
+            ),
+            (
+                'friend-of-the-sea',
+                'Friend of the Sea',
+                'Міжнародний стандарт сертифікації продуктів, що підтримують відповідальне рибальство та збереження морських екосистем. Застосовується до відповідних продуктів LR із морською сировиною (зокрема джерел омега-3 жирних кислот).',
+                5,
+            ),
+            (
+                'zahnmaennchen',
+                'Zahnmännchen',
+                'Офіційний знак міжнародної асоціації Toothfriendly International («Дружній до зубів»). Присвоюється продуктам, які пройшли незалежні випробування та підтверджені як безпечні для зубної емалі.',
+                6,
+            ),
         ]
-        for slug, code, order in certificates_data:
-            QualityCertificate.objects.get_or_create(
+        for slug, code, official_text, order in certificates_data:
+            cert, created = QualityCertificate.objects.get_or_create(
                 slug=slug,
                 defaults={
                     'code': code,
-                    'official_text': '',
+                    'official_text': official_text,
                     'is_active': True,
                     'order': order,
                 },
             )
+            if not created and not cert.official_text.strip():
+                cert.official_text = official_text
+                cert.save(update_fields=['official_text'])
 
         self.stdout.write(
             self.style.SUCCESS(
