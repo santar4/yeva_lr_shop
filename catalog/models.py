@@ -267,3 +267,77 @@ class Review(models.Model):
 
     def __str__(self):
         return f'{self.author} - {self.series or "Відгук"}'
+
+
+class PartnerCountry(models.Model):
+    name = models.CharField('Країна', max_length=120, unique=True)
+    flag = models.CharField('Прапор (емодзі)', max_length=16, blank=True)
+    min_order = models.CharField(
+        'Мінімальне замовлення',
+        max_length=80,
+        blank=True,
+        help_text='Залиште порожнім, якщо сума уточнюється індивідуально у Єви.',
+    )
+    is_default = models.BooleanField('Обрана за замовчуванням', default=False)
+    is_active = models.BooleanField('Активна', default=True)
+    order = models.PositiveIntegerField('Порядок', default=0)
+
+    class Meta:
+        ordering = ['order', 'name']
+        verbose_name = 'Країна присутності LR'
+        verbose_name_plural = 'Країни присутності LR'
+
+    def __str__(self):
+        return f'{self.flag} {self.name}'.strip()
+
+
+class StarterSet(models.Model):
+    slug = models.SlugField('Слаг', unique=True)
+    title = models.CharField('Назва набору', max_length=180)
+    price_label = models.CharField('Орієнтовна вартість', max_length=80, blank=True)
+    subtitle = models.CharField('Підзаголовок / СП', max_length=160, blank=True)
+    items_text = models.TextField(
+        'Склад набору (кожен пункт з нового рядка)',
+        blank=True,
+    )
+    image = CloudinaryField(
+        'Офіційне фото LR (опційно)',
+        folder='eva_lr_shop/starter_sets',
+        blank=True,
+        null=True,
+        help_text='Додавайте лише офіційні фото LR. Якщо поле порожнє - картка відображається без фото.',
+    )
+    needs_verification = models.BooleanField(
+        'Потребує перевірки складу/ціни перед публікацією',
+        default=True,
+    )
+    is_active = models.BooleanField('Активний', default=True)
+    order = models.PositiveIntegerField('Порядок', default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Стартовий набір'
+        verbose_name_plural = 'Стартові набори'
+
+    def __str__(self):
+        return self.title
+
+
+class QualityCertificate(models.Model):
+    slug = models.SlugField('Слаг', unique=True)
+    code = models.CharField('Назва сертифіката / перевірки', max_length=120)
+    official_text = models.TextField(
+        'Офіційний опис LR',
+        blank=True,
+        help_text='Вносьте лише текст із офіційних матеріалів LR. Якщо порожньо - відображається позначка для заповнення.',
+    )
+    is_active = models.BooleanField('Активний', default=True)
+    order = models.PositiveIntegerField('Порядок', default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Сертифікат якості LR'
+        verbose_name_plural = 'Сертифікати якості LR'
+
+    def __str__(self):
+        return self.code

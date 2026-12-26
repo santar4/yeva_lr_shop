@@ -479,8 +479,117 @@ function hydrateCatalogFromDb() {
     CLIENT_REVIEWS.length = 0;
     DB_DATA.reviews.forEach(r => CLIENT_REVIEWS.push(r));
   }
+  if (Array.isArray(DB_DATA.countries) && DB_DATA.countries.length > 0) {
+    PARTNER_COUNTRIES.length = 0;
+    DB_DATA.countries.forEach(c => PARTNER_COUNTRIES.push(c));
+  }
+  if (Array.isArray(DB_DATA.starterSets) && DB_DATA.starterSets.length > 0) {
+    STARTER_SETS.length = 0;
+    DB_DATA.starterSets.forEach(s => STARTER_SETS.push({
+      ...s,
+      imageUrl: s.imageUrl ? cldUrl(s.imageUrl, 900) : ''
+    }));
+  }
+  if (Array.isArray(DB_DATA.certificates) && DB_DATA.certificates.length > 0) {
+    QUALITY_CERTIFICATES.length = 0;
+    DB_DATA.certificates.forEach(q => QUALITY_CERTIFICATES.push(q));
+  }
   window.PRODUCTS = PRODUCTS;
 }
+
+const PARTNER_COUNTRIES = [
+  { name: 'Україна', flag: '🇺🇦', minOrder: '2 999 грн', isDefault: true },
+  { name: 'Албанія', flag: '🇦🇱', minOrder: '9 990 лек', isDefault: false },
+  { name: 'Австрія', flag: '🇦🇹', minOrder: '', isDefault: false },
+  { name: 'Бельгія', flag: '🇧🇪', minOrder: '139,90 €', isDefault: false },
+  { name: 'Болгарія', flag: '🇧🇬', minOrder: '79 € / 154,51 BGN', isDefault: false },
+  { name: 'Велика Британія', flag: '🇬🇧', minOrder: '200 £', isDefault: false },
+  { name: 'Греція', flag: '🇬🇷', minOrder: '', isDefault: false },
+  { name: 'Данія', flag: '🇩🇰', minOrder: '799 DKK', isDefault: false },
+  { name: 'Іспанія', flag: '🇪🇸', minOrder: '60 €', isDefault: false },
+  { name: 'Італія', flag: '🇮🇹', minOrder: '180 €', isDefault: false },
+  { name: 'Казахстан', flag: '🇰🇿', minOrder: '32 500 ₸', isDefault: false },
+  { name: 'Кіпр', flag: '🇨🇾', minOrder: '99 €', isDefault: false },
+  { name: 'Ліхтенштейн', flag: '🇱🇮', minOrder: '', isDefault: false },
+  { name: 'Люксембург', flag: '🇱🇺', minOrder: '139,90 €', isDefault: false },
+  { name: 'Нідерланди', flag: '🇳🇱', minOrder: '139,90 €', isDefault: false },
+  { name: 'Німеччина', flag: '🇩🇪', minOrder: '120 €', isDefault: false },
+  { name: 'Норвегія', flag: '🇳🇴', minOrder: '999 NOK', isDefault: false },
+  { name: 'Польща', flag: '🇵🇱', minOrder: '330 zł', isDefault: false },
+  { name: 'Португалія', flag: '🇵🇹', minOrder: '60 €', isDefault: false },
+  { name: 'Південна Корея', flag: '🇰🇷', minOrder: '', isDefault: false },
+  { name: 'Румунія', flag: '🇷🇴', minOrder: '350 RON', isDefault: false },
+  { name: 'Словаччина', flag: '🇸🇰', minOrder: '109 €', isDefault: false },
+  { name: 'Туреччина', flag: '🇹🇷', minOrder: '1 799 TL', isDefault: false },
+  { name: 'Угорщина', flag: '🇭🇺', minOrder: '25 000 Ft', isDefault: false },
+  { name: 'Фінляндія', flag: '🇫🇮', minOrder: '', isDefault: false },
+  { name: 'Франція', flag: '🇫🇷', minOrder: '35 €', isDefault: false },
+  { name: 'Чехія', flag: '🇨🇿', minOrder: '2 200 Kč', isDefault: false },
+  { name: 'Швейцарія', flag: '🇨🇭', minOrder: '149,90 CHF', isDefault: false },
+  { name: 'Швеція', flag: '🇸🇪', minOrder: '999 kr', isDefault: false }
+];
+
+const STARTER_SETS = [
+  {
+    slug: 'anti-age-peach',
+    title: 'ANTI-AGE Персик',
+    priceLabel: '6 515 грн',
+    subtitle: '245 СП + 25 СП у подарунок',
+    items: [
+      'Алое вера з персиком - 3 x 1 000 мл',
+      'Mind Master Formula Gold - 5 x 500 мл',
+      'SuperOmega - 60 капсул',
+      'ProBalance - 360 таблеток'
+    ],
+    imageUrl: '',
+    needsVerification: true
+  },
+  {
+    slug: 'immune-plus-set',
+    title: 'Набір Immune Plus',
+    priceLabel: '5 359 грн',
+    subtitle: '250 СП',
+    items: [
+      'Алое вера Immune Plus - 3 x 1 000 мл',
+      'Colostrum - 60 капсул',
+      'Cistus Incanus - 60 капсул',
+      'Vita Active - 150 мл'
+    ],
+    imageUrl: '',
+    needsVerification: true
+  },
+  {
+    slug: 'detox-set',
+    title: 'DETOX',
+    priceLabel: '5 189 грн',
+    subtitle: 'Оновлений склад із протеїном',
+    items: [
+      'Алое вера з персиком - 3 x 1 000 мл',
+      'LR FIGUACTIVE - 2 продукти на вибір',
+      'Protein Power',
+      'Шейкер LR'
+    ],
+    imageUrl: '',
+    needsVerification: true
+  }
+];
+
+const QUALITY_CERTIFICATES = [
+  { slug: 'sgs-fssc-22000', code: 'SGS FSSC 22000', officialText: '' },
+  { slug: 'sgs-institut-fresenius', code: 'SGS Institut Fresenius', officialText: '' },
+  { slug: 'iasc', code: 'IASC', officialText: '' },
+  { slug: 'dermatest', code: 'Dermatest', officialText: '' },
+  { slug: 'friend-of-the-sea', code: 'Friend of the Sea', officialText: '' },
+  { slug: 'zahnmaennchen', code: 'Zahnmännchen', officialText: '' }
+];
+
+const partnerUiState = {
+  selectedFormat: 'vip',
+  selectedCountry: 'Україна',
+  countryQuery: '',
+  countriesExpanded: false,
+  selectedCertSlug: 'sgs-fssc-22000'
+};
 
 function getCsrfToken() {
   const meta = document.querySelector('meta[name="csrf-token"]');
@@ -2295,9 +2404,26 @@ function renderCatalogPage() {
         <div id="catalog-results">
           ${renderCatalogResultsInner(data)}
         </div>
+
+        <div class="mt-10 pt-6 border-t border-charcoal/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 text-xs text-olive">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-[4px] bg-paper-sand border border-charcoal/15 text-[11px] font-bold text-forest uppercase tracking-wider">Якість і перевірки LR</span>
+            <span>Окремі продукти та виробничі процеси LR проходять незалежні перевірки.</span>
+          </div>
+          <button type="button" onclick="navigateToQualitySection()" class="min-h-[44px] text-xs font-bold text-burgundy underline underline-offset-4 hover:text-charcoal transition self-start sm:self-auto shrink-0">
+            Переглянути перелік перевірок →
+          </button>
+        </div>
       </div>
     </div>
   `;
+}
+
+function navigateToQualitySection() {
+  navigate('about');
+  setTimeout(() => {
+    document.getElementById('lr-quality-section')?.scrollIntoView({ behavior: 'smooth' });
+  }, 120);
 }
 
 function setCatalogCategory(catId) {
@@ -2973,6 +3099,51 @@ function renderAboutPage() {
           </div>
         </div>
 
+        <div id="lr-quality-section" class="glass-section-panel p-6 sm:p-10 space-y-6">
+          <div class="space-y-2 max-w-3xl">
+            <p class="editorial-kicker text-forest">Незалежний контроль</p>
+            <h2 class="font-display text-3xl sm:text-4xl text-charcoal leading-tight">
+              Якість продукції LR, підтверджена незалежними перевірками
+            </h2>
+            <p class="text-xs sm:text-sm text-charcoal/80 leading-relaxed">
+              Виробничі процеси та окремі продукти LR Health & Beauty проходять незалежні перевірки й сертифікацію. Натисніть на знак, щоб переглянути деталі.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${QUALITY_CERTIFICATES.map(cert => {
+              const isSelected = partnerUiState.selectedCertSlug === cert.slug;
+              return `
+                <button
+                  type="button"
+                  data-cert-card="${escapeHtml(cert.slug)}"
+                  onclick="selectQualityCertificate('${escapeHtml(cert.slug)}')"
+                  class="text-left p-5 rounded-[6px] border transition flex flex-col justify-between gap-3 min-h-[132px] ${isSelected ? 'bg-burgundy text-ivory border-burgundy shadow-sm' : 'bg-ivory/85 text-charcoal border-charcoal/15 hover:border-burgundy'}"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] uppercase tracking-[0.14em] font-bold ${isSelected ? 'text-champagne' : 'text-burgundy'}">Сертифікація LR</span>
+                    <span class="text-xs font-bold ${isSelected ? 'text-ivory' : 'text-olive'}">${isSelected ? '✓' : '→'}</span>
+                  </div>
+                  <div class="space-y-1.5">
+                    <h3 class="font-display text-xl leading-snug">${escapeHtml(cert.code)}</h3>
+                    <p class="text-xs leading-relaxed ${isSelected ? 'text-ivory/85' : 'text-olive'}">
+                      ${cert.officialText ? escapeHtml(cert.officialText) : 'Офіційний опис LR (додається в Django Admin).'}
+                    </p>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div id="lr-cert-detail" class="p-4 sm:p-5 rounded-[6px] bg-parchment/80 border border-charcoal/12 text-xs sm:text-sm text-charcoal leading-relaxed">
+            ${renderCertDetailInner()}
+          </div>
+
+          <p class="text-xs text-olive">
+            Знаки якості стосуються відповідних продуктів або виробничих процесів LR Health & Beauty.
+          </p>
+        </div>
+
         <div class="glass-section-panel p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div class="lg:col-span-5 space-y-2">
             <p class="text-xs uppercase tracking-[0.16em] text-forest font-semibold">Статус та реквізити</p>
@@ -3020,10 +3191,195 @@ function renderAboutPage() {
   `;
 }
 
+function renderCertDetailInner() {
+  const active = QUALITY_CERTIFICATES.find(c => c.slug === partnerUiState.selectedCertSlug) || QUALITY_CERTIFICATES[0];
+  if (!active) return '';
+  return `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="space-y-1">
+        <p class="text-[11px] uppercase tracking-[0.14em] font-bold text-burgundy">${escapeHtml(active.code)}</p>
+        <p class="text-charcoal/85">
+          ${active.officialText ? escapeHtml(active.officialText) : 'Поле для офіційного опису з матеріалів LR Health & Beauty (редагується в Django Admin у розділі «Сертифікати якості LR»).'}
+        </p>
+      </div>
+      <button type="button" onclick="openConsultModal({ type: 'consultation', context: 'Питання щодо перевірки якості LR: ${escapeHtml(active.code)}' })" class="min-h-[44px] px-4 py-2 rounded-[4px] border border-charcoal/25 text-xs font-bold text-charcoal hover:border-burgundy hover:text-burgundy transition shrink-0 self-start sm:self-auto">
+        Запитати Єву →
+      </button>
+    </div>
+  `;
+}
+
+function selectQualityCertificate(slug) {
+  partnerUiState.selectedCertSlug = slug;
+  document.querySelectorAll('[data-cert-card]').forEach(btn => {
+    const isSel = btn.dataset.certCard === slug;
+    btn.classList.toggle('bg-burgundy', isSel);
+    btn.classList.toggle('text-ivory', isSel);
+    btn.classList.toggle('border-burgundy', isSel);
+    btn.classList.toggle('shadow-sm', isSel);
+    btn.classList.toggle('bg-ivory/85', !isSel);
+    btn.classList.toggle('text-charcoal', !isSel);
+    btn.classList.toggle('border-charcoal/15', !isSel);
+    const spans = btn.querySelectorAll('span');
+    if (spans[0]) {
+      spans[0].classList.toggle('text-champagne', isSel);
+      spans[0].classList.toggle('text-burgundy', !isSel);
+    }
+    if (spans[1]) {
+      spans[1].textContent = isSel ? '✓' : '→';
+      spans[1].classList.toggle('text-ivory', isSel);
+      spans[1].classList.toggle('text-olive', !isSel);
+    }
+    const p = btn.querySelector('p');
+    if (p) {
+      p.classList.toggle('text-ivory/85', isSel);
+      p.classList.toggle('text-olive', !isSel);
+    }
+  });
+  const detailEl = document.getElementById('lr-cert-detail');
+  if (detailEl) detailEl.innerHTML = renderCertDetailInner();
+}
+
+function getSelectedPartnerCountry() {
+  return PARTNER_COUNTRIES.find(c => c.name === partnerUiState.selectedCountry)
+    || PARTNER_COUNTRIES.find(c => c.isDefault)
+    || PARTNER_COUNTRIES[0];
+}
+
+function renderPartnerCountryCardInner() {
+  const c = getSelectedPartnerCountry();
+  if (!c) return '';
+  if (c.minOrder) {
+    return `
+      <div class="space-y-3">
+        <div class="flex items-center gap-2 text-sm font-semibold text-charcoal">
+          <span class="text-xl">${escapeHtml(c.flag)}</span>
+          <span>${escapeHtml(c.name)}</span>
+        </div>
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.14em] text-olive font-bold">Мінімальне замовлення</p>
+          <p class="font-display text-3xl sm:text-4xl text-burgundy mt-1 tabular-nums">${escapeHtml(c.minOrder)}</p>
+          <p class="text-xs text-olive mt-1.5">Актуальні умови уточнюйте перед замовленням.</p>
+        </div>
+        <button type="button" onclick="openConsultModal({ type: 'partnership', context: 'Умови старту LR - ${escapeHtml(c.name)} (${escapeHtml(c.minOrder)})' })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition">
+          Уточнити старт для ${escapeHtml(c.name)} →
+        </button>
+      </div>
+    `;
+  }
+  return `
+    <div class="space-y-3">
+      <div class="flex items-center gap-2 text-sm font-semibold text-charcoal">
+        <span class="text-xl">${escapeHtml(c.flag)}</span>
+        <span>${escapeHtml(c.name)}</span>
+      </div>
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.14em] text-olive font-bold">Умови старту</p>
+        <p class="font-display text-2xl sm:text-3xl text-charcoal mt-1">Умови уточнюйте у Єви</p>
+        <p class="text-xs text-olive mt-1.5">Актуальні умови уточнюйте перед замовленням.</p>
+      </div>
+      <button type="button" onclick="openConsultModal({ type: 'partnership', context: 'Умови старту LR - ${escapeHtml(c.name)}' })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition">
+        Запитати умови для ${escapeHtml(c.name)} →
+      </button>
+    </div>
+  `;
+}
+
+function renderPartnerCountriesChipsInner() {
+  const q = (partnerUiState.countryQuery || '').trim().toLowerCase();
+  const list = PARTNER_COUNTRIES.filter(c => !q || c.name.toLowerCase().includes(q));
+  if (list.length === 0) {
+    return `<p class="text-xs text-olive py-2">Країну за запитом «${escapeHtml(partnerUiState.countryQuery)}» не знайдено.</p>`;
+  }
+  return list.map(c => {
+    const isSel = c.name === partnerUiState.selectedCountry;
+    return `
+      <button
+        type="button"
+        onclick="selectPartnerCountry('${escapeHtml(c.name)}')"
+        class="min-h-[40px] px-3 py-1.5 rounded-[4px] border text-xs font-semibold flex items-center justify-between gap-2 transition text-left ${isSel ? 'bg-burgundy text-ivory border-burgundy' : 'bg-ivory/90 text-charcoal border-charcoal/15 hover:border-burgundy hover:text-burgundy'}"
+      >
+        <span class="truncate">${escapeHtml(c.flag)} ${escapeHtml(c.name)}</span>
+        <span class="text-[11px] shrink-0 tabular-nums ${isSel ? 'text-champagne' : 'text-olive'}">${c.minOrder ? escapeHtml(c.minOrder) : 'За запитом'}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function selectPartnerFormat(fmt) {
+  partnerUiState.selectedFormat = fmt;
+  document.querySelectorAll('[data-partner-format]').forEach(card => {
+    const isSel = card.dataset.partnerFormat === fmt;
+    card.classList.toggle('border-burgundy', isSel);
+    card.classList.toggle('bg-burgundy-soft/75', isSel);
+    card.classList.toggle('border-charcoal/15', !isSel);
+    card.classList.toggle('bg-ivory/85', !isSel);
+    const badge = card.querySelector('[data-format-badge]');
+    if (badge) {
+      badge.classList.toggle('bg-burgundy', isSel);
+      badge.classList.toggle('text-ivory', isSel);
+      badge.classList.toggle('bg-paper-sand', !isSel);
+      badge.classList.toggle('text-olive', !isSel);
+      badge.textContent = isSel ? 'Обрано' : 'Обрати';
+    }
+  });
+  const ctaBtn = document.getElementById('partner-format-cta');
+  if (ctaBtn) {
+    ctaBtn.textContent = fmt === 'vip'
+      ? 'Обговорити формат VIP-клієнта з Євою →'
+      : 'Обговорити старт бізнес-партнера з Євою →';
+  }
+}
+
+function openSelectedFormatConsult() {
+  const label = partnerUiState.selectedFormat === 'vip' ? 'VIP-клієнт' : 'Бізнес-партнер';
+  openConsultModal({ type: 'partnership', context: `Формат співпраці: ${label}` });
+}
+
+function selectPartnerCountry(name) {
+  partnerUiState.selectedCountry = name;
+  const sel = document.getElementById('partner-country-select');
+  if (sel && sel.value !== name) sel.value = name;
+  const card = document.getElementById('partner-country-card');
+  if (card) card.innerHTML = renderPartnerCountryCardInner();
+  const chips = document.getElementById('partner-countries-grid');
+  if (chips) chips.innerHTML = renderPartnerCountriesChipsInner();
+}
+
+function filterPartnerCountries(val) {
+  partnerUiState.countryQuery = val;
+  if (!partnerUiState.countriesExpanded && val.trim()) {
+    partnerUiState.countriesExpanded = true;
+    document.getElementById('partner-countries-wrap')?.classList.remove('hidden');
+    const toggleBtn = document.getElementById('partner-countries-toggle-label');
+    if (toggleBtn) toggleBtn.textContent = `Сховати список (${PARTNER_COUNTRIES.length} країн)`;
+  }
+  const chips = document.getElementById('partner-countries-grid');
+  if (chips) chips.innerHTML = renderPartnerCountriesChipsInner();
+}
+
+function togglePartnerCountriesList() {
+  partnerUiState.countriesExpanded = !partnerUiState.countriesExpanded;
+  const wrap = document.getElementById('partner-countries-wrap');
+  const label = document.getElementById('partner-countries-toggle-label');
+  if (wrap) wrap.classList.toggle('hidden', !partnerUiState.countriesExpanded);
+  if (label) {
+    label.textContent = partnerUiState.countriesExpanded
+      ? `Сховати список (${PARTNER_COUNTRIES.length} країн)`
+      : `Переглянути всі ${PARTNER_COUNTRIES.length} країн`;
+  }
+}
+
 function renderPartnershipPage() {
+  const totalCountries = PARTNER_COUNTRIES.length;
+  const ukraineEntry = PARTNER_COUNTRIES.find(c => c.name === 'Україна');
+  const ukraineMinOrder = ukraineEntry && ukraineEntry.minOrder ? ukraineEntry.minOrder : '2 999 грн';
+  const activeFmt = partnerUiState.selectedFormat;
+  const selectedCountry = getSelectedPartnerCountry();
+
   return `
     <div class="page-view section-photo-bg scrim-dark" ${bgPhotoStyle('partnershipPage')}>
-      <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-8 py-12 sm:py-16 space-y-16">
+      <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-8 py-12 sm:py-16 space-y-12">
         <div class="glass-dark text-ivory rounded-md p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-hidden">
           <div class="relative z-10 lg:col-span-8 space-y-5">
             <span class="inline-block px-3 py-1 rounded-full bg-ivory/15 text-champagne text-xs tracking-wider uppercase">Особиста консультація Єви</span>
@@ -3047,6 +3403,186 @@ function renderPartnershipPage() {
             </ul>
           </div>
         </div>
+
+        <!-- 1. ОБЕРИ ФОРМАТ СПІВПРАЦІ -->
+        <section class="surface-card-ivory rounded-md p-6 sm:p-9 space-y-6">
+          <div class="space-y-1.5">
+            <p class="editorial-kicker text-burgundy">Формат участі</p>
+            <h2 class="font-display text-3xl sm:text-4xl text-charcoal">Обери формат співпраці</h2>
+            <p class="text-xs sm:text-sm text-olive">Натисніть на формат, який вам ближчий, і обговоріть деталі особисто з Євою.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <button
+              type="button"
+              data-partner-format="vip"
+              onclick="selectPartnerFormat('vip')"
+              class="text-left p-5 sm:p-6 rounded-[6px] border-2 transition space-y-2.5 ${activeFmt === 'vip' ? 'border-burgundy bg-burgundy-soft/75' : 'border-charcoal/15 bg-ivory/85 hover:border-burgundy'}"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display text-2xl text-charcoal">VIP-клієнт</h3>
+                <span data-format-badge class="px-2.5 py-1 rounded-[4px] text-[11px] font-bold ${activeFmt === 'vip' ? 'bg-burgundy text-ivory' : 'bg-paper-sand text-olive'}">${activeFmt === 'vip' ? 'Обрано' : 'Обрати'}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-charcoal/85 leading-relaxed">
+                Купуй продукцію для себе. Партнерські ціни зі знижкою 28-40% залежно від товару та актуальних умов.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              data-partner-format="business"
+              onclick="selectPartnerFormat('business')"
+              class="text-left p-5 sm:p-6 rounded-[6px] border-2 transition space-y-2.5 ${activeFmt === 'business' ? 'border-burgundy bg-burgundy-soft/75' : 'border-charcoal/15 bg-ivory/85 hover:border-burgundy'}"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display text-2xl text-charcoal">Бізнес-партнер</h3>
+                <span data-format-badge class="px-2.5 py-1 rounded-[4px] text-[11px] font-bold ${activeFmt === 'business' ? 'bg-burgundy text-ivory' : 'bg-paper-sand text-olive'}">${activeFmt === 'business' ? 'Обрано' : 'Обрати'}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-charcoal/85 leading-relaxed">
+                Розвивай власну клієнтську базу та команду, отримуй винагороду за умовами партнерської програми LR.
+              </p>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="partner-format-cta" type="button" onclick="openSelectedFormatConsult()" class="w-full sm:w-auto min-h-[44px] px-6 py-3 rounded-[5px] bg-burgundy text-ivory text-xs sm:text-sm font-bold hover:bg-burgundy-hover transition">
+              ${activeFmt === 'vip' ? 'Обговорити формат VIP-клієнта з Євою →' : 'Обговорити старт бізнес-партнера з Євою →'}
+            </button>
+            <a href="#partner-form-block" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-3 rounded-[5px] border border-charcoal/25 text-xs sm:text-sm font-semibold text-charcoal hover:border-burgundy hover:text-burgundy transition">
+              Заповнити форму нижче
+            </a>
+          </div>
+        </section>
+
+        <!-- 2. СТАРТОВІ НАБОРИ -->
+        <section class="surface-card-ivory rounded-md p-6 sm:p-9 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-charcoal/12">
+            <div class="space-y-1.5">
+              <p class="editorial-kicker text-forest">Варіанти старту</p>
+              <h2 class="font-display text-3xl sm:text-4xl text-charcoal">Стартові набори та власний вибір</h2>
+              <p class="text-xs sm:text-sm text-olive">Оберіть власне поєднання продуктів або готовий стартовий набір і обговоріть деталі з Євою.</p>
+            </div>
+            <button type="button" onclick="openConsultModal({ type: 'partnership', context: 'Стартовий набір: Власний набір (від ${escapeHtml(ukraineMinOrder)})' })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition shrink-0">
+              Обговорити свій старт
+            </button>
+          </div>
+
+          <div class="p-5 rounded-[6px] surface-card-parchment border border-charcoal/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-display text-2xl text-charcoal">Власний набір</h3>
+              <p class="text-xs sm:text-sm text-olive mt-0.5">Сформуйте перше замовлення з продуктів LR, які підходять саме вам.</p>
+            </div>
+            <div class="sm:text-right shrink-0">
+              <p class="font-display text-2xl sm:text-3xl text-burgundy tabular-nums">від ${escapeHtml(ukraineMinOrder)}</p>
+              <p class="text-[11px] text-olive">Мінімальне замовлення в Україні</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${STARTER_SETS.map(s => `
+              <article class="rounded-[6px] bg-ivory/90 border border-charcoal/15 overflow-hidden flex flex-col justify-between">
+                <div>
+                  ${s.imageUrl ? `
+                    <div class="aspect-[4/3] bg-paper-sand overflow-hidden">
+                      <img src="${escapeHtml(s.imageUrl)}" alt="${escapeHtml(s.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+                    </div>
+                  ` : ''}
+                  <div class="p-5 space-y-3">
+                    <div class="space-y-1">
+                      <h3 class="font-display text-2xl text-charcoal leading-tight">${escapeHtml(s.title)}</h3>
+                      ${s.priceLabel ? `<p class="font-display text-2xl text-burgundy tabular-nums">${escapeHtml(s.priceLabel)}</p>` : ''}
+                      ${s.subtitle ? `<p class="text-xs text-olive font-semibold">${escapeHtml(s.subtitle)}</p>` : ''}
+                    </div>
+                    ${Array.isArray(s.items) && s.items.length > 0 ? `
+                      <ul class="space-y-1.5 text-xs text-charcoal/85 pt-2 border-t border-charcoal/10">
+                        ${s.items.map(it => `<li class="flex items-start gap-2"><span class="text-burgundy">•</span><span>${escapeHtml(it)}</span></li>`).join('')}
+                      </ul>
+                    ` : ''}
+                    ${s.needsVerification ? `
+                      <p class="text-[11px] text-olive bg-paper-sand/80 border border-charcoal/10 rounded-[4px] px-2.5 py-1.5">
+                        Склад і вартість потребують підтвердження за актуальним каталогом LR перед оформленням.
+                      </p>
+                    ` : ''}
+                  </div>
+                </div>
+                <div class="p-5 pt-0">
+                  <button type="button" onclick="openConsultModal({ type: 'partnership', context: 'Стартовий набір: ${escapeHtml(s.title)}' })" class="w-full min-h-[44px] py-2.5 px-4 rounded-[5px] border border-burgundy text-burgundy text-xs font-bold hover:bg-burgundy hover:text-ivory transition">
+                    Обговорити набір з Євою
+                  </button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+
+          <p class="text-xs text-olive leading-relaxed pt-2 border-t border-charcoal/10">
+            Ціни наведені орієнтовно для України; актуальні склад, кількість СП, наявність та умови уточнюються особисто з Євою під час консультації. Дієтичні добавки не є лікарськими засобами й не замінюють збалансованого харчування; перед вживанням під час вагітності, грудного вигодовування, хронічних станів, прийому ліків, схильності до алергій або віку до 18 років обов’язково порадьтеся з лікарем.
+          </p>
+        </section>
+
+        <!-- 3. КРАЇНИ ПРИСУТНОСТІ LR ТА УМОВИ СТАРТУ -->
+        <section class="surface-card-ivory rounded-md p-6 sm:p-9 space-y-6">
+          <div class="p-5 rounded-[6px] glass-dark text-ivory flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+            <span class="font-display text-3xl sm:text-4xl text-champagne shrink-0 tabular-nums">${totalCountries} країн</span>
+            <div class="space-y-1">
+              <h2 class="font-display text-2xl sm:text-3xl text-ivory leading-tight">Розвиваємо міжнародний бізнес</h2>
+              <p class="text-xs sm:text-sm text-ivory/85">Партнерство з LR відкриває можливості працювати з клієнтами й командою в країнах присутності компанії.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 space-y-4">
+              <div>
+                <p class="editorial-kicker text-burgundy">Умови старту</p>
+                <h3 class="font-display text-2xl sm:text-3xl text-charcoal mt-1">Обери свою країну</h3>
+                <p class="text-xs sm:text-sm text-olive mt-1">Мінімальне замовлення залежить від країни. Оберіть країну зі списку або знайдіть за назвою.</p>
+              </div>
+
+              <div class="space-y-2.5">
+                <label for="partner-country-select" class="block text-xs font-semibold text-charcoal">Країна</label>
+                <select
+                  id="partner-country-select"
+                  onchange="selectPartnerCountry(this.value)"
+                  class="w-full min-h-[44px] px-4 py-2.5 rounded-[5px] bg-parchment/60 border border-charcoal/20 text-base sm:text-sm text-charcoal focus:outline-none focus:border-burgundy"
+                >
+                  ${PARTNER_COUNTRIES.map(c => `
+                    <option value="${escapeHtml(c.name)}" ${selectedCountry && selectedCountry.name === c.name ? 'selected' : ''}>
+                      ${escapeHtml(c.flag)} ${escapeHtml(c.name)}
+                    </option>
+                  `).join('')}
+                </select>
+
+                <input
+                  type="text"
+                  value="${escapeHtml(partnerUiState.countryQuery)}"
+                  oninput="filterPartnerCountries(this.value)"
+                  placeholder="Швидкий пошук країни..."
+                  class="w-full min-h-[44px] px-4 py-2.5 rounded-[5px] bg-ivory border border-charcoal/20 text-base sm:text-sm text-charcoal focus:outline-none focus:border-burgundy"
+                />
+              </div>
+            </div>
+
+            <div id="partner-country-card" class="lg:col-span-6 p-6 rounded-[6px] surface-card-parchment border border-burgundy/25">
+              ${renderPartnerCountryCardInner()}
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-charcoal/12 space-y-4">
+            <button
+              type="button"
+              onclick="togglePartnerCountriesList()"
+              class="min-h-[44px] px-4 py-2 rounded-[5px] border border-charcoal/20 bg-paper-sand/70 text-xs font-bold text-charcoal hover:border-burgundy hover:text-burgundy transition inline-flex items-center gap-2"
+            >
+              <span>▸</span>
+              <span id="partner-countries-toggle-label">${partnerUiState.countriesExpanded ? `Сховати список (${totalCountries} країн)` : `Переглянути всі ${totalCountries} країн`}</span>
+            </button>
+
+            <div id="partner-countries-wrap" class="${partnerUiState.countriesExpanded ? '' : 'hidden'}">
+              <div id="partner-countries-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                ${renderPartnerCountriesChipsInner()}
+              </div>
+            </div>
+          </div>
+        </section>
 
         <div id="partner-form-block" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-4">
           <div class="lg:col-span-5 glass-card rounded-md p-6 sm:p-8 space-y-4">

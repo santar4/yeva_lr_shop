@@ -595,7 +595,8 @@ h1.font-display {
 
 #reviews-section,
 #footer-contacts,
-#partner-form-block {
+#partner-form-block,
+#lr-quality-section {
   scroll-margin-top: 76px;
 }
 

@@ -3,12 +3,15 @@ from django.contrib import admin
 from .models import (
     Category,
     ConsultationRequest,
+    PartnerCountry,
     Product,
     ProductImage,
     PromoBanner,
     PromoCampaign,
+    QualityCertificate,
     Review,
     SiteSettings,
+    StarterSet,
 )
 
 
@@ -96,3 +99,24 @@ class ReviewAdmin(admin.ModelAdmin):
     list_display = ('author', 'series', 'rating', 'is_published', 'created_at')
     list_filter = ('is_published', 'rating')
     list_editable = ('is_published',)
+
+
+@admin.register(PartnerCountry)
+class PartnerCountryAdmin(admin.ModelAdmin):
+    list_display = ('flag', 'name', 'min_order', 'is_default', 'is_active', 'order')
+    list_editable = ('min_order', 'is_default', 'is_active', 'order')
+    search_fields = ('name', 'min_order')
+
+
+@admin.register(StarterSet)
+class StarterSetAdmin(admin.ModelAdmin):
+    list_display = ('title', 'price_label', 'subtitle', 'needs_verification', 'is_active', 'order')
+    list_editable = ('price_label', 'needs_verification', 'is_active', 'order')
+    prepopulated_fields = {'slug': ('title',)}
+
+
+@admin.register(QualityCertificate)
+class QualityCertificateAdmin(admin.ModelAdmin):
+    list_display = ('code', 'is_active', 'order')
+    list_editable = ('is_active', 'order')
+    prepopulated_fields = {'slug': ('code',)}

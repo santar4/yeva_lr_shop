@@ -1,6 +1,15 @@
 from django.db import OperationalError, ProgrammingError
 
-from catalog.models import Category, Product, PromoBanner, PromoCampaign, Review
+from catalog.models import (
+    Category,
+    PartnerCountry,
+    Product,
+    PromoBanner,
+    PromoCampaign,
+    QualityCertificate,
+    Review,
+    StarterSet,
+)
 
 
 def _field_url(field):
@@ -115,6 +124,38 @@ def build_catalog_payload():
             for r in reviews_qs
         ]
 
+        countries = [
+            {
+                'name': c.name,
+                'flag': c.flag,
+                'minOrder': c.min_order,
+                'isDefault': c.is_default,
+            }
+            for c in PartnerCountry.objects.filter(is_active=True).order_by('order', 'name')
+        ]
+
+        starter_sets = [
+            {
+                'slug': s.slug,
+                'title': s.title,
+                'priceLabel': s.price_label,
+                'subtitle': s.subtitle,
+                'items': [line.strip() for line in s.items_text.splitlines() if line.strip()],
+                'imageUrl': _field_url(s.image),
+                'needsVerification': s.needs_verification,
+            }
+            for s in StarterSet.objects.filter(is_active=True).order_by('order', 'id')
+        ]
+
+        certificates = [
+            {
+                'slug': q.slug,
+                'code': q.code,
+                'officialText': q.official_text,
+            }
+            for q in QualityCertificate.objects.filter(is_active=True).order_by('order', 'id')
+        ]
+
         return {
             'fromDb': True,
             'categories': categories,
@@ -122,6 +163,9 @@ def build_catalog_payload():
             'campaigns': campaigns,
             'banners': banners,
             'reviews': reviews,
+            'countries': countries,
+            'starterSets': starter_sets,
+            'certificates': certificates,
         }
     except (OperationalError, ProgrammingError):
         return {
@@ -131,4 +175,7 @@ def build_catalog_payload():
             'campaigns': [],
             'banners': [],
             'reviews': [],
+            'countries': [],
+            'starterSets': [],
+            'certificates': [],
         }

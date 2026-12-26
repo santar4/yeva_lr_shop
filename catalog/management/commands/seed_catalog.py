@@ -1,7 +1,16 @@
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from catalog.models import Category, Product, ProductImage, PromoBanner, PromoCampaign
+from catalog.models import (
+    Category,
+    PartnerCountry,
+    Product,
+    ProductImage,
+    PromoBanner,
+    PromoCampaign,
+    QualityCertificate,
+    StarterSet,
+)
 
 
 class Command(BaseCommand):
@@ -288,9 +297,128 @@ class Command(BaseCommand):
                     image__icontains='lr-aloe-via-christmas-box'
                 ).delete()
 
+        countries_data = [
+            ('Україна', '🇺🇦', '2 999 грн', True, 1),
+            ('Албанія', '🇦🇱', '9 990 лек', False, 2),
+            ('Австрія', '🇦🇹', '', False, 3),
+            ('Бельгія', '🇧🇪', '139,90 €', False, 4),
+            ('Болгарія', '🇧🇬', '79 € / 154,51 BGN', False, 5),
+            ('Велика Британія', '🇬🇧', '200 £', False, 6),
+            ('Греція', '🇬🇷', '', False, 7),
+            ('Данія', '🇩🇰', '799 DKK', False, 8),
+            ('Іспанія', '🇪🇸', '60 €', False, 9),
+            ('Італія', '🇮🇹', '180 €', False, 10),
+            ('Казахстан', '🇰🇿', '32 500 ₸', False, 11),
+            ('Кіпр', '🇨🇾', '99 €', False, 12),
+            ('Ліхтенштейн', '🇱🇮', '', False, 13),
+            ('Люксембург', '🇱🇺', '139,90 €', False, 14),
+            ('Нідерланди', '🇳🇱', '139,90 €', False, 15),
+            ('Німеччина', '🇩🇪', '120 €', False, 16),
+            ('Норвегія', '🇳🇴', '999 NOK', False, 17),
+            ('Польща', '🇵🇱', '330 zł', False, 18),
+            ('Португалія', '🇵🇹', '60 €', False, 19),
+            ('Південна Корея', '🇰🇷', '', False, 20),
+            ('Румунія', '🇷🇴', '350 RON', False, 21),
+            ('Словаччина', '🇸🇰', '109 €', False, 22),
+            ('Туреччина', '🇹🇷', '1 799 TL', False, 23),
+            ('Угорщина', '🇭🇺', '25 000 Ft', False, 24),
+            ('Фінляндія', '🇫🇮', '', False, 25),
+            ('Франція', '🇫🇷', '35 €', False, 26),
+            ('Чехія', '🇨🇿', '2 200 Kč', False, 27),
+            ('Швейцарія', '🇨🇭', '149,90 CHF', False, 28),
+            ('Швеція', '🇸🇪', '999 kr', False, 29),
+        ]
+        for name, flag, min_order, is_default, order in countries_data:
+            PartnerCountry.objects.update_or_create(
+                name=name,
+                defaults={
+                    'flag': flag,
+                    'min_order': min_order,
+                    'is_default': is_default,
+                    'is_active': True,
+                    'order': order,
+                },
+            )
+
+        starter_sets_data = [
+            {
+                'slug': 'anti-age-peach',
+                'title': 'ANTI-AGE Персик',
+                'price_label': '6 515 грн',
+                'subtitle': '245 СП + 25 СП у подарунок',
+                'items_text': '\n'.join([
+                    'Алое вера з персиком - 3 x 1 000 мл',
+                    'Mind Master Formula Gold - 5 x 500 мл',
+                    'SuperOmega - 60 капсул',
+                    'ProBalance - 360 таблеток',
+                ]),
+                'order': 1,
+            },
+            {
+                'slug': 'immune-plus-set',
+                'title': 'Набір Immune Plus',
+                'price_label': '5 359 грн',
+                'subtitle': '250 СП',
+                'items_text': '\n'.join([
+                    'Алое вера Immune Plus - 3 x 1 000 мл',
+                    'Colostrum - 60 капсул',
+                    'Cistus Incanus - 60 капсул',
+                    'Vita Active - 150 мл',
+                ]),
+                'order': 2,
+            },
+            {
+                'slug': 'detox-set',
+                'title': 'DETOX',
+                'price_label': '5 189 грн',
+                'subtitle': 'Оновлений склад із протеїном',
+                'items_text': '\n'.join([
+                    'Алое вера з персиком - 3 x 1 000 мл',
+                    'LR FIGUACTIVE - 2 продукти на вибір',
+                    'Protein Power',
+                    'Шейкер LR',
+                ]),
+                'order': 3,
+            },
+        ]
+        for s in starter_sets_data:
+            StarterSet.objects.get_or_create(
+                slug=s['slug'],
+                defaults={
+                    'title': s['title'],
+                    'price_label': s['price_label'],
+                    'subtitle': s['subtitle'],
+                    'items_text': s['items_text'],
+                    'needs_verification': True,
+                    'is_active': True,
+                    'order': s['order'],
+                },
+            )
+
+        certificates_data = [
+            ('sgs-fssc-22000', 'SGS FSSC 22000', 1),
+            ('sgs-institut-fresenius', 'SGS Institut Fresenius', 2),
+            ('iasc', 'IASC', 3),
+            ('dermatest', 'Dermatest', 4),
+            ('friend-of-the-sea', 'Friend of the Sea', 5),
+            ('zahnmaennchen', 'Zahnmännchen', 6),
+        ]
+        for slug, code, order in certificates_data:
+            QualityCertificate.objects.get_or_create(
+                slug=slug,
+                defaults={
+                    'code': code,
+                    'official_text': '',
+                    'is_active': True,
+                    'order': order,
+                },
+            )
+
         self.stdout.write(
             self.style.SUCCESS(
                 f'Сидинг завершено: категорій={Category.objects.count()}, '
-                f'товарів={Product.objects.count()}, акцій={PromoCampaign.objects.count()}.'
+                f'товарів={Product.objects.count()}, акцій={PromoCampaign.objects.count()}, '
+                f'країн={PartnerCountry.objects.count()}, наборів={StarterSet.objects.count()}, '
+                f'сертифікатів={QualityCertificate.objects.count()}.'
             )
         )

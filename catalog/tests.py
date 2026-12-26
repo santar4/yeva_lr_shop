@@ -4,7 +4,15 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from catalog.models import Category, ConsultationRequest, Product, Review
+from catalog.models import (
+    Category,
+    ConsultationRequest,
+    PartnerCountry,
+    Product,
+    QualityCertificate,
+    Review,
+    StarterSet,
+)
 from catalog.templatetags.cloudinary_extras import (
     cld,
     cld_bg,
@@ -59,6 +67,11 @@ class SeedCatalogTests(TestCase):
         call_command('seed_catalog')
         self.assertEqual(Category.objects.filter(is_active=True).count(), 6)
         self.assertEqual(Product.objects.filter(is_active=True).count(), 8)
+        self.assertEqual(PartnerCountry.objects.filter(is_active=True).count(), 29)
+        self.assertEqual(StarterSet.objects.filter(is_active=True).count(), 3)
+        self.assertEqual(QualityCertificate.objects.filter(is_active=True).count(), 6)
+        self.assertEqual(PartnerCountry.objects.get(name='Україна').min_order, '2 999 грн')
+        self.assertEqual(PartnerCountry.objects.get(name='Австрія').min_order, '')
 
 
 @override_settings(DEBUG=True, CLOUDFLARE_TURNSTILE_SECRET_KEY='')
