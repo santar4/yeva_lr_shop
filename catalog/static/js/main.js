@@ -1503,7 +1503,7 @@ function trackAnalyticsPageView(page, targetUrl) {
   } catch (err) {}
 }
 
-function navigate(page, subParam = null, pushHistory = true) {
+function navigate(page, subParam = null, pushHistory = true, scrollTop = true) {
   closeAllOverlays();
   const targetUrl = getUrlForPage(page, subParam);
 
@@ -1535,18 +1535,24 @@ function navigate(page, subParam = null, pushHistory = true) {
   }
   trackAnalyticsPageView(page, targetUrl);
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (scrollTop) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
 function scrollToSection(id) {
   closeAllOverlays();
   const navKey = id === 'reviews-section' ? 'reviews' : (id === 'footer-contacts' ? 'contacts' : state.currentPage);
   if (state.currentPage !== 'home' && id !== 'footer-contacts') {
-    navigate('home');
-    setTimeout(() => {
+    if (typeof window.renderHomePage !== 'function') {
+      window.location.href = `/#${encodeURIComponent(id)}`;
+      return;
+    }
+    navigate('home', null, true, false);
+    requestAnimationFrame(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
       syncNavHighlight(navKey);
-    }, 100);
+    });
   } else {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     syncNavHighlight(navKey);
@@ -4097,6 +4103,17 @@ window.addEventListener('DOMContentLoaded', () => {
   if (!hasServerRenderedError) {
     applyInitialRoute();
     renderApp();
+    if (window.location.hash && window.location.hash.length > 1) {
+      const targetId = decodeURIComponent(window.location.hash.slice(1));
+      setTimeout(() => {
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth' });
+          if (targetId === 'reviews-section') syncNavHighlight('reviews');
+          if (targetId === 'footer-contacts') syncNavHighlight('contacts');
+        }
+      }, 120);
+    }
   } else {
     updateHeaderTheme();
   }
