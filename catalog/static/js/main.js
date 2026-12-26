@@ -4118,4 +4118,54 @@ window.addEventListener('DOMContentLoaded', () => {
       toggleFloatingContact(false);
     }
   });
+
+  function formatUaPhoneValue(raw) {
+    let digits = String(raw || '').replace(/\D/g, '');
+    if (digits.startsWith('380')) {
+      digits = digits.slice(3);
+    } else if (digits.startsWith('80') && digits.length >= 10) {
+      digits = digits.slice(2);
+    } else if (digits.startsWith('0')) {
+      digits = digits.slice(1);
+    }
+    digits = digits.slice(0, 9);
+    let out = '+380';
+    if (digits.length > 0) out += ` (${digits.slice(0, 2)}`;
+    if (digits.length >= 2) out += ')';
+    if (digits.length > 2) out += ` ${digits.slice(2, 5)}`;
+    if (digits.length > 5) out += ` ${digits.slice(5, 7)}`;
+    if (digits.length > 7) out += ` ${digits.slice(7, 9)}`;
+    return out;
+  }
+
+  document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (el && el.tagName === 'INPUT' && el.type === 'tel') {
+      if (!el.value.trim()) {
+        el.value = '+380 ';
+      }
+      requestAnimationFrame(() => {
+        try { el.setSelectionRange(el.value.length, el.value.length); } catch (err) {}
+      });
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el && el.tagName === 'INPUT' && el.type === 'tel') {
+      const val = el.value;
+      if (!val.trim()) return;
+      el.value = formatUaPhoneValue(val);
+    }
+  });
+
+  document.addEventListener('focusout', (e) => {
+    const el = e.target;
+    if (el && el.tagName === 'INPUT' && el.type === 'tel') {
+      const digits = el.value.replace(/\D/g, '');
+      if (digits === '' || digits === '380') {
+        el.value = '';
+      }
+    }
+  });
 });
