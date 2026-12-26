@@ -4119,22 +4119,27 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  function formatUaPhoneValue(raw) {
-    let digits = String(raw || '').replace(/\D/g, '');
-    if (digits.startsWith('380')) {
-      digits = digits.slice(3);
-    } else if (digits.startsWith('80') && digits.length >= 10) {
-      digits = digits.slice(2);
-    } else if (digits.startsWith('0')) {
-      digits = digits.slice(1);
+  function extractUaSubscriberDigits(raw) {
+    const trimmed = String(raw || '').trim();
+    const digits = trimmed.replace(/\D/g, '');
+    if (!digits) return '';
+    if (trimmed.startsWith('+')) {
+      if (digits.startsWith('380')) return digits.slice(3, 12);
+      if (digits === '3' || digits === '38') return '';
+      return digits.slice(0, 9);
     }
-    digits = digits.slice(0, 9);
+    if (digits.startsWith('380') && digits.length > 3) return digits.slice(3, 12);
+    if (digits.startsWith('0')) return digits.slice(1, 10);
+    return digits.slice(0, 9);
+  }
+
+  function formatUaPhoneDigits(sub) {
+    const d = sub.slice(0, 9);
     let out = '+380';
-    if (digits.length > 0) out += ` (${digits.slice(0, 2)}`;
-    if (digits.length >= 2) out += ')';
-    if (digits.length > 2) out += ` ${digits.slice(2, 5)}`;
-    if (digits.length > 5) out += ` ${digits.slice(5, 7)}`;
-    if (digits.length > 7) out += ` ${digits.slice(7, 9)}`;
+    if (d.length > 0) out += ' ' + d.slice(0, 2);
+    if (d.length > 2) out += ' ' + d.slice(2, 5);
+    if (d.length > 5) out += ' ' + d.slice(5, 7);
+    if (d.length > 7) out += ' ' + d.slice(7, 9);
     return out;
   }
 
@@ -4150,20 +4155,59 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  document.addEventListener('keydown', (e) => {
+    const el = e.target;
+    if (!el || el.tagName !== 'INPUT' || el.type !== 'tel') return;
+    if (e.key === 'Backspace') {
+      const start = el.selectionStart || 0;
+      const end = el.selectionEnd || 0;
+      // Якщо виділено все - дозволяємо очистити
+      if (start === 0 && end === el.value.length) return;
+      // Якщо курсор на пробілі після цифри (напр. "+380 67| "), стираємо цифру перед пробілом
+      if (start === end && start > 5 && el.value[start - 1] === ' ') {
+        e.preventDefault();
+        const before = el.value.slice(0, start - 2);
+        const after = el.value.slice(start);
+        const sub = extractUaSubscriberDigits(before + after);
+        el.value = sub ? formatUaPhoneDigits(sub) : '+380 ';
+        const pos = Math.max(5, Math.min(el.value.length, start - 2));
+        try { el.setSelectionRange(pos, pos); } catch (err) {}
+      }
+    }
+  });
+
   document.addEventListener('input', (e) => {
     const el = e.target;
-    if (el && el.tagName === 'INPUT' && el.type === 'tel') {
-      const val = el.value;
-      if (!val.trim()) return;
-      el.value = formatUaPhoneValue(val);
+    if (!el || el.tagName !== 'INPUT' || el.type !== 'tel') return;
+    const raw = el.value;
+    if (!raw.trim()) return;
+
+    const cursor = el.selectionStart || raw.length;
+    const digitsBeforeCursor = raw.slice(0, cursor).replace(/\D/g, '').length;
+    const sub = extractUaSubscriberDigits(raw);
+    const formatted = sub ? formatUaPhoneDigits(sub) : '+380 ';
+    el.value = formatted;
+
+    // Відновлюємо позицію курсора відповідно до кількості цифр ліворуч
+    const targetDigits = Math.max(3, Math.min(3 + sub.length, digitsBeforeCursor));
+    let seen = 0;
+    let newPos = formatted.length;
+    for (let i = 0; i < formatted.length; i++) {
+      if (/\d/.test(formatted[i])) seen++;
+      if (seen === targetDigits) {
+        newPos = i + 1;
+        break;
+      }
     }
+    if (!sub) newPos = formatted.length;
+    try { el.setSelectionRange(newPos, newPos); } catch (err) {}
   });
 
   document.addEventListener('focusout', (e) => {
     const el = e.target;
     if (el && el.tagName === 'INPUT' && el.type === 'tel') {
-      const digits = el.value.replace(/\D/g, '');
-      if (digits === '' || digits === '380') {
+      const sub = extractUaSubscriberDigits(el.value);
+      if (!sub) {
         el.value = '';
       }
     }
