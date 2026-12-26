@@ -11,15 +11,15 @@ DEFAULT_OG_IMAGE = cld(
 
 PAGE_SEO = {
     'home': {
-        'title': 'Єва Таран - Незалежна партнерка LR Health & Beauty в Україні',
+        'title': 'Єва - Незалежна партнерка LR Health & Beauty в Україні',
         'description': (
             'Персональний підбір продукції LR Health & Beauty в Україні: '
-            'LR Aloe Via, Zeitgard, Lifetakt та Figuactiv. Особисті консультації Єви Таран.'
+            'LR Aloe Via, Zeitgard, Lifetakt та Figuactiv. Особисті консультації Єви.'
         ),
         'robots': 'index, follow',
     },
     'catalog': {
-        'title': 'Каталог продукції LR Health & Beauty - Єва Таран',
+        'title': 'Каталог продукції LR Health & Beauty - Єва',
         'description': (
             'Каталог лінійок LR Health & Beauty: догляд із алое вера LR Aloe Via, '
             'антивіковий догляд Zeitgard, комплекси Lifetakt та програма Figuactiv.'
@@ -27,42 +27,42 @@ PAGE_SEO = {
         'robots': 'index, follow',
     },
     'care-finder': {
-        'title': 'Підбір продукції LR за 4 кроки - Єва Таран',
+        'title': 'Підбір продукції LR за 4 кроки - Єва',
         'description': (
             'Інтерактивний 4-кроковий підбір засобів догляду за шкірою та раціону LR Health & Beauty '
-            'з подальшою особистою консультацією Єви Таран.'
+            'з подальшою особистою консультацією Єви.'
         ),
         'robots': 'index, follow',
     },
     'about': {
-        'title': 'Про мене - Єва Віталіївна Таран, партнерка LR в Україні',
+        'title': 'Про мене - Єва, незалежна партнерка LR в Україні',
         'description': (
-            'Познайомтеся з Євою Таран - незалежною партнеркою LR Health & Beauty в Україні. '
+            'Познайомтеся з Євою - незалежною партнеркою LR Health & Beauty в Україні. '
             'Підхід до особистого підбору засобів та супроводу замовлень.'
         ),
         'robots': 'index, follow',
     },
     'partnership': {
-        'title': 'Партнерство з LR Health & Beauty - Консультація Єви Таран',
+        'title': 'Партнерство з LR Health & Beauty - Консультація Єви',
         'description': (
             'Дізнайтеся про партнерську модель LR Health & Beauty в Україні на особистій '
-            'консультації з Євою Таран - без тиску та автоматичної реєстрації.'
+            'консультації з Євою - без тиску та автоматичної реєстрації.'
         ),
         'robots': 'index, follow',
     },
     'checkout': {
-        'title': 'Оформлення замовлення - Єва Таран',
-        'description': 'Оформлення запиту на замовлення продукції LR Health & Beauty з особистим супроводом Єви Таран.',
+        'title': 'Оформлення замовлення - Єва',
+        'description': 'Оформлення запиту на замовлення продукції LR Health & Beauty з особистим супроводом Єви.',
         'robots': 'noindex, follow',
     },
     'account': {
-        'title': 'Особистий кабінет - Єва Таран',
+        'title': 'Особистий кабінет - Єва',
         'description': 'Особистий кабінет та список обраних позицій LR Health & Beauty.',
         'robots': 'noindex, follow',
     },
     'design-system': {
-        'title': 'Дизайн-система - Єва Таран',
-        'description': 'Палітра та компоненти інтерфейсу сайту Єви Таран.',
+        'title': 'Дизайн-система - Єва',
+        'description': 'Палітра та компоненти інтерфейсу сайту.',
         'robots': 'noindex, follow',
     },
 }
@@ -121,7 +121,7 @@ def build_seo_context(request, initial_page, product=None):
     ]
 
     if initial_page == 'product' and product is not None:
-        title = f'{product.name} - LR Health & Beauty | Єва Таран'
+        title = f'{product.name} - LR Health & Beauty | Єва'
         description = (product.short_description or product.description or meta['description'])[:160]
         og_type = 'product'
         og_image = _product_og_image(product)

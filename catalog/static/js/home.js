@@ -101,7 +101,7 @@
     const faqItems = [
       {
         q: 'Хто веде цей сайт і як відбувається підбір?',
-        a: 'Мене звати Єва Віталіївна Таран, я незалежна партнерка LR Health & Beauty в Україні за договором співпраці. Тут я представляю продукцію LR, допомагаю підібрати засоби під ваш запит, приймаю замовлення та консультую щодо партнерства.'
+        a: 'Мене звати Єва, я незалежна партнерка LR Health & Beauty в Україні за договором співпраці. Тут я представляю продукцію LR, допомагаю підібрати засоби під ваш запит, приймаю замовлення та консультую щодо партнерства.'
       },
       {
         q: 'Як найзручніше зв’язатися для консультації?',
@@ -134,7 +134,7 @@
             <div class="glass-card rounded-md p-5 sm:p-8 lg:p-9 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-10 items-center">
               <div class="lg:col-span-7 space-y-3.5 sm:space-y-4">
                 <p class="editorial-kicker text-burgundy">
-                  Єва Таран · Незалежна партнерка LR Health & Beauty в Україні
+                  Єва · Незалежна партнерка LR Health & Beauty в Україні
                 </p>
 
                 <h1 class="font-display text-[30px] sm:text-5xl lg:text-[48px] leading-[1.08] tracking-tight text-charcoal font-extrabold">
@@ -313,7 +313,7 @@
               <div class="lg:col-span-7 space-y-5">
                 <p class="editorial-kicker text-burgundy">Про мене</p>
                 <h2 class="font-display text-3xl sm:text-4xl text-charcoal leading-tight">
-                  Мене звати Єва Таран. Я допомагаю обрати догляд без зайвих покупок.
+                  Мене звати Єва. Я допомагаю обрати догляд без зайвих покупок.
                 </h2>
                 <p class="text-sm sm:text-base text-charcoal/85 font-medium leading-relaxed">
                   Я незалежна партнерка LR Health & Beauty в Україні за договором співпраці. Із продукцією LR я знайома ще з дитинства, тому раджу лише ті поєднання засобів, які справді підходять під щоденні задачі клієнта.

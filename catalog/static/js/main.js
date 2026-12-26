@@ -724,7 +724,7 @@ function handleOwnerPhotoUpload(input) {
       localStorage.setItem('eva_lr_custom_portrait', e.target.result);
     } catch (err) {}
     renderApp();
-    showToast('Фотографію Єви Таран додано в макет');
+    showToast('Фотографію Єви додано');
   };
   reader.readAsDataURL(input.files[0]);
 }
@@ -749,7 +749,7 @@ function getEvaEditorialPortraitHtml(variant = 'hero', options = {}) {
           <img
             src="${portraitSrc}"
             ${portraitSrcset ? `srcset="${escapeHtml(portraitSrcset)}" sizes="(max-width: 1023px) 92vw, 42vw"` : ''}
-            alt="Єва Таран - незалежна партнерка LR Health & Beauty в Україні"
+            alt="Єва - незалежна партнерка LR Health & Beauty в Україні"
             ${isHero ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'}
             decoding="async"
             class="${imgCropClass}"
@@ -761,7 +761,7 @@ function getEvaEditorialPortraitHtml(variant = 'hero', options = {}) {
             </div>
             <div class="relative z-10 space-y-2.5">
               <div class="mx-auto flex justify-center">${getPersonalMonogramSvg('w-14 h-14', '#7F3D42')}</div>
-              <p class="font-display italic text-2xl text-charcoal">Єва Таран</p>
+              <p class="font-display italic text-2xl text-charcoal">Єва</p>
             </div>
           </div>
         `}
@@ -793,7 +793,7 @@ function getEvaEditorialPortraitHtml(variant = 'hero', options = {}) {
       </svg>
 
       ${hasPhoto ? `
-        <img src="${portraitSrc}" alt="Єва Таран - незалежна партнерка LR Health & Beauty в Україні" class="absolute inset-x-8 sm:inset-x-12 bottom-0 top-12 w-[calc(100%-4rem)] sm:w-[calc(100%-6rem)] h-[calc(100%-3rem)] object-cover object-top rounded-t-[160px] border-x border-t border-champagne/40 shadow-sm" />
+        <img src="${portraitSrc}" alt="Єва - незалежна партнерка LR Health & Beauty в Україні" class="absolute inset-x-8 sm:inset-x-12 bottom-0 top-12 w-[calc(100%-4rem)] sm:w-[calc(100%-6rem)] h-[calc(100%-3rem)] object-cover object-top rounded-t-[160px] border-x border-t border-champagne/40 shadow-sm" />
       ` : `
         <div class="relative z-10 my-auto mx-auto w-56 sm:w-64 h-64 sm:h-72 rounded-t-[130px] rounded-b-2xl bg-parchment/85 border border-champagne/55 flex flex-col items-center justify-center p-5 text-center shadow-xs">
           <div class="opacity-25 absolute inset-0 flex items-center justify-center">
@@ -803,7 +803,7 @@ function getEvaEditorialPortraitHtml(variant = 'hero', options = {}) {
             <div class="mx-auto flex justify-center">
               ${getPersonalMonogramSvg('w-16 h-16', '#8C4F52')}
             </div>
-            <p class="font-display italic text-2xl text-charcoal">Єва Таран</p>
+            <p class="font-display italic text-2xl text-charcoal">Єва</p>
             <p class="text-[11px] text-olive leading-snug">Місце для портретної фотографії власниці</p>
             <label for="${inputId}" class="inline-block mt-1 px-3 py-1.5 rounded-full bg-ivory border border-burgundy/40 text-[10px] font-semibold text-burgundy hover:bg-burgundy hover:text-ivory transition cursor-pointer">
               + Підставити фото Єви
@@ -815,7 +815,7 @@ function getEvaEditorialPortraitHtml(variant = 'hero', options = {}) {
 
       <div class="relative z-20 flex items-center justify-between gap-2">
         <span class="px-3 py-1 rounded-[4px] bg-ivory/95 text-[11px] uppercase tracking-wider text-charcoal border border-hairline">
-          Єва Таран · LR Україна
+          Єва · LR Україна
         </span>
         ${hasPhoto ? `
           <label for="${inputId}" class="px-2.5 py-1 rounded-[4px] bg-ivory/90 border border-hairline text-[10px] font-medium text-burgundy hover:border-burgundy cursor-pointer">
@@ -1704,7 +1704,7 @@ async function submitConsultForm(e) {
 
     const successText = document.getElementById('consult-success-text');
     if (successText) {
-      successText.innerHTML = `Запит збережено. Обраний спосіб зв’язку: <strong class="text-charcoal">${CHANNEL_LABELS[channel]}</strong> (${escapeHtml(channelInput.value.trim())}). Єва Таран зв’яжеться з вами особисто.`;
+      successText.innerHTML = `Запит збережено. Обраний спосіб зв’язку: <strong class="text-charcoal">${CHANNEL_LABELS[channel]}</strong> (${escapeHtml(channelInput.value.trim())}). Єва зв’яжеться з вами особисто.`;
     }
     document.getElementById('consult-form-wrapper').classList.add('hidden');
     document.getElementById('consult-success-state').classList.remove('hidden');
@@ -2571,7 +2571,7 @@ function renderCheckoutPage() {
           <span class="inline-block px-3 py-1 rounded-full bg-burgundy-soft text-burgundy text-xs font-semibold">Запит на замовлення${lastOrderId ? ` #${lastOrderId}` : ''}</span>
           <h1 class="font-display text-3xl sm:text-5xl text-charcoal">Замовлення надіслано Єві</h1>
           <p class="text-sm sm:text-base text-olive leading-relaxed">
-            Дякуємо! Єва Таран отримала ваш запит, перевірить наявність та актуальну вартість за каталогом LR і зв’яжеться з вами обраним способом для підтвердження.
+            Дякуємо! Єва отримала ваш запит, перевірить наявність та актуальну вартість за каталогом LR і зв’яжеться з вами обраним способом для підтвердження.
           </p>
           <div class="p-5 rounded-xl surface-card-parchment text-left text-xs space-y-2 max-w-md mx-auto">
             <p><span class="text-olive">Отримувач:</span> <strong class="text-charcoal">${escapeHtml(contact.firstName)} ${escapeHtml(contact.lastName)}</strong></p>
@@ -2619,7 +2619,7 @@ function renderCheckoutPage() {
     <div class="page-view section-photo-bg scrim-light min-h-[75vh]" ${bgPhotoStyle('checkoutPage')}>
       <div class="relative z-10 max-w-[1160px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
         <div class="glass-card rounded-xl p-6 sm:p-8 mb-8 space-y-2">
-          <p class="editorial-kicker text-burgundy">Особистий супровід Єви Таран</p>
+          <p class="editorial-kicker text-burgundy">Особистий супровід Єви</p>
           <h1 class="font-display text-3xl sm:text-4xl text-charcoal">Оформлення замовлення</h1>
           <p class="text-xs sm:text-sm text-charcoal/80 font-medium">Залиште контакти та адресу доставки - Єва підтвердить наявність, актуальну вартість за каталогом LR і погодить зручний спосіб оплати.</p>
         </div>
@@ -2736,7 +2736,7 @@ function renderCheckoutPage() {
                 <div>
                   <label class="flex items-start gap-2.5 cursor-pointer text-xs text-olive">
                     <input id="chk-privacy" type="checkbox" class="mt-0.5 rounded border-hairline accent-[#7F3D42]" />
-                    <span>Погоджуюся на обробку персональних даних для оформлення та супроводу замовлення Євою Таран *</span>
+                    <span>Погоджуюся на обробку персональних даних для оформлення та супроводу замовлення *</span>
                   </label>
                   <p id="err-chk-privacy" class="hidden text-xs text-terracotta mt-1">Необхідна згода на обробку персональних даних</p>
                 </div>
@@ -2952,12 +2952,12 @@ function renderAboutPage() {
           </div>
 
           <div class="lg:col-span-7 space-y-5">
-            <p class="editorial-kicker text-burgundy">Єва Таран · Незалежна партнерка LR Health & Beauty в Україні</p>
+            <p class="editorial-kicker text-burgundy">Єва · Незалежна партнерка LR Health & Beauty в Україні</p>
             <h1 class="font-display text-3xl sm:text-5xl text-charcoal leading-tight">
               Особистий підбір догляду без зайвого тиску
             </h1>
             <p class="text-base text-charcoal/85 font-medium leading-relaxed">
-              Мене звати <strong class="text-charcoal font-bold">Єва Віталіївна Таран</strong>. Я незалежна партнерка LR Health & Beauty в Україні за договором співпраці. Із продукцією LR я знайома ще з дитинства, і саме з цього досвіду виріс мій персональний онлайн-простір.
+              Мене звати <strong class="text-charcoal font-bold">Єва</strong>. Я незалежна партнерка LR Health & Beauty в Україні за договором співпраці. Із продукцією LR я знайома ще з дитинства, і саме з цього досвіду виріс мій персональний онлайн-простір.
             </p>
             <p class="text-base text-charcoal/85 font-medium leading-relaxed">
               Тут я представляю продукцію LR, допомагаю клієнтам із вибором, проводжу особисті консультації, приймаю замовлення та розповідаю зацікавленим людям про партнерську модель LR.
@@ -3026,12 +3026,12 @@ function renderPartnershipPage() {
       <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-8 py-12 sm:py-16 space-y-16">
         <div class="glass-dark text-ivory rounded-md p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-hidden">
           <div class="relative z-10 lg:col-span-8 space-y-5">
-            <span class="inline-block px-3 py-1 rounded-full bg-ivory/15 text-champagne text-xs tracking-wider uppercase">Особиста консультація Єви Таран</span>
+            <span class="inline-block px-3 py-1 rounded-full bg-ivory/15 text-champagne text-xs tracking-wider uppercase">Особиста консультація Єви</span>
             <h1 class="font-display text-3xl sm:text-5xl leading-tight font-normal">
               Знайомство з партнерською моделлю LR Health & Beauty
             </h1>
             <p class="text-sm sm:text-base text-ivory/85 leading-relaxed max-w-2xl">
-              Я - Єва Віталіївна Таран, незалежна партнерка LR Health & Beauty в Україні. Якщо вам цікаво дізнатися, як влаштована партнерська діяльність, я особисто проведу консультацію, познайомлю з асортиментом LR та розповім про навчання й підтримку.
+              Я - Єва, незалежна партнерка LR Health & Beauty в Україні. Якщо вам цікаво дізнатися, як влаштована партнерська діяльність, я особисто проведу консультацію, познайомлю з асортиментом LR та розповім про навчання й підтримку.
             </p>
             <a href="#partner-form-block" class="inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] px-7 py-3.5 rounded-xl bg-ivory text-charcoal text-sm font-semibold hover:bg-champagne transition">
               Дізнатися про партнерство
@@ -3053,10 +3053,10 @@ function renderPartnershipPage() {
             <p class="text-xs uppercase tracking-[0.16em] text-burgundy font-bold">Консультація щодо партнерства</p>
             <h2 class="font-display text-3xl sm:text-4xl text-charcoal">Особисте знайомство та відповіді на запитання</h2>
             <p class="text-sm text-charcoal/85 font-medium leading-relaxed">
-              Залиште контакти та оберіть зручний спосіб зворотного зв’язку - Єва Таран особисто зв’яжеться з вами, щоб розповісти про партнерську діяльність LR.
+              Залиште контакти та оберіть зручний спосіб зворотного зв’язку - Єва особисто зв’яжеться з вами, щоб розповісти про партнерську діяльність LR.
             </p>
             <p class="text-xs text-charcoal/80 bg-ivory/70 border border-white/60 p-4 rounded-md leading-relaxed">
-              Зверніть увагу: ця форма є виключно запитом на особисту консультацію з Євою Таран і не здійснює автоматичної реєстрації партнера в LR Health & Beauty.
+              Зверніть увагу: ця форма є виключно запитом на особисту консультацію з Євою і не здійснює автоматичної реєстрації партнера в LR Health & Beauty.
             </p>
           </div>
 
@@ -3115,7 +3115,7 @@ function renderPartnershipPage() {
               <div>
                 <label class="flex items-start gap-2.5 cursor-pointer text-xs text-olive">
                   <input id="part-privacy" type="checkbox" class="mt-0.5 rounded border-hairline accent-[#8C4F52]" />
-                  <span>Погоджуюся на обробку персональних даних для зворотного зв’язку від Єви Таран *</span>
+                  <span>Погоджуюся на обробку персональних даних для зворотного зв’язку від Єви *</span>
                 </label>
                 <p id="err-part-privacy" class="hidden text-xs text-terracotta mt-1">Необхідна згода на обробку персональних даних</p>
               </div>
@@ -3132,7 +3132,7 @@ function renderPartnershipPage() {
               <div class="w-12 h-12 rounded-full bg-moss/15 text-moss mx-auto flex items-center justify-center font-bold">✓</div>
               <h3 class="font-display text-3xl text-charcoal">Запит на консультацію збережено</h3>
               <p id="partner-success-text" class="text-sm text-olive max-w-md mx-auto leading-relaxed">
-                Автоматична реєстрація партнера не відбувається - Єва Таран особисто зв’яжеться з вами обраним способом.
+                Автоматична реєстрація партнера не відбувається - Єва особисто зв’яжеться з вами обраним способом.
               </p>
             </div>
           </div>
