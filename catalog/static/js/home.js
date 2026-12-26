@@ -292,7 +292,7 @@
         ${renderPromoBannersAfter('categories')}
 
         <!-- 4. ABOUT EVA -->
-        <section class="glass-photo-section border-b border-white/40 py-14 sm:py-16">
+        <section class="glass-photo-section border-b border-white/40 py-10 lg:py-16">
           <img
             src="${SECTION_BACKGROUNDS.aboutHome}"
             alt=""
@@ -303,23 +303,41 @@
           />
           <div aria-hidden="true" class="glass-photo-scrim"></div>
           <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
-            <div data-reveal class="glass-section-panel p-6 sm:p-9 lg:p-11 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              <div class="lg:col-span-5">
-                <div class="h-[310px] sm:h-[370px] w-full">
+            <div data-reveal class="glass-section-panel p-5 sm:p-8 lg:p-11 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
+              <!-- Desktop Portrait (unchanged on desktop) -->
+              <div class="hidden lg:block lg:col-span-5">
+                <div class="h-[370px] w-full">
                   ${getEvaEditorialPortraitHtml('about-home', { clean: true, cropVariant: 'about' })}
                 </div>
               </div>
 
-              <div class="lg:col-span-7 space-y-5">
-                <p class="editorial-kicker text-burgundy">Про мене</p>
-                <h2 class="font-display text-3xl sm:text-4xl text-charcoal leading-tight">
+              <div class="lg:col-span-7 space-y-4 lg:space-y-5">
+                <!-- Mobile compact header: small round face-centered photo + name -->
+                <div class="flex lg:hidden items-center gap-3.5">
+                  <div class="w-14 h-14 rounded-full overflow-hidden border border-charcoal/15 bg-parchment shrink-0">
+                    <img
+                      src="${escapeHtml(cldUrl(EVA_CONTACTS.aboutPortraitUrl || EVA_CONTACTS.portraitUrl, 240, 'portrait'))}"
+                      alt="Єва"
+                      loading="lazy"
+                      decoding="async"
+                      class="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                  <div class="min-w-0">
+                    <p class="editorial-kicker text-burgundy">Про мене</p>
+                    <p class="font-display text-xl text-charcoal leading-tight mt-0.5">Єва</p>
+                  </div>
+                </div>
+
+                <p class="hidden lg:inline-flex editorial-kicker text-burgundy">Про мене</p>
+                <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl text-charcoal leading-snug lg:leading-tight">
                   Мене звати Єва. Я допомагаю обрати догляд без зайвих покупок.
                 </h2>
-                <p class="text-sm sm:text-base text-charcoal/85 font-medium leading-relaxed">
+                <p class="text-sm lg:text-base text-charcoal/85 font-medium leading-relaxed">
                   Я незалежна партнерка LR Health & Beauty в Україні за договором співпраці. Із продукцією LR я знайома ще з дитинства, тому раджу лише ті поєднання засобів, які справді підходять під щоденні задачі клієнта.
                 </p>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-4 border-t border-charcoal/20">
+                <div class="hidden lg:grid grid-cols-3 gap-5 pt-4 border-t border-charcoal/20">
                   <div>
                     <p class="font-bold text-sm text-charcoal">Особистий підбір</p>
                     <p class="text-xs text-charcoal/80 font-medium mt-1 leading-relaxed">Підказую послідовність догляду під ваш тип шкіри та бюджет.</p>
@@ -334,12 +352,12 @@
                   </div>
                 </div>
 
-                <div class="pt-2 flex flex-wrap items-center gap-4">
-                  <button onclick="openConsultModal({ type: 'consultation', context: 'Консультація з розділу Про мене' })" class="px-6 py-3 rounded-[5px] bg-charcoal text-ivory text-xs sm:text-sm font-bold hover:bg-burgundy transition">
+                <div class="pt-1 lg:pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
+                  <button onclick="openConsultModal({ type: 'consultation', context: 'Консультація з розділу Про мене' })" class="min-h-[44px] px-5 sm:px-6 py-2.5 sm:py-3 rounded-[5px] bg-charcoal text-ivory text-xs sm:text-sm font-bold hover:bg-burgundy transition">
                     Замовити консультацію
                   </button>
-                  <button onclick="navigate('about')" class="text-xs sm:text-sm font-bold text-charcoal underline underline-offset-4 hover:text-burgundy transition">
-                    Читати детальніше →
+                  <button onclick="navigate('about')" class="min-h-[44px] text-xs sm:text-sm font-bold text-charcoal underline underline-offset-4 hover:text-burgundy transition">
+                    Детальніше про мене →
                   </button>
                 </div>
               </div>
