@@ -4137,20 +4137,25 @@ window.addEventListener('DOMContentLoaded', () => {
     const d = sub.slice(0, 9);
     let out = '+380';
     if (d.length > 0) out += ' (' + d.slice(0, 2);
-    if (d.length >= 2) out += ')';
-    if (d.length > 2) out += ' ' + d.slice(2, 5);
+    if (d.length >= 2) out += ') ';
+    if (d.length > 2) out += d.slice(2, 5);
     if (d.length > 5) out += ' ' + d.slice(5, 7);
     if (d.length > 7) out += ' ' + d.slice(7, 9);
     return out;
   }
 
-  function setPhoneCaretByDigitCount(el, formatted, targetDigits) {
+  function setPhoneCaretByDigitCount(el, formatted, targetDigits, skipDelimiters = false) {
     let seen = 0;
     let newPos = formatted.length;
     for (let i = 0; i < formatted.length; i++) {
       if (/\d/.test(formatted[i])) seen++;
       if (seen === targetDigits) {
         newPos = i + 1;
+        if (skipDelimiters) {
+          while (newPos < formatted.length && /\D/.test(formatted[newPos])) {
+            newPos++;
+          }
+        }
         break;
       }
     }
@@ -4214,7 +4219,8 @@ window.addEventListener('DOMContentLoaded', () => {
     if (!sub) {
       try { el.setSelectionRange(formatted.length, formatted.length); } catch (err) {}
     } else {
-      setPhoneCaretByDigitCount(el, formatted, Math.max(3, Math.min(3 + sub.length, digitsBeforeCursor)));
+      const isDeleting = e.inputType && e.inputType.startsWith('delete');
+      setPhoneCaretByDigitCount(el, formatted, Math.max(3, Math.min(3 + sub.length, digitsBeforeCursor)), !isDeleting);
     }
   });
 
