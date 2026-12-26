@@ -519,6 +519,7 @@ const PARTNER_COUNTRIES = [
   { name: 'Португалія', flag: '🇵🇹', minOrder: '60 €', isDefault: false },
   { name: 'Південна Корея', flag: '🇰🇷', minOrder: '', isDefault: false },
   { name: 'Румунія', flag: '🇷🇴', minOrder: '350 RON', isDefault: false },
+  { name: 'Сенегал', flag: '🇸🇳', minOrder: '', isDefault: false },
   { name: 'Словаччина', flag: '🇸🇰', minOrder: '109 €', isDefault: false },
   { name: 'Туреччина', flag: '🇹🇷', minOrder: '1 799 TL', isDefault: false },
   { name: 'Угорщина', flag: '🇭🇺', minOrder: '25 000 Ft', isDefault: false },
@@ -3528,11 +3529,11 @@ function renderPartnershipPage() {
             <div class="space-y-1.5">
               <p class="editorial-kicker text-burgundy">Міжнародна присутність LR</p>
               <h2 class="font-display text-3xl sm:text-4xl text-charcoal leading-tight">Розвиваємо міжнародний бізнес</h2>
-              <p class="text-xs sm:text-sm text-olive max-w-2xl">За офіційними даними LR Health & Beauty компанія працює на 32 міжнародних ринках і продовжує розширення.</p>
+              <p class="text-xs sm:text-sm text-olive max-w-2xl">Партнерство з LR відкриває можливості працювати з клієнтами й командою на міжнародних ринках присутності компанії.</p>
             </div>
             <div class="sm:text-right shrink-0">
-              <p class="font-display text-3xl sm:text-4xl text-burgundy leading-none tabular-nums">32 країни</p>
-              <p class="text-[11px] text-olive mt-1">офіційні ринки LR</p>
+              <p class="font-display text-3xl sm:text-4xl text-burgundy leading-none tabular-nums">${totalCountries} країн</p>
+              <p class="text-[11px] text-olive mt-1">країни присутності LR</p>
             </div>
           </div>
 
