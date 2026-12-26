@@ -2428,12 +2428,12 @@ function renderCatalogPage() {
           ${renderCatalogResultsInner(data)}
         </div>
 
-        <div class="mt-10 pt-6 border-t border-charcoal/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 text-xs text-olive">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-[4px] bg-paper-sand border border-charcoal/15 text-[11px] font-bold text-forest uppercase tracking-wider">Якість і перевірки LR</span>
-            <span>Окремі продукти та виробничі процеси LR проходять незалежні перевірки.</span>
+        <div class="mt-12 pt-6 border-t border-charcoal/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <p class="editorial-kicker text-burgundy">Якість і перевірки LR</p>
+            <p class="text-xs text-olive">Окремі продукти та виробничі процеси LR проходять незалежні перевірки якості.</p>
           </div>
-          <button type="button" onclick="navigateToQualitySection()" class="min-h-[44px] text-xs font-bold text-burgundy underline underline-offset-4 hover:text-charcoal transition self-start sm:self-auto shrink-0">
+          <button type="button" onclick="navigateToQualitySection()" class="min-h-[44px] text-xs font-bold text-charcoal underline underline-offset-4 hover:text-burgundy transition self-start sm:self-auto shrink-0">
             Переглянути перелік перевірок →
           </button>
         </div>
@@ -3524,11 +3524,15 @@ function renderPartnershipPage() {
 
         <!-- 3. КРАЇНИ ПРИСУТНОСТІ LR ТА УМОВИ СТАРТУ -->
         <section class="surface-card-ivory rounded-md p-6 sm:p-9 space-y-6">
-          <div class="p-5 rounded-[6px] glass-dark text-ivory flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-            <span class="font-display text-3xl sm:text-4xl text-champagne shrink-0 tabular-nums">32 країни</span>
-            <div class="space-y-1">
-              <h2 class="font-display text-2xl sm:text-3xl text-ivory leading-tight">Розвиваємо міжнародний бізнес</h2>
-              <p class="text-xs sm:text-sm text-ivory/85">За офіційними даними LR Health & Beauty компанія працює на 32 міжнародних ринках і продовжує розширення.</p>
+          <div class="pb-5 border-b border-charcoal/12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="space-y-1.5">
+              <p class="editorial-kicker text-burgundy">Міжнародна присутність LR</p>
+              <h2 class="font-display text-3xl sm:text-4xl text-charcoal leading-tight">Розвиваємо міжнародний бізнес</h2>
+              <p class="text-xs sm:text-sm text-olive max-w-2xl">За офіційними даними LR Health & Beauty компанія працює на 32 міжнародних ринках і продовжує розширення.</p>
+            </div>
+            <div class="sm:text-right shrink-0">
+              <p class="font-display text-3xl sm:text-4xl text-burgundy leading-none tabular-nums">32 країни</p>
+              <p class="text-[11px] text-olive mt-1">офіційні ринки LR</p>
             </div>
           </div>
 
