@@ -311,26 +311,28 @@
                 </div>
               </div>
 
-              <div class="lg:col-span-7 space-y-4 lg:space-y-5">
-                <!-- Mobile compact header: small round face-centered photo + name -->
+              <div class="lg:col-span-7 space-y-2.5 lg:space-y-5">
+                <!-- Mobile compact header: 88px round face-zoomed photo + name -->
                 <div class="flex lg:hidden items-center gap-3.5">
-                  <div class="w-14 h-14 rounded-full overflow-hidden border border-charcoal/15 bg-parchment shrink-0">
+                  <div class="w-[88px] h-[88px] rounded-full overflow-hidden border border-charcoal/15 bg-parchment shrink-0">
                     <img
-                      src="${escapeHtml(cldUrl(EVA_CONTACTS.aboutPortraitUrl || EVA_CONTACTS.portraitUrl, 240, 'portrait'))}"
+                      src="${escapeHtml(cldUrl(EVA_CONTACTS.aboutPortraitUrl || EVA_CONTACTS.portraitUrl, 260, 'avatar'))}"
                       alt="Єва"
                       loading="lazy"
                       decoding="async"
-                      class="w-full h-full object-cover object-top"
+                      class="w-full h-full object-cover object-center"
                     />
                   </div>
-                  <div class="min-w-0">
+                  <div class="min-w-0 flex-1">
                     <p class="editorial-kicker text-burgundy">Про мене</p>
-                    <p class="font-display text-xl text-charcoal leading-tight mt-0.5">Єва</p>
+                    <p class="font-display text-2xl text-charcoal leading-tight mt-0.5">Єва</p>
                   </div>
                 </div>
 
-                <p class="hidden lg:inline-flex editorial-kicker text-burgundy">Про мене</p>
-                <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl text-charcoal leading-snug lg:leading-tight">
+                <div class="hidden lg:block">
+                  <p class="editorial-kicker text-burgundy">Про мене</p>
+                </div>
+                <h2 class="font-display text-xl sm:text-3xl lg:text-4xl text-charcoal leading-snug lg:leading-tight">
                   Мене звати Єва. Я допомагаю обрати догляд без зайвих покупок.
                 </h2>
                 <p class="text-sm lg:text-base text-charcoal/85 font-medium leading-relaxed">

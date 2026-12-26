@@ -16,6 +16,8 @@ function cldUrl(url, width = 900, mode = 'default') {
     transform = `f_auto,q_auto:eco,c_limit,w_${width}`;
   } else if (mode === 'portrait') {
     transform = `f_auto,q_auto:good,c_fill,g_face,w_${width}`;
+  } else if (mode === 'avatar') {
+    transform = `f_auto,q_auto:good,c_thumb,g_face,z_0.72,w_${width},h_${width}`;
   }
   return cleanUrl.replace(marker, `${marker}${transform}/`);
 }
