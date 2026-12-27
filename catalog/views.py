@@ -2,7 +2,7 @@ import html
 import json
 
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_POST
 
 from .models import ConsultationRequest, Product, Review
@@ -33,7 +33,9 @@ def catalog_view(request):
 
 
 def product_detail(request, slug):
-    product_obj = Product.objects.select_related('category').filter(slug=slug, is_active=True).first()
+    product_obj = get_object_or_404(
+        Product.objects.select_related('category'), slug=slug, is_active=True, category__is_active=True,
+    )
     return _render_page(
         request,
         'product_detail.html',

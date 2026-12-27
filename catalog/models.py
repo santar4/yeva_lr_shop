@@ -168,6 +168,7 @@ class Product(models.Model):
     sku = models.CharField('Артикул', max_length=60, blank=True, db_index=True)
     price = models.DecimalField('Ціна', max_digits=10, decimal_places=2, null=True, blank=True)
     promo_price = models.DecimalField('Акційна ціна', max_digits=10, decimal_places=2, null=True, blank=True)
+    promo_gift = models.CharField('Подарунок за акцією', max_length=255, blank=True)
     promo_ends_at = models.DateField('Дата завершення акції', null=True, blank=True)
     volume = models.CharField('Об’єм / комплектація', max_length=80, blank=True)
     country_of_origin = models.CharField('Країна виробництва', max_length=80, blank=True)

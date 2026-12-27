@@ -27,7 +27,7 @@ def _field_url(field):
 def build_catalog_payload():
     """Повертає актуальні активні дані каталогу, акцій і відгуків із БД."""
     try:
-        categories_qs = Category.objects.filter(is_active=True).order_by('order', 'name')
+        categories_qs = Category.objects.filter(is_active=True, products__is_active=True).distinct().order_by('order', 'name')
         products_qs = (
             Product.objects.filter(is_active=True, category__is_active=True)
             .select_related('category')
@@ -88,14 +88,13 @@ def build_catalog_payload():
                 specs.append(['Добова доза', p.daily_dose])
             if p.allergens:
                 specs.append(['Алергени', p.allergens])
-            if p.warnings:
-                specs.append(['Застереження', p.warnings])
             if p.country_of_origin:
                 specs.append(['Країна виробництва', p.country_of_origin])
             if p.category.slug in ('drinking-gels', 'vitamins-5in1', 'figuactiv'):
                 specs.append(['Примітка', 'Не є лікарським засобом'])
 
-            promo_campaigns = [c.slug for c in p.promo_campaigns.all() if c.is_active]
+            promo_expired = p.promo_ends_at is not None and p.promo_ends_at < today
+            promo_campaigns = [c.slug for c in p.promo_campaigns.all() if c.is_active and not promo_expired]
 
             products.append({
                 'id': p.slug,
@@ -106,13 +105,14 @@ def build_catalog_payload():
                 'purpose': p.purpose or 'Щоденний догляд',
                 'promoCampaigns': promo_campaigns,
                 'hasPromo': promo_active or bool(promo_campaigns),
-                'badge': p.badge or ('Акція' if promo_active else ''),
+                'badge': '' if promo_expired else (p.badge or ('Акція' if promo_active else '')),
                 'imageUrl': main_img,
                 'gallery': gallery,
                 'sku': p.sku,
                 'price': display_price,
                 'oldPrice': old_price,
                 'promoEndsAt': promo_ends_str,
+                'promoGift': p.promo_gift if promo_active and promo_ends_str else '',
                 'volume': p.volume,
                 'countryOfOrigin': p.country_of_origin,
                 'shortDesc': p.short_description,
@@ -125,6 +125,7 @@ def build_catalog_payload():
                 'warnings': p.warnings,
             })
 
+        visible_campaigns = {slug for product in products for slug in product['promoCampaigns']}
         campaigns = [
             {
                 'id': c.slug,
@@ -132,7 +133,7 @@ def build_catalog_payload():
                 'badge': c.badge,
                 'description': c.description,
             }
-            for c in campaigns_qs
+            for c in campaigns_qs if c.slug in visible_campaigns
         ]
 
         banners = [
@@ -147,7 +148,7 @@ def build_catalog_payload():
                 'ctaLabel': b.cta_label,
                 'imageUrl': _field_url(b.image),
             }
-            for b in banners_qs
+            for b in banners_qs if b.campaign.slug in visible_campaigns
         ]
 
         reviews = [

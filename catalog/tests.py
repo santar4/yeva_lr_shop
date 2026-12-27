@@ -43,8 +43,9 @@ class CatalogViewsTests(TestCase):
             self.assertEqual(response.status_code, 200, f'Failed route: {route_name}')
 
     def test_product_detail_returns_200(self):
+        call_command('import_products')
         response = self.client.get(
-            reverse('product_detail', kwargs={'slug': 'lr-aloe-via-special-care'})
+            reverse('product_detail', kwargs={'slug': 'lr-20600'})
         )
         self.assertEqual(response.status_code, 200)
 
@@ -178,6 +179,7 @@ class CloudinaryFiltersTests(TestCase):
 class SeoAndAnalyticsTests(TestCase):
     def test_seo_meta_canonical_og_and_json_ld(self):
         call_command('seed_catalog')
+        call_command('import_products')
 
         home_html = self.client.get(reverse('home')).content.decode('utf-8')
         self.assertIn('<meta name="description"', home_html)
@@ -188,7 +190,7 @@ class SeoAndAnalyticsTests(TestCase):
         self.assertIn('"@type": "Organization"', home_html)
 
         product_html = self.client.get(
-            reverse('product_detail', kwargs={'slug': 'lr-aloe-via-special-care'})
+            reverse('product_detail', kwargs={'slug': 'lr-20600'})
         ).content.decode('utf-8')
         self.assertIn('LR Aloe Via', product_html)
         self.assertIn('"@type": "Product"', product_html)
@@ -223,6 +225,8 @@ class ImportProductsTests(TestCase):
         # Legacy group card hidden, not deleted
         legacy = Product.objects.get(slug='lr-aloe-via-special-care')
         self.assertFalse(legacy.is_active)
+        response = self.client.get(reverse('product_detail', kwargs={'slug': legacy.slug}))
+        self.assertEqual(response.status_code, 404)
 
         # Edit description manually on one product and re-run import_products
         prod = Product.objects.get(sku='80700')
@@ -243,3 +247,26 @@ class ImportProductsTests(TestCase):
         item = next(p for p in payload['products'] if p['sku'] == '80700')
         self.assertEqual(item['price'], '1 329 грн')
         self.assertIsNone(item['oldPrice'])
+
+    def test_gold_bundle_promotion_ends_after_december_31(self):
+        from datetime import date
+        from unittest.mock import patch
+
+        from catalog.services.catalog_data import build_catalog_payload
+
+        call_command('import_products')
+        for day, price, old_price, gift, badge, ends_at in (
+            (date(2026, 12, 31), '3 595 грн', '4 015 грн', 'Mind Master Extreme', 'Акція', '31.12.2026'),
+            (date(2027, 1, 1), '4 015 грн', None, '', '', ''),
+        ):
+            with self.subTest(day=day), patch('catalog.services.catalog_data.timezone.localdate', return_value=day):
+                product = next(p for p in build_catalog_payload()['products'] if p['sku'] == '80945')
+                self.assertEqual(product['price'], price)
+                self.assertEqual(product['oldPrice'], old_price)
+                self.assertEqual(product['promoGift'], gift)
+                self.assertEqual(product['badge'], badge)
+                self.assertEqual(product['promoEndsAt'], ends_at)
+                self.assertEqual(product['hasPromo'], bool(badge))
+                self.assertNotIn(product['shortDesc'], product['description'])
+                self.assertNotIn('Mind Master Extreme', product['description'])
+                self.assertTrue(product['warnings'])

@@ -20,7 +20,7 @@ class ProductSitemap(Sitemap):
     changefreq = 'weekly'
 
     def items(self):
-        return Product.objects.filter(is_active=True)
+        return Product.objects.filter(is_active=True, category__is_active=True)
 
 
 sitemaps = {

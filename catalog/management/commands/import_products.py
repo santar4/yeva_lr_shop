@@ -5,6 +5,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 from django.utils.text import slugify
 
 from catalog.models import Article, Category, Product
@@ -23,9 +24,12 @@ CATEGORY_DEFAULTS = {
 LEGACY_GROUP_SLUGS = {
     'lr-aloe-via-special-care',
     'lr-zeitgard-racine-q10',
+    'lr-zeitgard-face',
     'lr-lifetakt-aloe-drinking-gel',
     'lr-lifetakt-pro-balance',
+    'lr-lifetakt-probalance',
     'lr-lifetakt-mind-master-gold',
+    'lr-lifetakt-mind-master',
     'lr-lifetakt-super-omega',
     'lr-lifetakt-5in1-beauty-elixir',
     'lr-figuactiv-body-mission',
@@ -74,6 +78,7 @@ class Command(BaseCommand):
             help='Шлях до CSV файлу (за замовчуванням products.csv у корені проєкту).',
         )
 
+    @transaction.atomic
     def handle(self, *args, **options):
         csv_path = Path(options['file'])
         if not csv_path.exists():
@@ -117,6 +122,7 @@ class Command(BaseCommand):
                 price = _parse_decimal(row.get('price'))
                 promo_price = _parse_decimal(row.get('promo_price'))
                 promo_ends_at = _parse_date(row.get('promo_ends_at'))
+                promo_gift = (row.get('promo_gift') or '').strip()
                 short_description = (row.get('short_description') or '').strip()
                 description = (row.get('description') or '').strip()
                 ingredients = (row.get('ingredients') or '').strip()
@@ -136,7 +142,10 @@ class Command(BaseCommand):
                 # Find existing product uniquely by SKU, or by (name, volume) when SKU is empty
                 existing = None
                 if sku:
-                    existing = Product.objects.filter(sku=sku).first()
+                    matching = Product.objects.filter(sku=sku).exclude(slug__in=LEGACY_GROUP_SLUGS)
+                    existing = matching.order_by('-is_active', 'pk').first()
+                    if existing:
+                        matching.exclude(pk=existing.pk).update(is_active=False)
                 if existing is None and not sku:
                     existing = Product.objects.filter(sku='', name=name, volume=volume).first()
 
@@ -158,6 +167,7 @@ class Command(BaseCommand):
                         price=price,
                         promo_price=promo_price,
                         promo_ends_at=promo_ends_at,
+                        promo_gift=promo_gift,
                         country_of_origin='Німеччина',
                         short_description=short_description,
                         description=description,
@@ -180,6 +190,7 @@ class Command(BaseCommand):
                     existing.price = price
                     existing.promo_price = promo_price
                     existing.promo_ends_at = promo_ends_at
+                    existing.promo_gift = promo_gift
                     existing.ingredients = ingredients
                     existing.allergens = allergens
                     existing.usage = usage

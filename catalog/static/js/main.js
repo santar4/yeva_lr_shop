@@ -439,19 +439,20 @@ function hydrateCatalogFromDb() {
     window.PRODUCTS = PRODUCTS;
     return;
   }
-  if (Array.isArray(DB_DATA.campaigns) && DB_DATA.campaigns.length > 0) {
+  if (Array.isArray(DB_DATA.campaigns)) {
     PROMO_CAMPAIGNS.length = 0;
     DB_DATA.campaigns.forEach(c => PROMO_CAMPAIGNS.push(c));
   }
-  if (Array.isArray(DB_DATA.banners) && DB_DATA.banners.length > 0) {
+  if (Array.isArray(DB_DATA.banners)) {
     PROMO_BANNERS.length = 0;
     DB_DATA.banners.forEach(b => PROMO_BANNERS.push({
       ...b,
       imageUrl: cldUrl(b.imageUrl, 1400)
     }));
   }
-  if (Array.isArray(DB_DATA.categories) && DB_DATA.categories.length > 0) {
-    const fixedHeads = CATEGORIES.slice(0, 2);
+  if (Array.isArray(DB_DATA.categories)) {
+    const hasPromos = DB_DATA.products?.some(product => product.hasPromo);
+    const fixedHeads = CATEGORIES.slice(0, hasPromos ? 2 : 1);
     CATEGORIES.length = 0;
     fixedHeads.forEach(c => CATEGORIES.push(c));
     DB_DATA.categories.forEach(c => CATEGORIES.push({
@@ -2478,7 +2479,7 @@ function updateCatalogInPlace() {
 function renderCatalogPage() {
   const { search, category, purpose, sort, viewMode } = state.catalog;
   const data = getFilteredCatalogState();
-  const purposes = ['all', 'Щоденний догляд', 'Очищення та догляд', 'Щоденний раціон', 'Живлення та догляд', 'Комплексний догляд'];
+  const purposes = [...new Set(PRODUCTS.map(product => product.purpose).filter(Boolean))];
 
   return `
     <div class="page-view bg-paper-ivory min-h-[75vh]">
@@ -2589,10 +2590,10 @@ function renderProductPage() {
   const isSaved = state.wishlist.includes(product.id);
 
   const tabs = [
-    ...(product.description ? [{ id: 'description', label: 'Опис' }] : []),
+    ...((product.description || product.warnings) ? [{ id: 'description', label: 'Опис' }] : []),
     { id: 'specs', label: 'Характеристики' },
     ...((product.ingredients || product.allergens) ? [{ id: 'ingredients', label: 'Склад' }] : []),
-    ...((product.usage || product.dailyDose || product.warnings) ? [{ id: 'usage', label: 'Спосіб застосування' }] : []),
+    ...((product.usage || product.dailyDose) ? [{ id: 'usage', label: 'Спосіб застосування' }] : []),
     { id: 'reviews', label: 'Відгуки' }
   ];
   if (!tabs.some(t => t.id === state.productTab)) {
@@ -2660,13 +2661,14 @@ function renderProductPage() {
               <div>
                 <p class="text-xs text-olive">Вартість:</p>
                 <p class="text-lg sm:text-xl font-semibold text-charcoal mt-0.5">${formatProductPrice(product)}</p>
+                ${product.promoGift ? `<p class="mt-2 text-sm text-charcoal"><strong>Подарунок:</strong> ${escapeHtml(product.promoGift)}</p>` : ''}
               </div>
               <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sand text-charcoal text-xs font-medium">
                 ${AVAILABILITY_NOTE}
               </span>
             </div>
 
-            <p class="text-sm sm:text-base text-olive leading-relaxed">${product.shortDesc}</p>
+            <p class="text-sm sm:text-base text-olive leading-relaxed">${escapeHtml(product.shortDesc)}</p>
 
             <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <div class="inline-flex items-center justify-between sm:justify-start border border-hairline rounded-xl bg-ivory px-2">
@@ -2719,7 +2721,10 @@ function renderProductPage() {
 
 function renderProductTabContent(product, tabId) {
   if (tabId === 'description') {
-    return product.description ? `<p class="text-sm sm:text-base text-olive leading-relaxed">${escapeHtml(product.description)}</p>` : '';
+    return `
+      ${product.description ? `<p class="text-sm sm:text-base text-olive leading-relaxed">${escapeHtml(product.description)}</p>` : ''}
+      ${product.warnings ? `<aside class="mt-4 p-4 rounded-xl surface-card-blush text-xs text-charcoal"><strong>Застереження:</strong> ${escapeHtml(product.warnings)}</aside>` : ''}
+    `;
   }
   if (tabId === 'specs') {
     const displaySpecs = (product.specs || []).filter(([, v]) => Boolean(v));
@@ -2747,7 +2752,6 @@ function renderProductTabContent(product, tabId) {
       <div class="space-y-3 text-sm sm:text-base text-olive leading-relaxed">
         ${product.usage ? `<p>${escapeHtml(product.usage)}</p>` : ''}
         ${product.dailyDose ? `<p class="text-charcoal"><strong>Добова доза:</strong> ${escapeHtml(product.dailyDose)}</p>` : ''}
-        ${product.warnings ? `<div class="p-4 rounded-xl surface-card-blush text-xs sm:text-sm text-charcoal"><strong>Застереження:</strong> ${escapeHtml(product.warnings)}</div>` : ''}
       </div>
     `;
   }
