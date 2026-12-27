@@ -137,7 +137,7 @@ def api_consult_submit(request):
     )
 
     msg = (
-        f'<b>Новий запит на сайті Єви Таран</b>\n'
+        f'<b>Новий запит на сайті</b>\n'
         f'Тема: {html.escape(req_obj.get_topic_display())}\n'
         f'Ім’я: {html.escape(name)}\n'
         f'Канал: {html.escape(req_obj.get_channel_display())} ({html.escape(contact_value)})\n'
