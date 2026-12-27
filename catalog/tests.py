@@ -270,3 +270,18 @@ class ImportProductsTests(TestCase):
                 self.assertNotIn(product['shortDesc'], product['description'])
                 self.assertNotIn('Mind Master Extreme', product['description'])
                 self.assertTrue(product['warnings'])
+
+    def test_import_keeps_reviewed_cards_unpublished(self):
+        skus = ('80950', '20601', '20670', '20679', '20689', '28319', '28317')
+        call_command('import_products')
+        flagged = Product.objects.filter(sku__in=skus)
+        self.assertEqual(flagged.count(), len(skus))
+        flagged.update(is_active=True, needs_review=False)
+
+        call_command('import_products')
+
+        self.assertEqual(flagged.filter(is_active=False, needs_review=True).count(), len(skus))
+        eye_cream = flagged.get(sku='28319')
+        self.assertIn('екстракт квітів жасмину самбак', eye_cream.ingredients)
+        self.assertIn('діамантовий порошок', eye_cream.ingredients)
+        self.assertNotIn('олія насіння фісташки', eye_cream.ingredients)
