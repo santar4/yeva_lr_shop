@@ -209,3 +209,37 @@ class SeoAndAnalyticsTests(TestCase):
         self.assertIn('G-TEST123456', html_text)
         self.assertIn('anonymize_ip: true', html_text)
         self.assertIn('1234567890', html_text)
+
+
+class ImportProductsTests(TestCase):
+    def test_import_products_idempotent_and_preserves_manual_description(self):
+        from datetime import date, timedelta
+        from catalog.services.catalog_data import build_catalog_payload
+
+        call_command('seed_catalog')
+        call_command('import_products')
+        first_count = Product.objects.filter(is_active=True).count()
+        self.assertGreaterEqual(first_count, 180)
+        # Legacy group card hidden, not deleted
+        legacy = Product.objects.get(slug='lr-aloe-via-special-care')
+        self.assertFalse(legacy.is_active)
+
+        # Edit description manually on one product and re-run import_products
+        prod = Product.objects.get(sku='80700')
+        prod.description = 'Власний ручний опис Єви.'
+        prod.description_edited_manually = True
+        prod.save()
+
+        call_command('import_products')
+        self.assertEqual(Product.objects.filter(is_active=True).count(), first_count)
+        prod.refresh_from_db()
+        self.assertEqual(prod.description, 'Власний ручний опис Єви.')
+
+        # Expired promo falls back to regular price in payload
+        prod.promo_price = 999
+        prod.promo_ends_at = date.today() - timedelta(days=1)
+        prod.save()
+        payload = build_catalog_payload()
+        item = next(p for p in payload['products'] if p['sku'] == '80700')
+        self.assertEqual(item['price'], '1 329 грн')
+        self.assertIsNone(item['oldPrice'])

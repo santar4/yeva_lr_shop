@@ -1,0 +1,217 @@
+import csv
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
+from django.utils.text import slugify
+
+from catalog.models import Article, Category, Product
+
+
+CATEGORY_DEFAULTS = {
+    'aloe-via': ('LR Aloe Via - Догляд з Алое Вера', 'sage', 1),
+    'zeitgard': ('LR Zeitgard - Догляд за обличчям та Anti-Age', 'blush', 2),
+    'drinking-gels': ('LR Lifetakt - Питні гелі Aloe Vera', 'ivory', 3),
+    'vitamins-5in1': ('LR Lifetakt - Вітаміни, мінерали та 5в1', 'sand', 4),
+    'figuactiv': ('LR Figuactiv - Програма Body Mission', 'ivory', 5),
+    'microsilver-sets': ('LR Microsilver Plus та сезонні набори', 'blush', 6),
+    'perfumes': ('LR Парфуми - Mood Infusion та Iconic Elixirs', 'sand', 7),
+}
+
+LEGACY_GROUP_SLUGS = {
+    'lr-aloe-via-special-care',
+    'lr-zeitgard-racine-q10',
+    'lr-lifetakt-aloe-drinking-gel',
+    'lr-lifetakt-pro-balance',
+    'lr-lifetakt-mind-master-gold',
+    'lr-lifetakt-super-omega',
+    'lr-lifetakt-5in1-beauty-elixir',
+    'lr-figuactiv-body-mission',
+    'lr-aloe-via-concentrated-gel',
+    'lr-aloe-via-propolis-cream',
+    'lr-aloe-via-emergency-spray',
+}
+
+
+def _parse_decimal(val):
+    s = (val or '').strip()
+    if not s:
+        return None
+    try:
+        return Decimal(s)
+    except InvalidOperation:
+        return None
+
+
+def _parse_date(val):
+    s = (val or '').strip()
+    if not s:
+        return None
+    try:
+        return date.fromisoformat(s)
+    except ValueError:
+        return None
+
+
+def _parse_bool(val, default=False):
+    s = (val or '').strip().lower()
+    if s in ('1', 'true', 'yes', 'y'):
+        return True
+    if s in ('0', 'false', 'no', 'n'):
+        return False
+    return default
+
+
+class Command(BaseCommand):
+    help = 'Ідемпотентний імпорт товарів LR із products.csv (оновлення за артикулом або назвою+об’ємом).'
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--file',
+            default=str(Path(settings.BASE_DIR) / 'products.csv'),
+            help='Шлях до CSV файлу (за замовчуванням products.csv у корені проєкту).',
+        )
+
+    def handle(self, *args, **options):
+        csv_path = Path(options['file'])
+        if not csv_path.exists():
+            raise CommandError(f'Файл не знайдено: {csv_path}')
+
+        # 1. Ensure categories exist
+        cat_map = {}
+        for slug, (name, accent, order) in CATEGORY_DEFAULTS.items():
+            cat, _ = Category.objects.get_or_create(
+                slug=slug,
+                defaults={
+                    'name': name,
+                    'accent': accent,
+                    'order': order,
+                    'is_active': True,
+                },
+            )
+            cat_map[slug] = cat
+
+        # 2. Hide legacy group cards without deleting them
+        hidden_legacy = Product.objects.filter(slug__in=LEGACY_GROUP_SLUGS, is_active=True).update(is_active=False)
+
+        created_count = 0
+        updated_count = 0
+        published_count = 0
+        review_count = 0
+
+        with csv_path.open('r', encoding='utf-8', newline='') as f:
+            reader = csv.DictReader(f)
+            for idx, row in enumerate(reader, 1):
+                sku = (row.get('sku') or '').strip()
+                name = (row.get('name') or '').strip()
+                volume = (row.get('volume') or '').strip()
+                if not name:
+                    continue
+
+                series = (row.get('series') or '').strip()
+                cat_slug = (row.get('category_slug') or 'aloe-via').strip()
+                category = cat_map.get(cat_slug) or cat_map['aloe-via']
+
+                price = _parse_decimal(row.get('price'))
+                promo_price = _parse_decimal(row.get('promo_price'))
+                promo_ends_at = _parse_date(row.get('promo_ends_at'))
+                short_description = (row.get('short_description') or '').strip()
+                description = (row.get('description') or '').strip()
+                ingredients = (row.get('ingredients') or '').strip()
+                allergens = (row.get('allergens') or '').strip()
+                usage = (row.get('usage') or '').strip()
+                daily_dose = (row.get('daily_dose') or '').strip()
+                warnings = (row.get('warnings') or '').strip()
+                needs_review = _parse_bool(row.get('needs_review'), default=False)
+                review_note = (row.get('review_note') or '').strip()
+                is_active = _parse_bool(row.get('is_active'), default=not needs_review)
+
+                if needs_review:
+                    is_active = False
+                    if not review_note:
+                        review_note = 'перевірити'
+
+                # Find existing product uniquely by SKU, or by (name, volume) when SKU is empty
+                existing = None
+                if sku:
+                    existing = Product.objects.filter(sku=sku).first()
+                if existing is None and not sku:
+                    existing = Product.objects.filter(sku='', name=name, volume=volume).first()
+
+                if existing is None:
+                    base_slug = f'lr-{sku.lower()}' if sku else slugify(f'{name}-{volume}', allow_unicode=False) or f'lr-item-{idx}'
+                    slug = base_slug[:50]
+                    suffix = 2
+                    while Product.objects.filter(slug=slug).exists():
+                        slug = f'{base_slug[:45]}-{suffix}'
+                        suffix += 1
+
+                    Product.objects.create(
+                        slug=slug,
+                        sku=sku,
+                        name=name,
+                        series=series,
+                        category=category,
+                        volume=volume,
+                        price=price,
+                        promo_price=promo_price,
+                        promo_ends_at=promo_ends_at,
+                        country_of_origin='Німеччина',
+                        short_description=short_description,
+                        description=description,
+                        ingredients=ingredients,
+                        allergens=allergens,
+                        usage=usage,
+                        daily_dose=daily_dose,
+                        warnings=warnings,
+                        needs_review=needs_review,
+                        review_note=review_note,
+                        is_active=is_active,
+                        order=idx,
+                    )
+                    created_count += 1
+                else:
+                    existing.name = name
+                    existing.series = series
+                    existing.category = category
+                    existing.volume = volume
+                    existing.price = price
+                    existing.promo_price = promo_price
+                    existing.promo_ends_at = promo_ends_at
+                    existing.ingredients = ingredients
+                    existing.allergens = allergens
+                    existing.usage = usage
+                    existing.daily_dose = daily_dose
+                    existing.warnings = warnings
+                    existing.needs_review = needs_review
+                    existing.review_note = review_note
+                    existing.is_active = is_active
+                    existing.order = idx
+                    # Never overwrite manually edited descriptions!
+                    if not existing.description_edited_manually:
+                        existing.short_description = short_description
+                        existing.description = description
+                    existing.save()
+                    updated_count += 1
+
+                if is_active:
+                    published_count += 1
+                else:
+                    review_count += 1
+
+        # 3. Re-link Article #1 ("З чого почати знайомство з лінійкою Aloe Via") to the 3 SKU-backed Aloe Via products
+        aloe_article = Article.objects.filter(title='З чого почати знайомство з лінійкою Aloe Via').first()
+        if aloe_article:
+            aloe_prods = list(Product.objects.filter(sku__in=['20601', '20602', '20600'], is_active=True))
+            if aloe_prods:
+                aloe_article.related_products.set(aloe_prods)
+
+        self.stdout.write(
+            self.style.SUCCESS(
+                f'Імпорт завершено: створено={created_count}, оновлено={updated_count}, '
+                f'опубліковано={published_count}, приховано_для_перевірки={review_count}, '
+                f'приховано_старих_групових={hidden_legacy}.'
+            )
+        )

@@ -658,7 +658,12 @@ function getTurnstileToken(containerId) {
 hydrateCatalogFromDb();
 
 function formatProductPrice(product) {
-  return product.price ? escapeHtml(product.price) : PRICE_PENDING_LABEL;
+  if (!product || !product.price) return PRICE_PENDING_LABEL;
+  if (product.oldPrice) {
+    const until = product.promoEndsAt ? `<span class="block text-[10px] font-normal text-olive mt-0.5">Акція до ${escapeHtml(product.promoEndsAt)}</span>` : '';
+    return `<span class="text-burgundy font-bold">${escapeHtml(product.price)}</span> <span class="text-xs text-olive line-through ml-1 font-normal">${escapeHtml(product.oldPrice)}</span>${until}`;
+  }
+  return `<span class="text-charcoal font-bold">${escapeHtml(product.price)}</span>`;
 }
 
 function formatProductSku(product) {
@@ -829,7 +834,7 @@ function getProductVisualHtml(product, compact = false, customImageUrl = null) {
           <circle cx="92" cy="29" r="3" fill="#8C4F52" fill-opacity="0.45"/>
         </svg>
         <p class="font-display italic text-sm text-charcoal leading-tight">${categoryText}</p>
-        <p class="text-[10px] text-olive mt-1">Фото продукції буде додано</p>
+        ${product && product.sku ? `<p class="text-[10px] text-olive mt-1">Арт. ${escapeHtml(product.sku)}</p>` : ''}
       </div>
     </div>
   `;
@@ -1959,7 +1964,7 @@ function renderPromoBannersAfter(sectionId) {
 
 function renderProductCard(product, mode = 'grid') {
   const isSaved = state.wishlist.includes(product.id);
-  const hasPromo = Array.isArray(product.promoCampaigns) && product.promoCampaigns.length > 0;
+  const hasPromo = Boolean(product.hasPromo || product.oldPrice || (Array.isArray(product.promoCampaigns) && product.promoCampaigns.length > 0));
   const hoverImg = (Array.isArray(product.gallery) && product.gallery.length > 1) ? product.gallery[1] : '';
 
   if (mode === 'list') {
@@ -1970,13 +1975,13 @@ function renderProductCard(product, mode = 'grid') {
           ${hasPromo ? `<span class="absolute top-2 left-2 z-10 px-2 py-0.5 bg-burgundy text-ivory text-[9px] uppercase tracking-[0.14em] font-bold">Акція</span>` : ''}
         </div>
         <div class="flex-1 min-w-0 space-y-1">
-          <p class="text-[10px] uppercase tracking-[0.14em] text-olive font-bold">${product.categoryLabel}</p>
+          <p class="text-[10px] uppercase tracking-[0.14em] text-olive font-bold">${product.categoryLabel}${product.volume ? ` · ${escapeHtml(product.volume)}` : ''}</p>
           <h3 onclick="openProduct('${product.id}')" class="font-display text-lg sm:text-xl text-charcoal cursor-pointer group-hover:text-burgundy transition">${product.name}</h3>
           <p class="text-xs text-olive line-clamp-2 leading-relaxed max-w-2xl">${product.shortDesc}</p>
         </div>
         <div class="w-full sm:w-56 shrink-0 flex sm:flex-col items-center sm:items-end justify-between gap-2.5">
-          <div class="text-left sm:text-right">
-            <p class="text-xs font-semibold text-olive">Ціна та наявність - за запитом</p>
+          <div class="text-left sm:text-right text-sm">
+            ${formatProductPrice(product)}
           </div>
           <div class="flex items-center gap-2">
             <button onclick="openQuickView('${product.id}')" class="px-3 py-2 rounded-[5px] border border-charcoal/25 text-[11px] font-bold text-charcoal hover:border-charcoal transition">Огляд</button>
@@ -2023,7 +2028,7 @@ function renderProductCard(product, mode = 'grid') {
         </div>
 
         <div class="pt-2.5 sm:pt-3 space-y-1">
-          <p class="text-[10px] uppercase tracking-[0.12em] text-olive font-bold truncate">${product.categoryLabel}</p>
+          <p class="text-[10px] uppercase tracking-[0.12em] text-olive font-bold truncate">${product.categoryLabel}${product.volume ? ` · ${escapeHtml(product.volume)}` : ''}</p>
           <h3 onclick="openProduct('${product.id}')" class="font-sans font-bold text-[13px] sm:text-sm leading-snug text-charcoal cursor-pointer group-hover:text-burgundy transition line-clamp-2">
             ${product.name}
           </h3>
@@ -2031,7 +2036,7 @@ function renderProductCard(product, mode = 'grid') {
       </div>
 
       <div class="pt-2.5 mt-2.5 border-t border-charcoal/12 space-y-2">
-        <p class="text-[11px] font-semibold text-olive leading-tight">Ціна та наявність - за запитом</p>
+        <div class="text-xs sm:text-sm leading-tight">${formatProductPrice(product)}</div>
         <button onclick="addToCart('${product.id}', 1, this)" class="w-full min-h-[44px] py-2.5 px-2.5 sm:px-3 rounded-[5px] bg-burgundy text-ivory text-[11px] sm:text-xs font-bold hover:bg-burgundy-hover transition">
           Додати до замовлення
         </button>
@@ -2326,12 +2331,12 @@ function getFilteredCatalogState() {
       matchCat = true;
     } else if (category === 'promo') {
       const campaigns = Array.isArray(p.promoCampaigns) ? p.promoCampaigns : [];
-      matchCat = promoCampaign === 'all' ? campaigns.length > 0 : campaigns.includes(promoCampaign);
+      matchCat = promoCampaign === 'all' ? (Boolean(p.hasPromo || p.oldPrice) || campaigns.length > 0) : campaigns.includes(promoCampaign);
     } else {
       matchCat = p.category === category;
     }
     const matchPurpose = purpose === 'all' || p.purpose === purpose;
-    const matchSearch = !q || p.name.toLowerCase().includes(q) || p.series.toLowerCase().includes(q) || p.shortDesc.toLowerCase().includes(q);
+    const matchSearch = !q || p.name.toLowerCase().includes(q) || p.series.toLowerCase().includes(q) || p.shortDesc.toLowerCase().includes(q) || (p.sku && p.sku.toLowerCase().includes(q));
     return matchCat && matchPurpose && matchSearch;
   });
 
@@ -2584,45 +2589,17 @@ function renderProductPage() {
   const isSaved = state.wishlist.includes(product.id);
 
   const tabs = [
-    { id: 'description', label: 'Опис' },
+    ...(product.description ? [{ id: 'description', label: 'Опис' }] : []),
     { id: 'specs', label: 'Характеристики' },
-    { id: 'ingredients', label: 'Склад (INCI)' },
-    { id: 'usage', label: 'Спосіб використання' },
+    ...((product.ingredients || product.allergens) ? [{ id: 'ingredients', label: 'Склад' }] : []),
+    ...((product.usage || product.dailyDose || product.warnings) ? [{ id: 'usage', label: 'Спосіб застосування' }] : []),
     { id: 'reviews', label: 'Відгуки' }
   ];
-
-  let tabContent = '';
-  if (state.productTab === 'description') {
-    tabContent = `<p class="text-sm sm:text-base text-olive leading-relaxed">${product.description}</p>`;
-  } else if (state.productTab === 'specs') {
-    const displaySpecs = [...product.specs];
-    if (product.volume) displaySpecs.push(['Об’єм / комплектація', product.volume]);
-    if (product.countryOfOrigin) displaySpecs.push(['Країна виробництва', product.countryOfOrigin]);
-    tabContent = `
-      <div class="divide-y divide-hairline border-y border-hairline text-sm">
-        ${displaySpecs.map(([k, v]) => `
-          <div class="py-3 flex justify-between gap-4">
-            <span class="text-olive">${k}</span>
-            <span class="text-charcoal font-medium text-right">${v}</span>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  } else if (state.productTab === 'ingredients') {
-    tabContent = `<div class="p-4 rounded-xl surface-card-parchment text-sm text-olive leading-relaxed">${product.ingredients || 'Офіційний склад (INCI) буде додано після імпорту актуального каталогу LR відповідно до маркування виробника.'}</div>`;
-  } else if (state.productTab === 'usage') {
-    tabContent = `<p class="text-sm sm:text-base text-olive leading-relaxed">${product.usage || 'Спосіб використання вказується відповідно до офіційної інструкції виробника на упаковці продукту.'}</p>`;
-  } else if (state.productTab === 'reviews') {
-    tabContent = `
-      <div class="p-5 rounded-2xl surface-card-parchment space-y-3">
-        <p class="text-sm text-charcoal font-medium">Відгуки клієнтів про «${escapeHtml(product.name)}»</p>
-        <p class="text-xs text-olive leading-relaxed">Підтверджені відгуки клієнтів з’являться тут після публікації за їхньою згодою. Усі нові відгуки проходять модерацію.</p>
-        <button onclick="openAddReviewModal()" class="px-4 py-2 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
-          + Залишити відгук
-        </button>
-      </div>
-    `;
+  if (!tabs.some(t => t.id === state.productTab)) {
+    state.productTab = tabs[0].id;
   }
+
+  const tabContent = renderProductTabContent(product, state.productTab);
 
   return `
     <div class="page-view bg-paper-ivory min-h-[75vh]">
@@ -2742,28 +2719,37 @@ function renderProductPage() {
 
 function renderProductTabContent(product, tabId) {
   if (tabId === 'description') {
-    return `<p class="text-sm sm:text-base text-olive leading-relaxed">${product.description}</p>`;
+    return product.description ? `<p class="text-sm sm:text-base text-olive leading-relaxed">${escapeHtml(product.description)}</p>` : '';
   }
   if (tabId === 'specs') {
-    const displaySpecs = [...product.specs];
-    if (product.volume) displaySpecs.push(['Об’єм / комплектація', product.volume]);
-    if (product.countryOfOrigin) displaySpecs.push(['Країна виробництва', product.countryOfOrigin]);
+    const displaySpecs = (product.specs || []).filter(([, v]) => Boolean(v));
     return `
       <div class="divide-y divide-hairline border-y border-hairline text-sm">
         ${displaySpecs.map(([k, v]) => `
           <div class="py-3 flex justify-between gap-4">
-            <span class="text-olive">${k}</span>
-            <span class="text-charcoal font-medium text-right">${v}</span>
+            <span class="text-olive">${escapeHtml(k)}</span>
+            <span class="text-charcoal font-medium text-right">${escapeHtml(v)}</span>
           </div>
         `).join('')}
       </div>
     `;
   }
   if (tabId === 'ingredients') {
-    return `<div class="p-4 rounded-xl surface-card-parchment text-sm text-olive leading-relaxed">${product.ingredients || 'Офіційний склад (INCI) буде додано після імпорту актуального каталогу LR відповідно до маркування виробника.'}</div>`;
+    return `
+      <div class="space-y-3">
+        ${product.ingredients ? `<div class="p-4 rounded-xl surface-card-parchment text-sm text-olive leading-relaxed">${escapeHtml(product.ingredients)}</div>` : ''}
+        ${product.allergens ? `<div class="p-4 rounded-xl surface-card-blush text-xs sm:text-sm text-charcoal leading-relaxed"><strong>Алергени:</strong> ${escapeHtml(product.allergens)}</div>` : ''}
+      </div>
+    `;
   }
   if (tabId === 'usage') {
-    return `<p class="text-sm sm:text-base text-olive leading-relaxed">${product.usage || 'Спосіб використання вказується відповідно до офіційної інструкції виробника на упаковці продукту.'}</p>`;
+    return `
+      <div class="space-y-3 text-sm sm:text-base text-olive leading-relaxed">
+        ${product.usage ? `<p>${escapeHtml(product.usage)}</p>` : ''}
+        ${product.dailyDose ? `<p class="text-charcoal"><strong>Добова доза:</strong> ${escapeHtml(product.dailyDose)}</p>` : ''}
+        ${product.warnings ? `<div class="p-4 rounded-xl surface-card-blush text-xs sm:text-sm text-charcoal"><strong>Застереження:</strong> ${escapeHtml(product.warnings)}</div>` : ''}
+      </div>
+    `;
   }
   return `
     <div class="p-5 rounded-2xl surface-card-parchment space-y-3">

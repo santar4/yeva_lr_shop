@@ -165,15 +165,32 @@ class Product(models.Model):
     )
     purpose = models.CharField('Призначення', max_length=120, blank=True)
     badge = models.CharField('Бейдж', max_length=60, blank=True)
-    sku = models.CharField('Артикул', max_length=60, blank=True)
+    sku = models.CharField('Артикул', max_length=60, blank=True, db_index=True)
     price = models.DecimalField('Ціна', max_digits=10, decimal_places=2, null=True, blank=True)
+    promo_price = models.DecimalField('Акційна ціна', max_digits=10, decimal_places=2, null=True, blank=True)
+    promo_ends_at = models.DateField('Дата завершення акції', null=True, blank=True)
     volume = models.CharField('Об’єм / комплектація', max_length=80, blank=True)
     country_of_origin = models.CharField('Країна виробництва', max_length=80, blank=True)
     image = CloudinaryField('Основне фото', folder='eva_lr_shop/products', blank=True, null=True)
     short_description = models.TextField('Короткий опис', blank=True)
     description = models.TextField('Повний опис', blank=True)
-    ingredients = models.TextField('Склад (INCI)', blank=True)
-    usage = models.TextField('Спосіб використання', blank=True)
+    description_edited_manually = models.BooleanField(
+        'Опис відредаговано вручну',
+        default=False,
+        help_text='Якщо увімкнено, повторний імпорт із products.csv не перезаписує опис.',
+    )
+    ingredients = models.TextField('Склад (INCI / складники)', blank=True)
+    allergens = models.TextField('Алергени', blank=True)
+    usage = models.TextField('Спосіб застосування', blank=True)
+    daily_dose = models.TextField('Добова доза', blank=True)
+    warnings = models.TextField('Застереження', blank=True)
+    needs_review = models.BooleanField('Потребує перевірки', default=False)
+    review_note = models.CharField(
+        'Примітка перевірки',
+        max_length=255,
+        blank=True,
+        help_text='Наприклад: «перевірити» або «перевірити склад».',
+    )
     is_active = models.BooleanField('Активний', default=True)
     order = models.PositiveIntegerField('Порядок', default=0)
     created_at = models.DateTimeField('Створено', auto_now_add=True)

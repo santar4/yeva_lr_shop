@@ -80,12 +80,29 @@ class ProductImageInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ('name', 'series', 'category', 'sku', 'price', 'is_active', 'order')
-    list_filter = ('category', 'is_active')
-    search_fields = ('name', 'series', 'sku')
+    list_display = (
+        'sku',
+        'name',
+        'series',
+        'category',
+        'volume',
+        'price',
+        'promo_price',
+        'promo_ends_at',
+        'needs_review',
+        'is_active',
+        'order',
+    )
+    list_filter = ('category', 'series', 'is_active', 'needs_review', 'description_edited_manually')
+    search_fields = ('name', 'series', 'sku', 'review_note')
     prepopulated_fields = {'slug': ('name',)}
     filter_horizontal = ('promo_campaigns',)
     inlines = [ProductImageInline]
+
+    def save_model(self, request, obj, form, change):
+        if change and ('description' in form.changed_data or 'short_description' in form.changed_data):
+            obj.description_edited_manually = True
+        super().save_model(request, obj, form, change)
 
 
 @admin.register(ConsultationRequest)

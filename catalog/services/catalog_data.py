@@ -1,4 +1,5 @@
 from django.db import OperationalError, ProgrammingError
+from django.utils import timezone
 from django.utils.html import linebreaks
 
 from catalog.models import (
@@ -51,6 +52,13 @@ def build_catalog_payload():
             for c in categories_qs
         ]
 
+        today = timezone.localdate()
+
+        def _fmt_price(val):
+            if val is None:
+                return None
+            return f'{int(round(val)):,} грн'.replace(',', ' ')
+
         products = []
         for p in products_qs:
             main_img = _field_url(p.image)
@@ -60,13 +68,34 @@ def build_catalog_payload():
                 if gi_url and gi_url not in gallery:
                     gallery.append(gi_url)
 
+            promo_active = bool(
+                p.promo_price is not None
+                and (p.promo_ends_at is None or p.promo_ends_at >= today)
+            )
+            display_price = _fmt_price(p.promo_price) if promo_active else _fmt_price(p.price)
+            old_price = _fmt_price(p.price) if (promo_active and p.price is not None and p.price != p.promo_price) else None
+            promo_ends_str = p.promo_ends_at.strftime('%d.%m.%Y') if (promo_active and p.promo_ends_at) else ''
+
             specs = [
                 ['Лінійка', p.series or p.category.name],
                 ['Категорія', p.category.name],
-                ['Наявність', 'Наявність уточнюється під час оформлення замовлення'],
             ]
+            if p.sku:
+                specs.append(['Артикул', p.sku])
+            if p.volume:
+                specs.append(['Об’єм / комплектація', p.volume])
+            if p.daily_dose:
+                specs.append(['Добова доза', p.daily_dose])
+            if p.allergens:
+                specs.append(['Алергени', p.allergens])
+            if p.warnings:
+                specs.append(['Застереження', p.warnings])
+            if p.country_of_origin:
+                specs.append(['Країна виробництва', p.country_of_origin])
             if p.category.slug in ('drinking-gels', 'vitamins-5in1', 'figuactiv'):
-                specs.insert(2, ['Примітка', 'Не є лікарським засобом'])
+                specs.append(['Примітка', 'Не є лікарським засобом'])
+
+            promo_campaigns = [c.slug for c in p.promo_campaigns.all() if c.is_active]
 
             products.append({
                 'id': p.slug,
@@ -75,19 +104,25 @@ def build_catalog_payload():
                 'category': p.category.slug,
                 'categoryLabel': p.series or p.category.name,
                 'purpose': p.purpose or 'Щоденний догляд',
-                'promoCampaigns': [c.slug for c in p.promo_campaigns.all() if c.is_active],
-                'badge': p.badge,
+                'promoCampaigns': promo_campaigns,
+                'hasPromo': promo_active or bool(promo_campaigns),
+                'badge': p.badge or ('Акція' if promo_active else ''),
                 'imageUrl': main_img,
                 'gallery': gallery,
                 'sku': p.sku,
-                'price': f'{p.price:.0f} грн' if p.price is not None else None,
+                'price': display_price,
+                'oldPrice': old_price,
+                'promoEndsAt': promo_ends_str,
                 'volume': p.volume,
                 'countryOfOrigin': p.country_of_origin,
                 'shortDesc': p.short_description,
                 'description': p.description,
                 'specs': specs,
                 'ingredients': p.ingredients,
+                'allergens': p.allergens,
                 'usage': p.usage,
+                'dailyDose': p.daily_dose,
+                'warnings': p.warnings,
             })
 
         campaigns = [
