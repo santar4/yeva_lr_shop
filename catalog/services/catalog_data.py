@@ -1,4 +1,5 @@
 from django.db import OperationalError, ProgrammingError
+from django.utils.html import linebreaks
 
 from catalog.models import (
     Article,
@@ -167,7 +168,9 @@ def build_catalog_payload():
                 'title': a.title,
                 'rubric': a.rubric,
                 'imageUrl': _field_url(a.image),
+                'coverImageUrl': _field_url(a.cover_image),
                 'body': a.body,
+                'bodyHtml': linebreaks(a.body),
                 'relatedProducts': [
                     p.slug for p in a.related_products.all() if p.is_active
                 ],

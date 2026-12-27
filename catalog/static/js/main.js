@@ -490,7 +490,8 @@ function hydrateCatalogFromDb() {
     ARTICLES.length = 0;
     DB_DATA.articles.forEach(a => ARTICLES.push({
       ...a,
-      imageUrl: a.imageUrl ? cldUrl(a.imageUrl, 1200) : ''
+      imageUrl: a.imageUrl ? cldUrl(a.imageUrl, 1200) : '',
+      coverImageUrl: a.coverImageUrl ? cldUrl(a.coverImageUrl, 1200) : ''
     }));
   }
   window.PRODUCTS = PRODUCTS;
@@ -2068,39 +2069,42 @@ function openArticleModal(articleId) {
   const content = document.getElementById('article-modal-content');
   if (!modal || !content) return;
 
-  const paragraphs = String(article.body || '')
-    .split(/\n+/)
+  const heroImage = article.coverImageUrl || article.imageUrl || '';
+  const bodyHtml = article.bodyHtml || String(article.body || '')
+    .split(/\n{2,}/)
     .map(p => p.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .map(p => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`)
+    .join('');
 
   const relatedList = (article.relatedProducts || [])
     .map(slug => PRODUCTS.find(p => p.id === slug))
     .filter(Boolean);
 
   content.innerHTML = `
-    <div class="sticky top-3 z-20 flex justify-end px-3 -mb-11 pointer-events-none">
-      <button onclick="closeArticleModal()" aria-label="Закрити" class="pointer-events-auto w-11 h-11 flex items-center justify-center rounded-full bg-ivory/90 text-charcoal border border-hairline shadow-md hover:bg-burgundy hover:text-ivory hover:border-burgundy transition">✕</button>
+    <div class="article-modal-close-wrap">
+      <button onclick="closeArticleModal()" aria-label="Закрити" class="article-modal-close-btn w-11 h-11 flex items-center justify-center rounded-full bg-ivory/90 text-charcoal border border-hairline shadow-md hover:bg-burgundy hover:text-ivory hover:border-burgundy transition">✕</button>
     </div>
 
-    ${article.imageUrl ? `
+    ${heroImage ? `
       <div class="w-full bg-[#E8E1D5] overflow-hidden">
         <img
-          src="${escapeHtml(article.imageUrl)}"
-          ${cldSrcset(article.imageUrl, [480, 720, 1080]) ? `srcset="${escapeHtml(cldSrcset(article.imageUrl, [480, 720, 1080]))}" sizes="(max-width: 639px) 100vw, 720px"` : ''}
+          src="${escapeHtml(heroImage)}"
+          ${cldSrcset(heroImage, [480, 720, 1080]) ? `srcset="${escapeHtml(cldSrcset(heroImage, [480, 720, 1080]))}" sizes="(max-width: 639px) 100vw, 720px"` : ''}
           alt="${escapeHtml(article.title)}"
           class="article-modal-hero"
         />
       </div>
-    ` : '<div class="h-12"></div>'}
+    ` : ''}
 
-    <div class="p-6 sm:p-8 space-y-5">
-      <div class="space-y-2">
+    <div class="article-modal-body p-6 sm:p-8 space-y-5">
+      <div class="space-y-2 ${heroImage ? '' : 'pr-12'}">
         <p class="text-[11px] uppercase tracking-[0.14em] text-burgundy font-bold">${escapeHtml(article.rubric)}</p>
         <h3 class="font-display text-2xl sm:text-3xl text-charcoal leading-tight">${escapeHtml(article.title)}</h3>
       </div>
 
-      <div class="space-y-3.5 text-sm sm:text-[15px] text-charcoal/90 leading-relaxed">
-        ${paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+      <div class="article-body-prose text-sm sm:text-[15px] text-charcoal/90 leading-relaxed">
+        ${bodyHtml}
       </div>
 
       ${relatedList.length > 0 ? `

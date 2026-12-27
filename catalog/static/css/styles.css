@@ -637,6 +637,7 @@ h1.font-display {
 /* Article modal (Нотатки Єви) */
 .article-modal-shell {
   padding: 0;
+  z-index: 60;
 }
 .article-modal-panel {
   width: 100%;
@@ -647,11 +648,32 @@ h1.font-display {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
+.article-modal-close-wrap {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 20;
+  overflow: visible;
+  pointer-events: none;
+}
+.article-modal-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  pointer-events: auto;
+}
 .article-modal-hero {
   width: 100%;
   max-height: 40vh;
   object-fit: cover;
+  object-position: center;
   display: block;
+}
+.article-modal-body {
+  padding-bottom: max(2rem, calc(env(safe-area-inset-bottom) + 1.5rem));
+}
+.article-body-prose p + p {
+  margin-top: 0.875rem;
 }
 @media (min-width: 640px) {
   .article-modal-shell {

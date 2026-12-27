@@ -66,7 +66,7 @@ class SeedCatalogTests(TestCase):
         call_command('seed_catalog')
         call_command('seed_catalog')
         self.assertEqual(Category.objects.filter(is_active=True).count(), 6)
-        self.assertEqual(Product.objects.filter(is_active=True).count(), 8)
+        self.assertEqual(Product.objects.filter(is_active=True).count(), 11)
         self.assertEqual(PartnerCountry.objects.filter(is_active=True).count(), 30)
         self.assertEqual(StarterSet.objects.filter(is_active=True).count(), 3)
         self.assertEqual(QualityCertificate.objects.filter(is_active=True).count(), 6)

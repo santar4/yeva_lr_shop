@@ -358,7 +358,14 @@ class QualityCertificate(models.Model):
 class Article(models.Model):
     title = models.CharField('Заголовок', max_length=220)
     rubric = models.CharField('Рубрика', max_length=120)
-    image = CloudinaryField('Фото', folder='eva_lr_shop/articles', blank=True, null=True)
+    image = CloudinaryField('Фото (картка в списку)', folder='eva_lr_shop/articles', blank=True, null=True)
+    cover_image = CloudinaryField(
+        'Обкладинка у вікні статті (горизонтальне фото)',
+        folder='eva_lr_shop/articles',
+        blank=True,
+        null=True,
+        help_text='Опційно: горизонтальне фото для шапки модального вікна. Якщо порожньо, використовується основне фото.',
+    )
     body = models.TextField('Текст статті')
     related_products = models.ManyToManyField(
         Product,
