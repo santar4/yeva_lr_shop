@@ -1552,7 +1552,9 @@ function navigate(page, subParam = null, pushHistory = true, scrollTop = true) {
 
   state.currentPage = page;
   if (page === 'account' && subParam) state.accountTab = subParam;
-  if (page === 'catalog' && subParam) state.catalog.category = subParam;
+  if (page === 'catalog' && subParam) {
+    state.catalog.category = CATEGORIES.some(category => category.id === subParam) ? subParam : 'all';
+  }
   if (page === 'checkout') {
     refreshCartQuote();
     state.checkout.step = 1;
@@ -4287,7 +4289,7 @@ function applyInitialRoute() {
     state.selectedProductId = initial.productId;
   }
   if (initial.category) {
-    state.catalog.category = initial.category;
+    state.catalog.category = CATEGORIES.some(category => category.id === initial.category) ? initial.category : 'all';
   }
   if (initial.tab) {
     state.accountTab = initial.tab;
