@@ -297,3 +297,83 @@ class ImportProductsTests(TestCase):
         self.assertIn('екстракт квітів жасмину самбак', eye_cream.ingredients)
         self.assertIn('діамантовий порошок', eye_cream.ingredients)
         self.assertNotIn('олія насіння фісташки', eye_cream.ingredients)
+
+
+@override_settings(TURNSTILE_SECRET_KEY='', TELEGRAM_BOT_TOKEN='', TELEGRAM_MANAGER_CHAT_ID='')
+class CartPricingTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command('import_products')
+        category = Product.objects.get(sku='80945').category
+        Product.objects.create(slug='unpriced', name='Товар без ціни', category=category)
+
+    def quote(self, *items):
+        return self.client.post(
+            reverse('api_cart_quote'), {'items': list(items)}, content_type='application/json',
+        ).json()['quote']
+
+    def test_quantities_removal_and_promotion_expiry_for_same_cart(self):
+        from datetime import datetime, timezone
+        from unittest.mock import patch
+
+        items = [{'productId': 'lr-80945', 'qty': 1}]
+        with patch('catalog.services.pricing.timezone.now', return_value=datetime(2026, 12, 31, 20, tzinfo=timezone.utc)):
+            quote = self.quote(*items)
+            self.assertEqual((quote['total'], quote['savings'], quote['units']), ('3 595 грн', '420 грн', 1))
+            self.assertEqual(quote['items'][0]['oldPrice'], '4 015 грн')
+            self.assertEqual(quote['items'][0]['promoGift'], 'Mind Master Extreme')
+            items[0]['qty'] = 2
+            quote = self.quote(*items)
+            self.assertEqual((quote['total'], quote['savings'], quote['units']), ('7 190 грн', '840 грн', 2))
+            self.assertEqual(self.quote()['total'], '0 грн')
+
+        with patch('catalog.services.pricing.timezone.now', return_value=datetime(2027, 1, 1, tzinfo=timezone.utc)):
+            quote = self.quote(*items)
+            self.assertEqual((quote['total'], quote['savings'], quote['units']), ('8 030 грн', '', 2))
+            self.assertIsNone(quote['items'][0]['oldPrice'])
+            self.assertEqual(quote['items'][0]['promoGift'], '')
+            self.assertEqual(quote['items'][0]['promoEndsAt'], '')
+
+    def test_checkout_reprices_server_side_and_saves_telegram_summary(self):
+        from datetime import datetime, timezone
+        from unittest.mock import patch
+
+        items = [
+            {'productId': 'lr-80945', 'qty': 2, 'price': '1 грн', 'promoGift': 'Непідтверджений подарунок'},
+            {'productId': 'unpriced', 'qty': 3},
+        ]
+        with (
+            patch('catalog.services.pricing.timezone.now', return_value=datetime(2026, 12, 31, 20, tzinfo=timezone.utc)),
+            patch('catalog.views.is_rate_limited', return_value=False),
+            patch('catalog.views.verify_turnstile', return_value=(True, '')),
+            patch('catalog.views.send_manager_notification') as notify,
+        ):
+            expected = self.quote(*items)
+            response = self.client.post(reverse('api_consult_submit'), {
+                'topic': 'order', 'items': items, 'total': '1 грн',
+                'name': 'Тест', 'channel': 'telegram', 'contact_value': 'test',
+                'privacy_consent': True,
+            }, content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(expected['units'], 5)
+        self.assertEqual(expected['total'], '7 190 грн')
+        self.assertTrue(expected['incomplete'])
+        self.assertIsNone(expected['items'][1]['price'])
+        self.assertEqual(response.json()['quote'], expected)
+        self.assertEqual(ConsultationRequest.objects.get(pk=response.json()['id']).order_quote, expected)
+        message = notify.call_args.args[0]
+        for value in ('7 190 грн', '3 595 грн', '4 015 грн', '840 грн', 'Mind Master Extreme', 'Неповна сума', 'Уточнюється'):
+            self.assertIn(value, message)
+        self.assertNotIn('Непідтверджений подарунок', message)
+
+    def test_cart_rejects_invalid_quantities_and_unpublished_products(self):
+        for item in (
+            {'productId': 'lr-80945', 'qty': -1},
+            {'productId': 'lr-80945', 'qty': True},
+            {'productId': 'lr-20601', 'qty': 1},
+        ):
+            with self.subTest(item=item):
+                response = self.client.post(
+                    reverse('api_cart_quote'), {'items': [item]}, content_type='application/json',
+                )
+                self.assertEqual(response.status_code, 400)

@@ -68,7 +68,7 @@ const EVA_CONTACTS = {
 };
 
 const AVAILABILITY_NOTE = 'Наявність уточнюється під час оформлення замовлення';
-const PRICE_PENDING_LABEL = 'Ціна уточнюється за каталогом LR';
+const PRICE_PENDING_LABEL = 'Уточнюється';
 
 const CLIENT_REVIEWS = [
   {
@@ -662,7 +662,7 @@ function formatProductPrice(product) {
   if (!product || !product.price) return PRICE_PENDING_LABEL;
   if (product.oldPrice) {
     const until = product.promoEndsAt ? `<span class="block text-[10px] font-normal text-olive mt-0.5">Акція до ${escapeHtml(product.promoEndsAt)}</span>` : '';
-    return `<span class="text-burgundy font-bold">${escapeHtml(product.price)}</span> <span class="text-xs text-olive line-through ml-1 font-normal">${escapeHtml(product.oldPrice)}</span>${until}`;
+    return `<span class="text-burgundy font-bold">${escapeHtml(product.price)}</span> <del class="product-old-price text-xs text-olive ml-1 font-normal">${escapeHtml(product.oldPrice)}</del>${until}`;
   }
   return `<span class="text-charcoal font-bold">${escapeHtml(product.price)}</span>`;
 }
@@ -688,9 +688,9 @@ const state = {
     sort: 'popular',
     viewMode: 'grid'
   },
-  cart: [
-    { productId: 'lr-aloe-via-special-care', qty: 1 }
-  ],
+  cart: [],
+  cartQuote: null,
+  cartQuoteError: '',
   wishlist: ['lr-zeitgard-face'],
   checkout: {
     step: 1,
@@ -983,7 +983,9 @@ function loadPersistedState() {
       state.wishlist = parsed.wishlist.filter(id => PRODUCTS.some(p => p.id === id));
     }
     if (Array.isArray(parsed.cart)) {
-      state.cart = parsed.cart.filter(item => PRODUCTS.some(p => p.id === item.productId));
+      state.cart = parsed.cart.filter(item =>
+        Number.isInteger(item?.qty) && item.qty > 0 && PRODUCTS.some(p => p.id === item.productId)
+      ).map(({ productId, qty }) => ({ productId, qty: Math.min(qty, 999) }));
     }
     if (parsed.profile && typeof parsed.profile === 'object') {
       state.profile = { ...state.profile, ...parsed.profile };
@@ -1532,6 +1534,7 @@ function navigate(page, subParam = null, pushHistory = true, scrollTop = true) {
   if (page === 'account' && subParam) state.accountTab = subParam;
   if (page === 'catalog' && subParam) state.catalog.category = subParam;
   if (page === 'checkout') {
+    refreshCartQuote();
     state.checkout.step = 1;
     state.checkout.orderCompleted = false;
   }
@@ -1581,12 +1584,13 @@ function openProduct(productId) {
 function addToCart(productId, qty = 1, triggerBtn = null) {
   const existing = state.cart.find(i => i.productId === productId);
   if (existing) {
-    existing.qty += qty;
+    existing.qty = Math.min(999, existing.qty + qty);
   } else {
     state.cart.push({ productId, qty });
   }
   persistDemoState();
   updateHeaderBadges(true);
+  refreshCartQuote();
 
   if (triggerBtn) {
     const originalText = triggerBtn.dataset.originalLabel || triggerBtn.textContent.trim();
@@ -1604,20 +1608,18 @@ function addToCart(productId, qty = 1, triggerBtn = null) {
 function updateCartQty(productId, delta) {
   const idx = state.cart.findIndex(i => i.productId === productId);
   if (idx === -1) return;
-  state.cart[idx].qty += delta;
+  state.cart[idx].qty = Math.min(999, state.cart[idx].qty + delta);
   if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
   persistDemoState();
   updateHeaderBadges();
-  renderCartDrawer();
-  if (state.currentPage === 'checkout') renderApp();
+  refreshCartQuote();
 }
 
 function removeFromCart(productId) {
   state.cart = state.cart.filter(i => i.productId !== productId);
   persistDemoState();
   updateHeaderBadges();
-  renderCartDrawer();
-  if (state.currentPage === 'checkout') renderApp();
+  refreshCartQuote();
 }
 
 function toggleWishlist(productId) {
@@ -1656,13 +1658,103 @@ function toggleWishlist(productId) {
 
 function openCartDrawer() {
   closeAllOverlays();
-  renderCartDrawer();
   document.getElementById('cart-drawer').classList.add('is-open');
+  refreshCartQuote();
 }
 
 function closeCartDrawer() {
   document.getElementById('cart-drawer').classList.remove('is-open');
   unlockPageScroll();
+}
+
+let cartQuoteRequest;
+let cartQuoteTimer;
+
+function updateCartPricingViews() {
+  renderCartDrawer();
+  const summary = document.getElementById('checkout-cart-summary');
+  if (summary) summary.innerHTML = renderCheckoutCartSummary();
+}
+
+async function refreshCartQuote() {
+  cartQuoteRequest?.abort();
+  clearTimeout(cartQuoteTimer);
+  state.cartQuote = null;
+  state.cartQuoteError = '';
+  updateCartPricingViews();
+  if (!state.cart.length) return;
+
+  const request = new AbortController();
+  cartQuoteRequest = request;
+  try {
+    const response = await fetch('/api/cart/quote/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+      body: JSON.stringify({ items: state.cart }),
+      signal: request.signal
+    });
+    const data = await response.json();
+    if (request.signal.aborted) return;
+    if (!response.ok || !data.ok) {
+      state.cartQuoteError = data.error || 'Не вдалося розрахувати суми кошика.';
+    } else {
+      state.cartQuote = data.quote;
+      cartQuoteTimer = setTimeout(refreshCartQuote, Math.max(100, data.quote.refreshInMs + 100));
+    }
+  } catch (error) {
+    if (request.signal.aborted) return;
+    state.cartQuoteError = 'Не вдалося оновити ціни. Перевірте з’єднання.';
+  }
+  updateCartPricingViews();
+}
+
+function renderCartTotals(quote) {
+  if (!quote) {
+    return state.cartQuoteError
+      ? `<p role="alert" class="text-terracotta">${escapeHtml(state.cartQuoteError)}</p>
+         <button type="button" onclick="refreshCartQuote()" class="underline">Оновити ціни</button>`
+      : '<p role="status">Розраховуємо суму…</p>';
+  }
+  return `
+    <div class="flex justify-between gap-3 font-medium text-charcoal">
+      <span>${quote.incomplete ? 'Неповна сума' : 'Загальна сума'}</span>
+      <strong>${escapeHtml(quote.total)}</strong>
+    </div>
+    ${quote.savings ? `<p class="text-forest">Ви економите ${escapeHtml(quote.savings)}</p>` : ''}
+    ${quote.incomplete ? '<p class="text-xs text-olive">Сума враховує лише товари з відомою ціною.</p>' : ''}
+  `;
+}
+
+function renderCartLinePrice(line) {
+  if (!line) return '';
+  return `
+    <p class="text-xs text-olive mt-1">${formatProductPrice(line)}</p>
+    ${line.subtotal && line.qty > 1 ? `<p class="text-xs font-medium mt-1">За ${line.qty} шт.: ${escapeHtml(line.subtotal)}</p>` : ''}
+    ${line.promoGift ? `<p class="text-xs text-forest mt-1"><strong>Подарунок:</strong> ${escapeHtml(line.promoGift)}${line.qty > 1 ? ` × ${line.qty} шт.` : ''}</p>` : ''}
+  `;
+}
+
+function renderCheckoutCartSummary(quote = state.cartQuote) {
+  const items = quote?.items || state.cart;
+  return `
+    <div class="divide-y divide-hairline">
+      ${items.map(item => {
+        const name = item.name || PRODUCTS.find(p => p.id === item.productId)?.name;
+        if (!name) return '';
+        return `
+          <div class="py-3 text-xs">
+            <p class="font-medium text-charcoal">${escapeHtml(name)}</p>
+            <p class="text-olive mt-0.5">Кількість: ${item.qty} шт.</p>
+            ${renderCartLinePrice(quote ? item : null)}
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <div class="pt-3 border-t border-hairline space-y-1.5 text-sm" aria-live="polite">
+      ${quote ? `<p class="text-xs text-olive">Кількість товарів: ${quote.units} шт.</p>` : ''}
+      ${renderCartTotals(quote)}
+    </div>
+  `;
 }
 
 function renderCartDrawer() {
@@ -1672,7 +1764,7 @@ function renderCartDrawer() {
   const unitsEl = document.getElementById('cart-total-units');
 
   const totalUnits = state.cart.reduce((s, i) => s + i.qty, 0);
-  countEl.textContent = `${totalUnits} ${totalUnits === 1 ? 'позиція' : 'позицій'} обрано`;
+  countEl.textContent = `Кількість товарів: ${totalUnits} шт.`;
   unitsEl.textContent = `${totalUnits} шт.`;
 
   if (state.cart.length === 0) {
@@ -1690,6 +1782,7 @@ function renderCartDrawer() {
   }
 
   footer.classList.remove('hidden');
+  document.getElementById('cart-totals').innerHTML = renderCartTotals(state.cartQuote);
   container.innerHTML = state.cart.map(item => {
     const p = PRODUCTS.find(prod => prod.id === item.productId);
     if (!p) return '';
@@ -1704,7 +1797,7 @@ function renderCartDrawer() {
               <h4 onclick="closeCartDrawer(); openProduct('${p.id}')" class="text-sm font-medium text-charcoal leading-snug cursor-pointer hover:text-burgundy">${p.name}</h4>
               <button onclick="removeFromCart('${p.id}')" aria-label="Видалити" class="w-9 h-9 -mr-1.5 -mt-1.5 flex items-center justify-center rounded-lg text-olive hover:text-terracotta hover:bg-sand/50 transition shrink-0">✕</button>
             </div>
-            <p class="text-xs text-olive mt-1">${formatProductPrice(p)}</p>
+            ${renderCartLinePrice(state.cartQuote?.items.find(line => line.productId === item.productId))}
           </div>
           <div class="flex items-center justify-between gap-2 mt-3">
             <div class="inline-flex items-center border border-hairline rounded-lg bg-ivory">
@@ -1986,7 +2079,7 @@ function renderProductCard(product, mode = 'grid') {
           </div>
           <div class="flex items-center gap-2">
             <button onclick="openQuickView('${product.id}')" class="px-3 py-2 rounded-[5px] border border-charcoal/25 text-[11px] font-bold text-charcoal hover:border-charcoal transition">Огляд</button>
-            <button onclick="addToCart('${product.id}', 1, this)" class="px-4 py-2 rounded-[5px] bg-burgundy text-ivory text-[11px] font-bold hover:bg-burgundy-hover transition">Додати до замовлення</button>
+            <button onclick="addToCart('${product.id}', 1, this)" class="px-4 py-2 rounded-[5px] bg-burgundy text-ivory text-[11px] font-bold hover:bg-burgundy-hover transition">Додати до кошика</button>
           </div>
         </div>
       </article>
@@ -2039,7 +2132,7 @@ function renderProductCard(product, mode = 'grid') {
       <div class="pt-2.5 mt-2.5 border-t border-charcoal/12 space-y-2">
         <div class="text-xs sm:text-sm leading-tight">${formatProductPrice(product)}</div>
         <button onclick="addToCart('${product.id}', 1, this)" class="w-full min-h-[44px] py-2.5 px-2.5 sm:px-3 rounded-[5px] bg-burgundy text-ivory text-[11px] sm:text-xs font-bold hover:bg-burgundy-hover transition">
-          Додати до замовлення
+          Додати до кошика
         </button>
       </div>
     </article>
@@ -2586,11 +2679,18 @@ function resetCatalogFilters() {
 
 function renderProductPage() {
   const product = PRODUCTS.find(p => p.id === state.selectedProductId) || PRODUCTS[0];
-  const related = PRODUCTS.filter(p => p.id !== product.id).slice(0, 3);
+  const isMindMaster = p => /mind master|майнд майстер/i.test(p.name);
+  const recommendationRank = p => {
+    if (isMindMaster(product) && isMindMaster(p)) return 0;
+    if (p.series === product.series) return 1;
+    return p.category === product.category ? 2 : 3;
+  };
+  const related = PRODUCTS.filter(p => p.id !== product.id)
+    .sort((a, b) => recommendationRank(a) - recommendationRank(b)).slice(0, 3);
   const isSaved = state.wishlist.includes(product.id);
 
   const tabs = [
-    ...((product.description || product.warnings) ? [{ id: 'description', label: 'Опис' }] : []),
+    ...((product.description || product.warnings || product.isSupplement) ? [{ id: 'description', label: 'Опис' }] : []),
     { id: 'specs', label: 'Характеристики' },
     ...((product.ingredients || product.allergens) ? [{ id: 'ingredients', label: 'Склад' }] : []),
     ...((product.usage || product.dailyDose) ? [{ id: 'usage', label: 'Спосіб застосування' }] : []),
@@ -2688,7 +2788,7 @@ function renderProductPage() {
 
             <div class="p-4 rounded-xl surface-card-blush flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <p class="text-xs text-charcoal leading-relaxed">
-                Потрібна порада Єви, чи підійде цей засіб саме вашим потребам?
+                Потрібна порада Єви, чи підійде цей товар саме вашим потребам?
               </p>
               <button onclick="openConsultModal({ type: 'product', context: 'Товар: ${escapeHtml(product.name)}' })" class="text-xs font-semibold text-burgundy underline underline-offset-4 shrink-0 hover:text-charcoal">
                 Запитати Єву про товар →
@@ -2709,7 +2809,7 @@ function renderProductPage() {
         </div>
 
         <div class="mt-16 pt-12 border-t border-charcoal/15">
-          <h2 class="font-display text-3xl text-charcoal mb-8">Супутні та рекомендовані засоби</h2>
+          <h2 class="font-display text-3xl text-charcoal mb-8">Супутні та рекомендовані товари</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             ${related.map(p => renderProductCard(p, 'grid')).join('')}
           </div>
@@ -2721,9 +2821,19 @@ function renderProductPage() {
 
 function renderProductTabContent(product, tabId) {
   if (tabId === 'description') {
+    const warnings = (product.warnings || '').trim().replace(/3-\s+галлату/g, '3-галлату')
+      .split(/(?<=[.!?])\s+(?=[А-ЯІЇЄҐA-Z])|\n+/).filter(Boolean);
+    if (product.isSupplement && !warnings.some(text => /Не є лікарським засобом/i.test(text))) {
+      warnings.push('Не є лікарським засобом.');
+    }
     return `
       ${product.description ? `<p class="text-sm sm:text-base text-olive leading-relaxed">${escapeHtml(product.description)}</p>` : ''}
-      ${product.warnings ? `<aside class="mt-4 p-4 rounded-xl surface-card-blush text-xs text-charcoal"><strong>Застереження:</strong> ${escapeHtml(product.warnings)}</aside>` : ''}
+      ${warnings.length ? `
+        <aside class="mt-4 p-4 rounded-xl surface-card-blush text-xs text-charcoal">
+          <strong>Застереження</strong>
+          <ul class="product-warning-list">${warnings.map(text => `<li>${escapeHtml(text)}</li>`).join('')}</ul>
+        </aside>
+      ` : ''}
     `;
   }
   if (tabId === 'specs') {
@@ -2816,13 +2926,14 @@ function renderCheckoutPage() {
           <span class="inline-block px-3 py-1 rounded-full bg-burgundy-soft text-burgundy text-xs font-semibold">Запит на замовлення${lastOrderId ? ` #${lastOrderId}` : ''}</span>
           <h1 class="font-display text-3xl sm:text-5xl text-charcoal">Замовлення надіслано Єві</h1>
           <p class="text-sm sm:text-base text-olive leading-relaxed">
-            Дякуємо! Єва отримала ваш запит, перевірить наявність та актуальну вартість за каталогом LR і зв’яжеться з вами обраним способом для підтвердження.
+            Дякуємо! Єва отримала ваш запит, перевірить наявність товарів і зв’яжеться з вами обраним способом для підтвердження.
           </p>
           <div class="p-5 rounded-xl surface-card-parchment text-left text-xs space-y-2 max-w-md mx-auto">
             <p><span class="text-olive">Отримувач:</span> <strong class="text-charcoal">${escapeHtml(contact.firstName)} ${escapeHtml(contact.lastName)}</strong></p>
             <p><span class="text-olive">Спосіб зв’язку (${CHANNEL_LABELS[contact.channel] || 'Контакт'}):</span> <strong class="text-charcoal">${escapeHtml(contact.channelValue)}</strong></p>
             <p><span class="text-olive">Доставка:</span> <strong class="text-charcoal">${escapeHtml(delivery.city)}, ${escapeHtml(delivery.branch)}</strong></p>
           </div>
+          ${state.checkout.orderQuote ? `<div class="p-5 rounded-xl surface-card-parchment text-left">${renderCheckoutCartSummary(state.checkout.orderQuote)}</div>` : ''}
           <div class="pt-4 flex flex-wrap justify-center gap-3">
             <button onclick="navigate('account', 'orders')" class="min-h-[44px] px-6 py-3 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
               Мої замовлення
@@ -2998,28 +3109,8 @@ function renderCheckoutPage() {
           </div>
 
           <div class="lg:col-span-5 surface-card-parchment rounded-xl p-6 space-y-4">
-            <h3 class="font-display text-2xl text-charcoal">Обрані позиції</h3>
-            <div class="divide-y divide-hairline">
-              ${state.cart.map(item => {
-                const p = PRODUCTS.find(prod => prod.id === item.productId);
-                if (!p) return '';
-                return `
-                  <div class="py-3 flex items-center justify-between gap-3 text-xs">
-                    <div>
-                      <p class="font-medium text-charcoal">${p.name}</p>
-                      <p class="text-olive mt-0.5">Кількість: ${item.qty} шт. · ${formatProductPrice(p)}</p>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-            <div class="pt-3 border-t border-hairline space-y-1.5 text-sm">
-              <div class="flex justify-between gap-3 font-medium text-charcoal">
-                <span>Вартість:</span>
-                <span class="text-right text-xs">Уточнюється за каталогом LR</span>
-              </div>
-              <p class="text-[11px] text-olive">${AVAILABILITY_NOTE}.</p>
-            </div>
+            <h3 class="font-display text-2xl text-charcoal">Обрані товари</h3>
+            <div id="checkout-cart-summary">${renderCheckoutCartSummary()}</div>
           </div>
         </div>
       </div>
@@ -3115,10 +3206,6 @@ async function finalizeOrder(e) {
   if (submitBtn) submitBtn.disabled = true;
 
   const { contact, delivery } = state.checkout;
-  const itemsSummary = state.cart.map(item => {
-    const p = PRODUCTS.find(prod => prod.id === item.productId);
-    return `${p ? p.name : item.productId} × ${item.qty} шт.`;
-  });
 
   try {
     const resp = await fetch('/api/consult/', {
@@ -3129,11 +3216,12 @@ async function finalizeOrder(e) {
       },
       body: JSON.stringify({
         topic: 'order',
+        items: state.cart,
         name: `${contact.firstName} ${contact.lastName}`.trim(),
         channel: contact.channel,
         contact_value: contact.channelValue,
         context: `Замовлення з кошика (${delivery.city}, ${delivery.branch})`,
-        note: `Товари:\n${itemsSummary.join('\n')}\nEmail: ${contact.email}\nДоставка: ${delivery.city}, ${delivery.branch}`,
+        note: `Email: ${contact.email}\nДоставка: ${delivery.city}, ${delivery.branch}`,
         privacy_consent: true,
         website: honeypot,
         cf_turnstile_response: getTurnstileToken('checkout-turnstile')
@@ -3151,12 +3239,14 @@ async function finalizeOrder(e) {
     state.orders.unshift({
       id: res.id || Date.now(),
       date: new Date().toLocaleDateString('uk-UA'),
-      items: itemsSummary,
+      items: res.quote.items.map(item => `${item.name} × ${item.qty} шт.`),
       delivery: `${delivery.city}, ${delivery.branch}`,
       channel: CHANNEL_LABELS[contact.channel] || contact.channel
     });
     state.cart = [];
     state.checkout.orderCompleted = true;
+    state.checkout.orderQuote = res.quote;
+    refreshCartQuote();
     state.checkout.lastOrderId = res.id || null;
     persistDemoState();
     updateHeaderBadges();
@@ -4184,6 +4274,10 @@ window.addEventListener('popstate', (event) => {
   }
 });
 
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.cart.length) refreshCartQuote();
+});
+
 window.addEventListener('DOMContentLoaded', () => {
   closeAllOverlays();
   loadPersistedState();
@@ -4195,6 +4289,7 @@ window.addEventListener('DOMContentLoaded', () => {
   if (!hasServerRenderedError) {
     applyInitialRoute();
     renderApp();
+    if (state.currentPage === 'checkout') refreshCartQuote();
     if (window.location.hash && window.location.hash.length > 1) {
       const targetId = decodeURIComponent(window.location.hash.slice(1));
       setTimeout(() => {

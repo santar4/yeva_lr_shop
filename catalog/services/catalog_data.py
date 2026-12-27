@@ -13,6 +13,7 @@ from catalog.models import (
     Review,
     StarterSet,
 )
+from catalog.services.pricing import product_price
 
 
 def _field_url(field):
@@ -54,11 +55,6 @@ def build_catalog_payload():
 
         today = timezone.localdate()
 
-        def _fmt_price(val):
-            if val is None:
-                return None
-            return f'{int(round(val)):,} грн'.replace(',', ' ')
-
         products = []
         for p in products_qs:
             main_img = _field_url(p.image)
@@ -68,14 +64,9 @@ def build_catalog_payload():
                 if gi_url and gi_url not in gallery:
                     gallery.append(gi_url)
 
-            promo_active = bool(
-                p.promo_price is not None
-                and (p.promo_ends_at is None or p.promo_ends_at >= today)
-            )
-            display_price = _fmt_price(p.promo_price) if promo_active else _fmt_price(p.price)
-            old_price = _fmt_price(p.price) if (promo_active and p.price is not None and p.price != p.promo_price) else None
-            promo_ends_str = p.promo_ends_at.strftime('%d.%m.%Y') if (promo_active and p.promo_ends_at) else ''
+            pricing = product_price(p, today)
 
+            is_supplement = p.category.slug in ('drinking-gels', 'vitamins-5in1') and p.sku != '80205'
             specs = [
                 ['Лінійка', p.series or p.category.name],
                 ['Категорія', p.category.name],
@@ -104,15 +95,12 @@ def build_catalog_payload():
                 'categoryLabel': p.series or p.category.name,
                 'purpose': p.purpose or 'Щоденний догляд',
                 'promoCampaigns': promo_campaigns,
-                'hasPromo': promo_active or bool(promo_campaigns),
-                'badge': '' if promo_expired else (p.badge or ('Акція' if promo_active else '')),
+                'hasPromo': pricing.promo_active or bool(promo_campaigns),
+                'badge': '' if promo_expired else (p.badge or ('Акція' if pricing.promo_active else '')),
                 'imageUrl': main_img,
                 'gallery': gallery,
                 'sku': p.sku,
-                'price': display_price,
-                'oldPrice': old_price,
-                'promoEndsAt': promo_ends_str,
-                'promoGift': p.promo_gift if promo_active and promo_ends_str else '',
+                **pricing.display(),
                 'volume': p.volume,
                 'countryOfOrigin': p.country_of_origin,
                 'shortDesc': p.short_description,
@@ -123,6 +111,7 @@ def build_catalog_payload():
                 'usage': p.usage,
                 'dailyDose': p.daily_dose,
                 'warnings': p.warnings,
+                'isSupplement': is_supplement,
             })
 
         visible_campaigns = {slug for product in products for slug in product['promoCampaigns']}

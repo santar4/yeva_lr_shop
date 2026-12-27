@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils.html import format_html
 
 from .models import (
     Article,
@@ -14,6 +15,7 @@ from .models import (
     SiteSettings,
     StarterSet,
 )
+from .services.pricing import order_summary
 
 
 @admin.register(SiteSettings)
@@ -110,6 +112,15 @@ class ConsultationRequestAdmin(admin.ModelAdmin):
     list_display = ('name', 'topic', 'channel', 'contact_value', 'is_processed', 'created_at')
     list_filter = ('topic', 'channel', 'is_processed')
     search_fields = ('name', 'contact_value', 'note')
+    exclude = ('order_quote',)
+    readonly_fields = ('order_details',)
+
+    @admin.display(description='Розрахунок замовлення')
+    def order_details(self, obj):
+        if not obj or not obj.order_quote:
+            return '—'
+        return format_html('<div style="white-space: pre-wrap">{}</div>', order_summary(obj.order_quote))
+
 
 
 @admin.register(Review)

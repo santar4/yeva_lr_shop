@@ -28,5 +28,5 @@ def send_manager_notification(text):
             return False
         return True
     except Exception as exc:
-        logger.warning('Telegram notification error: %s', exc)
+        logger.warning('Telegram notification error: %s', type(exc).__name__)
         return False

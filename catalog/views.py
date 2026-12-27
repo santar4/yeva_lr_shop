@@ -3,10 +3,12 @@ import json
 
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .models import ConsultationRequest, Product, Review
 from .seo import build_seo_context
+from .services.pricing import order_summary, price_cart
 from .services.security import get_client_ip, is_rate_limited, verify_turnstile
 from .services.telegram import send_manager_notification
 
@@ -77,6 +79,17 @@ def _parse_json_body(request):
 
 
 @require_POST
+@never_cache
+def api_cart_quote(request):
+    data = _parse_json_body(request)
+    try:
+        quote = price_cart(data.get('items') if isinstance(data, dict) else None)
+    except ValueError as exc:
+        return JsonResponse({'ok': False, 'error': str(exc)}, status=400)
+    return JsonResponse({'ok': True, 'quote': quote})
+
+
+@require_POST
 def api_consult_submit(request):
     data = _parse_json_body(request)
     if not isinstance(data, dict):
@@ -129,6 +142,15 @@ def api_consult_submit(request):
             status=400,
         )
 
+    quote = None
+    if topic == 'order' and 'items' in data:
+        try:
+            quote = price_cart(data['items'])
+            if not quote['units']:
+                raise ValueError('Кошик порожній.')
+        except ValueError as exc:
+            return JsonResponse({'ok': False, 'error': str(exc)}, status=400)
+
     req_obj = ConsultationRequest.objects.create(
         topic=topic,
         name=name,
@@ -136,6 +158,7 @@ def api_consult_submit(request):
         contact_value=contact_value,
         note=note,
         context=context,
+        order_quote=quote,
     )
 
     msg = (
@@ -147,10 +170,20 @@ def api_consult_submit(request):
     if context:
         msg += f'Контекст: {html.escape(context)}\n'
     if note:
-        msg += f'Коментар: {html.escape(note)}'
+        msg += f'Коментар: {html.escape(note)}\n'
+    if quote is None:
+        send_manager_notification(msg)
+        return JsonResponse({'ok': True, 'id': req_obj.pk})
+
+    for line in order_summary(quote).splitlines():
+        escaped = html.escape(line)
+        if len(msg) + len(escaped) >= 3800:
+            send_manager_notification(msg)
+            msg = f'<b>Розрахунок замовлення №{req_obj.pk}</b>\n'
+        msg += escaped + '\n'
     send_manager_notification(msg)
 
-    return JsonResponse({'ok': True, 'id': req_obj.pk})
+    return JsonResponse({'ok': True, 'id': req_obj.pk, 'quote': quote})
 
 
 @require_POST

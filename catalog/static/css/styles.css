@@ -686,3 +686,23 @@ h1.font-display {
     border-radius: 0.75rem;
   }
 }
+
+.product-old-price {
+  text-decoration: line-through;
+}
+
+.product-warning-list {
+  list-style: disc;
+  margin-block-start: .4rem;
+  padding-inline-start: 1.2rem;
+}
+
+.product-warning-list li + li {
+  margin-block-start: .3rem;
+}
+
+@media (min-width: 1024px) {
+  #footer-contacts {
+    padding-bottom: 5rem;
+  }
+}

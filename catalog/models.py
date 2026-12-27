@@ -249,6 +249,7 @@ class ConsultationRequest(models.Model):
     contact_value = models.CharField('Контакт', max_length=160)
     note = models.TextField('Опис запиту', blank=True)
     context = models.CharField('Контекст звернення', max_length=255, blank=True)
+    order_quote = models.JSONField('Розрахунок замовлення', null=True, blank=True)
     created_at = models.DateTimeField('Створено', auto_now_add=True)
     is_processed = models.BooleanField('Опрацьовано', default=False)
 

@@ -86,15 +86,12 @@
 
     <div id="cart-drawer-footer" class="p-6 border-t border-hairline bg-sand/50 space-y-3">
       <div class="flex items-center justify-between text-xs text-olive">
-        <span>Кількість позицій:</span>
+        <span>Кількість товарів:</span>
         <span id="cart-total-units" class="font-semibold text-charcoal tabular-nums">1 шт.</span>
       </div>
-      <div class="flex items-center justify-between text-sm gap-3">
-        <span class="text-olive">Вартість:</span>
-        <span class="font-medium text-charcoal text-right text-xs">Уточнюється за актуальним каталогом LR</span>
-      </div>
+      <div id="cart-totals" class="text-sm space-y-1" aria-live="polite"></div>
       <p class="text-[11px] text-olive leading-snug">
-        Наявність уточнюється під час оформлення замовлення.
+        Наявність товарів підтвердить Єва.
       </p>
       <button onclick="closeCartDrawer(); navigate('checkout')" class="w-full py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
         Оформити замовлення

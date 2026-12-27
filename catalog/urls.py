@@ -16,6 +16,7 @@ urlpatterns = [
     path('account/', views.account, name='account'),
     path('design-system/', views.design_system, name='design_system'),
     # API форм (CSRF + Turnstile + антиспам)
+    path('api/cart/quote/', views.api_cart_quote, name='api_cart_quote'),
     path('api/consult/', views.api_consult_submit, name='api_consult_submit'),
     path('api/reviews/submit/', views.api_review_submit, name='api_review_submit'),
     # SEO
