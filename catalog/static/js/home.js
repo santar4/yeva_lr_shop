@@ -125,13 +125,7 @@
     const currentSlide = hasReviews ? state.reviews.activeSlide % CLIENT_REVIEWS.length : 0;
     const socialChannels = getConfiguredChannels().filter(c => c.id === 'instagram' || c.id === 'tiktok');
 
-    const blogPosts = [
-      { format: 'Огляд', tag: 'LR Aloe Via', title: 'З чого почати знайомство з лінійкою Aloe Via', image: DEMO_MEDIA.aloeSet },
-      { format: 'Рутина', tag: 'Вечірній догляд', title: 'Як я вибудовую базовий вечірній догляд', image: DEMO_MEDIA.ritual },
-      { format: 'Lifestyle', tag: 'Звички', title: 'Три прості щоденні звички турботи про шкіру', image: DEMO_MEDIA.faceSerum },
-      { format: 'Добірка', tag: 'Каталог', title: 'Як зорієнтуватися в основних категоріях LR', image: DEMO_MEDIA.botanicalOils },
-      { format: 'Консультація', tag: 'Підбір', title: 'Як проходить особистий підбір засобів зі мною', image: DEMO_MEDIA.bodyCare }
-    ];
+    const blogPosts = ARTICLES;
 
     const faqItems = [
       {
@@ -572,11 +566,12 @@
 
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                 ${blogPosts.map(post => `
-                  <article onclick="openPhotoLightbox('${escapeHtml(post.tag)}', '${escapeHtml(post.title)}', '${escapeHtml(post.image)}')" class="group cursor-pointer space-y-2.5">
+                  <article onclick="openArticleModal(${JSON.stringify(post.id)})" class="group cursor-pointer space-y-2.5">
                     <div class="aspect-[4/4.2] rounded-[4px] overflow-hidden bg-[#E8E1D5]">
+                      ${post.imageUrl ? `
                       <img
-                        src="${escapeHtml(post.image)}"
-                        ${cldSrcset(post.image, [300, 520, 760]) ? `srcset="${escapeHtml(cldSrcset(post.image, [300, 520, 760]))}" sizes="(max-width: 639px) 46vw, (max-width: 1023px) 30vw, 19vw"` : ''}
+                        src="${escapeHtml(post.imageUrl)}"
+                        ${cldSrcset(post.imageUrl, [300, 520, 760]) ? `srcset="${escapeHtml(cldSrcset(post.imageUrl, [300, 520, 760]))}" sizes="(max-width: 639px) 46vw, (max-width: 1023px) 30vw, 19vw"` : ''}
                         alt="${escapeHtml(post.title)}"
                         loading="lazy"
                         decoding="async"
@@ -584,10 +579,11 @@
                         onerror="this.style.display='none'"
                         class="media-fade w-full h-full object-cover group-hover:scale-[1.04] transition duration-700"
                       />
+                      ` : ''}
                     </div>
                     <div class="space-y-1">
-                      <p class="text-[10px] uppercase tracking-[0.12em] text-burgundy font-bold">${post.format} · ${post.tag}</p>
-                      <h3 class="text-xs sm:text-sm font-bold text-charcoal leading-snug group-hover:text-burgundy transition line-clamp-2">${post.title}</h3>
+                      <p class="text-[10px] uppercase tracking-[0.12em] text-burgundy font-bold">${escapeHtml(post.rubric)}</p>
+                      <h3 class="text-xs sm:text-sm font-bold text-charcoal leading-snug group-hover:text-burgundy transition line-clamp-2">${escapeHtml(post.title)}</h3>
                     </div>
                   </article>
                 `).join('')}

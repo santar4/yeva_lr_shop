@@ -633,3 +633,34 @@ h1.font-display {
     transform: none !important;
   }
 }
+
+/* Article modal (Нотатки Єви) */
+.article-modal-shell {
+  padding: 0;
+}
+.article-modal-panel {
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.article-modal-hero {
+  width: 100%;
+  max-height: 40vh;
+  object-fit: cover;
+  display: block;
+}
+@media (min-width: 640px) {
+  .article-modal-shell {
+    padding: 1rem;
+  }
+  .article-modal-panel {
+    max-width: 720px;
+    height: auto;
+    max-height: 90vh;
+    border-radius: 0.75rem;
+  }
+}

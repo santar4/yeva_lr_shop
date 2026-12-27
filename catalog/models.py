@@ -353,3 +353,26 @@ class QualityCertificate(models.Model):
 
     def __str__(self):
         return self.code
+
+
+class Article(models.Model):
+    title = models.CharField('Заголовок', max_length=220)
+    rubric = models.CharField('Рубрика', max_length=120)
+    image = CloudinaryField('Фото', folder='eva_lr_shop/articles', blank=True, null=True)
+    body = models.TextField('Текст статті')
+    related_products = models.ManyToManyField(
+        Product,
+        blank=True,
+        related_name='articles',
+        verbose_name='Пов’язані товари',
+    )
+    order = models.PositiveIntegerField('Порядок', default=0)
+    is_published = models.BooleanField('Опубліковано', default=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Стаття (Нотатки Єви)'
+        verbose_name_plural = 'Статті (Нотатки Єви)'
+
+    def __str__(self):
+        return self.title

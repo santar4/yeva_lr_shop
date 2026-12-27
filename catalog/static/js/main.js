@@ -486,8 +486,17 @@ function hydrateCatalogFromDb() {
     QUALITY_CERTIFICATES.length = 0;
     DB_DATA.certificates.forEach(q => QUALITY_CERTIFICATES.push(q));
   }
+  if (Array.isArray(DB_DATA.articles) && DB_DATA.articles.length > 0) {
+    ARTICLES.length = 0;
+    DB_DATA.articles.forEach(a => ARTICLES.push({
+      ...a,
+      imageUrl: a.imageUrl ? cldUrl(a.imageUrl, 1200) : ''
+    }));
+  }
   window.PRODUCTS = PRODUCTS;
 }
+
+const ARTICLES = [];
 
 const PARTNER_COUNTRIES = [
   { name: 'Україна', flag: '🇺🇦', minOrder: '2 999 грн', isDefault: true },
@@ -730,6 +739,11 @@ function syncNavHighlight(page) {
   });
 }
 
+function lockPageScroll() {
+  document.documentElement.style.overflow = 'hidden';
+  document.body.style.overflow = 'hidden';
+}
+
 function unlockPageScroll() {
   document.documentElement.style.overflow = '';
   document.body.style.overflow = '';
@@ -739,7 +753,7 @@ function closeAllOverlays() {
   ['mobile-menu', 'search-overlay', 'cart-drawer'].forEach(id => {
     document.getElementById(id)?.classList.remove('is-open');
   });
-  ['consult-modal', 'quick-view-modal', 'review-modal', 'legal-modal'].forEach(id => {
+  ['consult-modal', 'quick-view-modal', 'review-modal', 'legal-modal', 'article-modal'].forEach(id => {
     document.getElementById(id)?.classList.remove('is-open');
   });
   toggleFloatingContact(false);
@@ -2043,6 +2057,101 @@ function openVideoReviewModal() {
     `}
   `;
   modal.classList.add('is-open');
+}
+
+function openArticleModal(articleId) {
+  const article = ARTICLES.find(a => String(a.id) === String(articleId));
+  if (!article) return;
+
+  closeAllOverlays();
+  const modal = document.getElementById('article-modal');
+  const content = document.getElementById('article-modal-content');
+  if (!modal || !content) return;
+
+  const paragraphs = String(article.body || '')
+    .split(/\n+/)
+    .map(p => p.trim())
+    .filter(Boolean);
+
+  const relatedList = (article.relatedProducts || [])
+    .map(slug => PRODUCTS.find(p => p.id === slug))
+    .filter(Boolean);
+
+  content.innerHTML = `
+    <div class="sticky top-3 z-20 flex justify-end px-3 -mb-11 pointer-events-none">
+      <button onclick="closeArticleModal()" aria-label="Закрити" class="pointer-events-auto w-11 h-11 flex items-center justify-center rounded-full bg-ivory/90 text-charcoal border border-hairline shadow-md hover:bg-burgundy hover:text-ivory hover:border-burgundy transition">✕</button>
+    </div>
+
+    ${article.imageUrl ? `
+      <div class="w-full bg-[#E8E1D5] overflow-hidden">
+        <img
+          src="${escapeHtml(article.imageUrl)}"
+          ${cldSrcset(article.imageUrl, [480, 720, 1080]) ? `srcset="${escapeHtml(cldSrcset(article.imageUrl, [480, 720, 1080]))}" sizes="(max-width: 639px) 100vw, 720px"` : ''}
+          alt="${escapeHtml(article.title)}"
+          class="article-modal-hero"
+        />
+      </div>
+    ` : '<div class="h-12"></div>'}
+
+    <div class="p-6 sm:p-8 space-y-5">
+      <div class="space-y-2">
+        <p class="text-[11px] uppercase tracking-[0.14em] text-burgundy font-bold">${escapeHtml(article.rubric)}</p>
+        <h3 class="font-display text-2xl sm:text-3xl text-charcoal leading-tight">${escapeHtml(article.title)}</h3>
+      </div>
+
+      <div class="space-y-3.5 text-sm sm:text-[15px] text-charcoal/90 leading-relaxed">
+        ${paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+      </div>
+
+      ${relatedList.length > 0 ? `
+        <div class="pt-4 border-t border-hairline space-y-3">
+          <p class="text-[11px] uppercase tracking-[0.14em] text-olive font-semibold">Пов’язані товари</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${relatedList.map(prod => `
+              <button type="button" onclick="closeArticleModal(); openProduct('${escapeHtml(prod.id)}');" class="flex items-center gap-3 p-2.5 rounded-xl bg-parchment/55 border border-hairline hover:border-burgundy/40 text-left transition group">
+                ${prod.imageUrl ? `
+                  <img src="${escapeHtml(cldUrl(prod.imageUrl, 200))}" alt="${escapeHtml(prod.name)}" class="w-14 h-14 rounded-lg object-cover bg-[#E8E1D5] shrink-0" />
+                ` : ''}
+                <div class="min-w-0">
+                  <p class="text-[10px] uppercase tracking-wider text-burgundy font-semibold truncate">${escapeHtml(prod.series || prod.categoryLabel || '')}</p>
+                  <p class="text-xs sm:text-sm font-semibold text-charcoal group-hover:text-burgundy transition line-clamp-2">${escapeHtml(prod.name)}</p>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="pt-4 border-t border-hairline">
+        <button type="button" onclick="askEvaAboutArticle(${JSON.stringify(article.id)})" class="w-full sm:w-auto min-h-[44px] px-7 py-3 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+          Запитати Єву
+        </button>
+      </div>
+    </div>
+  `;
+
+  content.scrollTop = 0;
+  modal.classList.add('is-open');
+  lockPageScroll();
+}
+
+function closeArticleModal() {
+  document.getElementById('article-modal')?.classList.remove('is-open');
+  unlockPageScroll();
+}
+
+function askEvaAboutArticle(articleId) {
+  const article = ARTICLES.find(a => String(a.id) === String(articleId));
+  closeArticleModal();
+  if (!article) {
+    openConsultModal({ type: 'consultation', context: 'Запит із блоку публікацій' });
+    return;
+  }
+  openConsultModal({
+    type: 'consultation',
+    context: `Стаття: ${article.title}`,
+    prefillNote: `Питання щодо статті «${article.title}»: `
+  });
 }
 
 function openPhotoLightbox(title, caption, imageUrl = '') {

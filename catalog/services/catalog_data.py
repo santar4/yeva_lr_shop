@@ -1,6 +1,7 @@
 from django.db import OperationalError, ProgrammingError
 
 from catalog.models import (
+    Article,
     Category,
     PartnerCountry,
     Product,
@@ -160,6 +161,22 @@ def build_catalog_payload():
             for q in QualityCertificate.objects.filter(is_active=True).order_by('order', 'id')
         ]
 
+        articles = [
+            {
+                'id': a.pk,
+                'title': a.title,
+                'rubric': a.rubric,
+                'imageUrl': _field_url(a.image),
+                'body': a.body,
+                'relatedProducts': [
+                    p.slug for p in a.related_products.all() if p.is_active
+                ],
+            }
+            for a in Article.objects.filter(is_published=True)
+            .prefetch_related('related_products')
+            .order_by('order', 'id')
+        ]
+
         return {
             'fromDb': True,
             'categories': categories,
@@ -170,6 +187,7 @@ def build_catalog_payload():
             'countries': countries,
             'starterSets': starter_sets,
             'certificates': certificates,
+            'articles': articles,
         }
     except (OperationalError, ProgrammingError):
         return {
@@ -178,6 +196,7 @@ def build_catalog_payload():
             'products': [],
             'campaigns': [],
             'banners': [],
+            'articles': [],
             'reviews': [],
             'countries': [],
             'starterSets': [],

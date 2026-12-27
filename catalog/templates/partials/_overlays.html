@@ -231,6 +231,12 @@
   <div id="review-modal-content" class="relative z-10 w-full max-w-xl glass-modal rounded-xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto"></div>
 </div>
 
+<!-- ARTICLE MODAL (Нотатки Єви) -->
+<div id="article-modal" role="dialog" aria-modal="true" aria-label="Стаття" class="overlay-shell article-modal-shell fixed inset-0 z-50 items-center justify-center">
+  <div onclick="closeArticleModal()" class="fixed inset-0 bg-charcoal/60 backdrop-blur-xs"></div>
+  <div id="article-modal-content" class="article-modal-panel relative z-10 glass-modal shadow-2xl"></div>
+</div>
+
 <!-- LEGAL & SELLER INFO MODAL -->
 <div id="legal-modal" role="dialog" aria-modal="true" aria-label="Правова інформація" class="overlay-shell fixed inset-0 z-50 items-center justify-center p-4">
   <div onclick="closeLegalModal()" class="fixed inset-0 bg-charcoal/60 backdrop-blur-xs"></div>
