@@ -1,0 +1,26 @@
+<template id="checkout-delivery-fields">
+  <div class="space-y-4" data-np-cities="{% url 'np_cities' %}" data-np-warehouses="{% url 'np_warehouses' %}">
+    <div>
+      <label class="block text-xs font-medium text-charcoal mb-1.5" for="chk-delivery-method">Спосіб доставки</label>
+      <select id="chk-delivery-method" class="w-full min-h-[44px] px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm text-charcoal">
+        <option value="branch">Нова пошта — відділення</option>
+        <option value="postomat">Нова пошта — поштомат</option>
+        <option value="ukrposhta">Укрпошта</option>
+        <option value="address">Адресна доставка</option>
+      </select>
+    </div>
+    <div class="checkout-np-field">
+      <label class="block text-xs font-medium text-charcoal mb-1.5" for="chk-city">Місто *</label>
+      <input id="chk-city" type="text" maxlength="200" autocomplete="off" placeholder="Наприклад, Київ" class="w-full min-h-[44px] px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm text-charcoal">
+      <ul id="chk-city-options" role="listbox" aria-label="Міста" class="checkout-np-list" hidden></ul>
+    </div>
+    <div class="checkout-np-field">
+      <label id="chk-point-label" class="block text-xs font-medium text-charcoal mb-1.5" for="chk-branch">Пункт доставки *</label>
+      <input id="chk-branch" type="text" maxlength="300" autocomplete="off" class="w-full min-h-[44px] px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm text-charcoal">
+      <ul id="chk-point-options" role="listbox" aria-label="Пункти доставки" class="checkout-np-list" hidden></ul>
+    </div>
+    <p id="chk-np-status" class="text-xs text-olive" role="status" hidden></p>
+    <button id="chk-np-manual" type="button" class="min-h-[44px] text-sm text-burgundy underline underline-offset-4" hidden>Ввести адресу вручну</button>
+    <p id="err-chk-delivery" role="alert" class="text-xs text-terracotta" hidden></p>
+  </div>
+</template>

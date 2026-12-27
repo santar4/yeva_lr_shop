@@ -1,16 +1,22 @@
 import html
 import json
+import logging
 
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from .models import ConsultationRequest, Product, Review
 from .seo import build_seo_context
+from .services import novaposhta
+from .services.delivery import delivery_summary, parse_delivery
 from .services.pricing import UnavailableCartProducts, order_summary, price_cart
 from .services.security import get_client_ip, is_rate_limited, verify_turnstile
 from .services.telegram import send_manager_notification
+
+
+logger = logging.getLogger(__name__)
 
 
 def _render_page(request, template_name, initial_page, extra=None, product=None):
@@ -76,6 +82,59 @@ def _parse_json_body(request):
         return json.loads(request.body.decode('utf-8'))
     except (UnicodeDecodeError, json.JSONDecodeError):
         return None
+
+
+NP_UNAVAILABLE_MESSAGE = 'Сервіс Нової пошти тимчасово недоступний. Введіть адресу вручну.'
+
+
+def _np_response(what, func, *args):
+    """Спільна обгортка для np_cities / np_warehouses.
+
+    200 {"items": [...]}                      — успіх (у т.ч. із запасного кешу)
+    503 {"error", "items": [], "manual": true} — НП недоступна, checkout.js вмикає npManual
+    """
+    try:
+        items = func(*args)
+    except novaposhta.NovaPoshtaUnavailable as exc:
+        retry_after = exc.retry_after or 30
+        logger.warning('Nova Poshta %s unavailable (%s)', what, type(exc).__name__)
+    except novaposhta.NovaPoshtaError as exc:
+        retry_after = 60
+        logger.warning('Nova Poshta %s error (%s)', what, type(exc).__name__)
+    except Exception:
+        retry_after = 60
+        logger.exception('Nova Poshta %s unexpected failure', what)
+    else:
+        response = JsonResponse({'items': items})
+        # повторний той самий запит у межах сесії браузер віддасть сам
+        response['Cache-Control'] = 'private, max-age=600'
+        return response
+
+    response = JsonResponse(
+        {'error': NP_UNAVAILABLE_MESSAGE, 'items': [], 'manual': True, 'retry_after': retry_after},
+        status=503,
+    )
+    response['Retry-After'] = str(retry_after)
+    response['Cache-Control'] = 'no-store'
+    return response
+
+
+@require_GET
+def np_cities(request):
+    if is_rate_limited(request, 'np', limit=120, window_seconds=60):
+        return JsonResponse({'error': 'Забагато запитів.', 'items': [], 'retry_after': 60}, status=429)
+    return _np_response('cities', novaposhta.search_cities, request.GET.get('q', ''))
+
+
+@require_GET
+def np_warehouses(request):
+    if is_rate_limited(request, 'np', limit=120, window_seconds=60):
+        return JsonResponse({'error': 'Забагато запитів.', 'items': [], 'retry_after': 60}, status=429)
+    kind = 'postomat' if request.GET.get('type') == 'postomat' else 'branch'
+    return _np_response(
+        'warehouses', novaposhta.search_warehouses,
+        request.GET.get('settlement_ref', ''), request.GET.get('q', ''), kind,
+    )
 
 
 @require_POST
@@ -145,11 +204,13 @@ def api_consult_submit(request):
         )
 
     quote = None
+    delivery = None
     if topic == 'order' and 'items' in data:
         try:
             quote = price_cart(data['items'])
             if not quote['units']:
                 raise ValueError('Кошик порожній.')
+            delivery = parse_delivery(data.get('delivery'))
         except UnavailableCartProducts as exc:
             return JsonResponse({'ok': False, 'error': str(exc), 'unavailable': exc.slugs}, status=400)
         except ValueError as exc:
@@ -163,6 +224,7 @@ def api_consult_submit(request):
         note=note,
         context=context,
         order_quote=quote,
+        order_delivery=delivery,
     )
 
     msg = (
@@ -179,7 +241,10 @@ def api_consult_submit(request):
         send_manager_notification(msg)
         return JsonResponse({'ok': True, 'id': req_obj.pk})
 
-    for line in order_summary(quote).splitlines():
+    summary = order_summary(quote)
+    if delivery is not None:
+        summary = delivery_summary(delivery) + '\n\n' + summary
+    for line in summary.splitlines():
         escaped = html.escape(line)
         if len(msg) + len(escaped) >= 3800:
             send_manager_notification(msg)
@@ -187,7 +252,7 @@ def api_consult_submit(request):
         msg += escaped + '\n'
     send_manager_notification(msg)
 
-    return JsonResponse({'ok': True, 'id': req_obj.pk, 'quote': quote})
+    return JsonResponse({'ok': True, 'id': req_obj.pk, 'quote': quote, 'delivery': delivery})
 
 
 @require_POST

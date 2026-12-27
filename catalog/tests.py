@@ -378,6 +378,7 @@ class CartPricingTests(TestCase):
             expected = self.quote(*items)
             response = self.client.post(reverse('api_consult_submit'), {
                 'topic': 'order', 'items': items, 'total': '1 грн',
+                'delivery': {'type': 'address', 'city': 'Київ', 'branch': 'вул. Хрещатик, 12'},
                 'name': 'Тест', 'channel': 'telegram', 'contact_value': 'test',
                 'privacy_consent': True,
             }, content_type='application/json')
@@ -404,3 +405,122 @@ class CartPricingTests(TestCase):
                     reverse('api_cart_quote'), {'items': [item]}, content_type='application/json',
                 )
                 self.assertEqual(response.status_code, 400)
+
+
+@override_settings(NOVAPOSHTA_API_KEY='unit-test-placeholder', TELEGRAM_BOT_TOKEN='', TELEGRAM_MANAGER_CHAT_ID='')
+class NovaPoshtaCheckoutTests(TestCase):
+    city_ref = '11111111-1111-1111-1111-111111111111'
+    point_ref = '22222222-2222-2222-2222-222222222222'
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command('import_products')
+
+    def setUp(self):
+        from django.core.cache import cache
+        from catalog.services import novaposhta
+
+        cache.clear()
+        novaposhta._local.clear()
+        self.addCleanup(novaposhta._local.clear)
+
+    def test_cities_and_warehouse_types_with_cached_api(self):
+        from unittest.mock import Mock, patch
+        from catalog.services import novaposhta
+
+        city = Mock(status_code=200)
+        city.json.return_value = {
+            'success': True, 'data': [{'Addresses': [{'Ref': self.city_ref, 'Present': 'м. Київ'}]}],
+        }
+        point = Mock(status_code=200)
+        point.json.return_value = {
+            'success': True, 'data': [{
+                'Ref': self.point_ref, 'Description': 'Пункт №12: вул. Хрещатик, 1', 'Number': '12',
+            }],
+        }
+        with patch('catalog.services.novaposhta.requests.post', side_effect=[city, point, point]) as post:
+            city_url = reverse('np_cities')
+            expected = [{'ref': self.city_ref, 'name': 'м. Київ'}]
+            self.assertEqual(self.client.get(city_url, {'q': 'Київ'}).json()['items'], expected)
+            self.assertEqual(self.client.get(city_url, {'q': 'Київ'}).json()['items'], expected)
+            self.assertEqual(post.call_count, 1)
+
+            points_url = reverse('np_warehouses')
+            for method, query, normalized, type_ref in (
+                ('branch', '№12', '12', novaposhta.TYPE_BRANCH),
+                ('postomat', 'Хрещатик', 'Хрещатик', novaposhta.TYPE_POSTOMAT),
+            ):
+                response = self.client.get(points_url, {
+                    'type': method, 'q': query, 'settlement_ref': self.city_ref,
+                })
+                self.assertEqual(response.json()['items'][0]['ref'], self.point_ref)
+                props = post.call_args.kwargs['json']['methodProperties']
+                self.assertEqual(props['SettlementRef'], self.city_ref)
+                self.assertEqual(props['TypeOfWarehouseRef'], type_ref)
+                self.assertEqual(props['FindByString'], normalized)
+
+    def test_unavailable_service_offers_manual_entry(self):
+        from unittest.mock import patch
+        import requests
+
+        with patch('catalog.services.novaposhta.requests.post', side_effect=requests.ReadTimeout):
+            response = self.client.get(reverse('np_cities'), {'q': 'Київ'})
+        self.assertEqual(response.status_code, 503)
+        self.assertTrue(response.json()['manual'])
+        self.assertEqual(response.headers['Cache-Control'], 'no-store')
+        self.assertTrue(response.headers['Retry-After'])
+
+    def test_order_keeps_selected_refs_and_accepts_manual_delivery(self):
+        from unittest.mock import patch
+
+        common = {
+            'topic': 'order', 'name': 'Тест', 'channel': 'telegram', 'contact_value': 'test',
+            'privacy_consent': True, 'items': [{'productId': 'lr-80945', 'qty': 1}],
+        }
+        delivery = {
+            'type': 'postomat', 'city': 'м. Київ', 'branch': 'Поштомат №12',
+            'cityRef': self.city_ref, 'pointRef': self.point_ref, 'manual': False,
+        }
+        with (
+            patch('catalog.views.is_rate_limited', return_value=False),
+            patch('catalog.views.verify_turnstile', return_value=(True, '')),
+            patch('catalog.views.send_manager_notification') as notify,
+            patch('catalog.services.novaposhta.requests.post') as external,
+        ):
+            response = self.client.post(
+                reverse('api_consult_submit'), {**common, 'delivery': delivery}, content_type='application/json',
+            )
+            self.assertEqual(response.status_code, 200)
+            order = ConsultationRequest.objects.get(pk=response.json()['id'])
+            self.assertEqual(order.order_delivery, delivery)
+            for text in ('Нова пошта — поштомат', 'Поштомат №12', self.city_ref, self.point_ref):
+                self.assertIn(text, notify.call_args.args[0])
+
+            for method in ('branch', 'postomat', 'ukrposhta', 'address'):
+                with self.subTest(method=method):
+                    response = self.client.post(reverse('api_consult_submit'), {
+                        **common, 'delivery': {'type': method, 'city': 'Київ', 'branch': 'Хрещатик, 12', 'manual': True},
+                    }, content_type='application/json')
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.json()['delivery'], {
+                        'type': method, 'city': 'Київ', 'branch': 'Хрещатик, 12',
+                        'cityRef': '', 'pointRef': '', 'manual': True,
+                    })
+            external.assert_not_called()
+
+
+    def test_order_rejects_incomplete_directory_selection(self):
+        from unittest.mock import patch
+
+        with (
+            patch('catalog.views.verify_turnstile', return_value=(True, '')),
+            patch('catalog.views.send_manager_notification') as notify,
+        ):
+            response = self.client.post(reverse('api_consult_submit'), {
+                'topic': 'order', 'name': 'Тест', 'channel': 'telegram', 'contact_value': 'test',
+                'privacy_consent': True, 'items': [{'productId': 'lr-80945', 'qty': 1}],
+                'delivery': {'type': 'branch', 'city': 'Київ', 'branch': '№12', 'cityRef': self.city_ref},
+            }, content_type='application/json')
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(ConsultationRequest.objects.exists())
+        notify.assert_not_called()

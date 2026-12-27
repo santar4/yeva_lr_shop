@@ -81,6 +81,8 @@
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   {% endif %}
   {% block extra_js %}{% endblock %}
+  {% include 'partials/_checkout_delivery.html' %}
+  <script src="{% static 'js/checkout.js' %}"></script>
   <script src="{% static 'js/main.js' %}"></script>
 </body>
 </html>

@@ -694,7 +694,7 @@ const state = {
   checkout: {
     step: 1,
     contact: { firstName: '', lastName: '', channel: 'instagram', channelValue: '', email: '' },
-    delivery: { city: 'Київ', type: 'branch', branch: '' },
+    delivery: { city: '', type: 'branch', branch: '', cityRef: '', pointRef: '', manual: false },
     orderCompleted: false,
     lastOrderId: null
   },
@@ -2957,7 +2957,7 @@ function renderCheckoutPage() {
           <div class="p-5 rounded-xl surface-card-parchment text-left text-xs space-y-2 max-w-md mx-auto">
             <p><span class="text-olive">Отримувач:</span> <strong class="text-charcoal">${escapeHtml(contact.firstName)} ${escapeHtml(contact.lastName)}</strong></p>
             <p><span class="text-olive">Спосіб зв’язку (${CHANNEL_LABELS[contact.channel] || 'Контакт'}):</span> <strong class="text-charcoal">${escapeHtml(contact.channelValue)}</strong></p>
-            <p><span class="text-olive">Доставка:</span> <strong class="text-charcoal">${escapeHtml(delivery.city)}, ${escapeHtml(delivery.branch)}</strong></p>
+            <p><span class="text-olive">Доставка:</span> <strong class="text-charcoal">${escapeHtml(checkoutDeliveryLabel(delivery))}</strong></p>
           </div>
           ${state.checkout.orderQuote ? `<div class="p-5 rounded-xl surface-card-parchment text-left">${renderCheckoutCartSummary(state.checkout.orderQuote)}</div>` : ''}
           <div class="pt-4 flex flex-wrap justify-center gap-3">
@@ -3076,15 +3076,7 @@ function renderCheckoutPage() {
                     </div>
                   </div>
                 ` : ''}
-                <div>
-                  <label class="block text-xs font-medium text-charcoal mb-1.5">Місто *</label>
-                  <input id="chk-city" type="text" value="${escapeHtml(delivery.city)}" placeholder="Наприклад, Київ" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm text-charcoal" />
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-charcoal mb-1.5">Відділення Нової Пошти / Укрпошти або адреса *</label>
-                  <input id="chk-branch" type="text" value="${escapeHtml(delivery.branch)}" placeholder="Наприклад, Нова Пошта, відділення №12" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
-                  <p id="err-chk-branch" class="hidden text-xs text-terracotta mt-1">Вкажіть відділення або адресу доставки</p>
-                </div>
+                ${document.getElementById('checkout-delivery-fields').innerHTML}
                 <div class="pt-3 flex gap-3">
                   <button type="button" onclick="setCheckoutStep(1)" class="min-h-[44px] px-5 py-3 rounded-xl border border-hairline text-sm text-charcoal">← Назад</button>
                   <button type="submit" class="flex-1 min-h-[44px] py-3 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
@@ -3108,7 +3100,7 @@ function renderCheckoutPage() {
                   </div>
                   <div class="flex justify-between gap-4">
                     <span class="text-olive">Доставка:</span>
-                    <span class="font-medium text-charcoal text-right">${escapeHtml(delivery.city)}, ${escapeHtml(delivery.branch)}</span>
+                    <span class="font-medium text-charcoal text-right">${escapeHtml(checkoutDeliveryLabel(delivery))}</span>
                   </div>
                 </div>
                 <p class="text-xs text-olive leading-relaxed">
@@ -3147,12 +3139,11 @@ function renderCheckoutPage() {
 function applySavedAddress(idx) {
   const addr = state.savedAddresses[idx];
   if (!addr) return;
-  state.checkout.delivery.city = addr.city;
-  state.checkout.delivery.branch = addr.branch;
-  const cityEl = document.getElementById('chk-city');
-  const branchEl = document.getElementById('chk-branch');
-  if (cityEl) cityEl.value = addr.city;
-  if (branchEl) branchEl.value = addr.branch;
+  const delivery = state.checkout.delivery;
+  state.checkout.delivery = {
+    ...delivery, city: addr.city, branch: addr.branch, cityRef: '', pointRef: '', manual: true,
+  };
+  renderApp();
 }
 
 function changeCheckoutChannel(ch) {
@@ -3201,17 +3192,7 @@ function submitCheckoutStep1(e) {
 
 function submitCheckoutStep2(e) {
   e.preventDefault();
-  const city = (document.getElementById('chk-city')?.value || '').trim() || 'Київ';
-  const branch = document.getElementById('chk-branch');
-  if (!branch.value.trim()) {
-    branch.classList.add('input-error');
-    document.getElementById('err-chk-branch').classList.remove('hidden');
-    return;
-  }
-  branch.classList.remove('input-error');
-  document.getElementById('err-chk-branch').classList.add('hidden');
-
-  state.checkout.delivery = { city, type: 'branch', branch: branch.value.trim() };
+  if (!validateCheckoutDelivery(state.checkout.delivery)) return;
   setCheckoutStep(3);
 }
 
@@ -3246,8 +3227,9 @@ async function finalizeOrder(e) {
         name: `${contact.firstName} ${contact.lastName}`.trim(),
         channel: contact.channel,
         contact_value: contact.channelValue,
-        context: `Замовлення з кошика (${delivery.city}, ${delivery.branch})`,
-        note: `Email: ${contact.email}\nДоставка: ${delivery.city}, ${delivery.branch}`,
+        context: 'Замовлення з кошика',
+        delivery,
+        note: `Email: ${contact.email}`,
         privacy_consent: true,
         website: honeypot,
         cf_turnstile_response: getTurnstileToken('checkout-turnstile')
@@ -3270,7 +3252,7 @@ async function finalizeOrder(e) {
       id: res.id || Date.now(),
       date: new Date().toLocaleDateString('uk-UA'),
       items: res.quote.items.map(item => `${item.name} × ${item.qty} шт.`),
-      delivery: `${delivery.city}, ${delivery.branch}`,
+      delivery: checkoutDeliveryLabel(res.delivery || delivery),
       channel: CHANNEL_LABELS[contact.channel] || contact.channel
     });
     state.cart = [];
@@ -4272,6 +4254,7 @@ function renderApp() {
     default:
       root.innerHTML = typeof window.renderHomePage === 'function' ? window.renderHomePage() : renderCatalogPage();
   }
+  bindCheckoutDelivery(state.checkout.delivery);
   initScrollMotion();
   markLoadedImages(root);
   if (typeof window.initReviewsOverflowCheck === 'function') {

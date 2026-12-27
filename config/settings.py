@@ -136,6 +136,17 @@ else:
         }
     }
 
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'django_cache_table',
+        'OPTIONS': {'MAX_ENTRIES': 50_000, 'CULL_FREQUENCY': 4},
+    }
+}
+
+NOVAPOSHTA_API_KEY = os.environ.get('NOVAPOSHTA_API_KEY', '').strip()
+
+
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},

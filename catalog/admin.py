@@ -15,6 +15,7 @@ from .models import (
     SiteSettings,
     StarterSet,
 )
+from .services.delivery import delivery_summary
 from .services.pricing import order_summary
 
 
@@ -112,8 +113,14 @@ class ConsultationRequestAdmin(admin.ModelAdmin):
     list_display = ('name', 'topic', 'channel', 'contact_value', 'is_processed', 'created_at')
     list_filter = ('topic', 'channel', 'is_processed')
     search_fields = ('name', 'contact_value', 'note')
-    exclude = ('order_quote',)
-    readonly_fields = ('order_details',)
+    exclude = ('order_quote', 'order_delivery')
+    readonly_fields = ('delivery_details', 'order_details')
+
+    @admin.display(description='Доставка замовлення')
+    def delivery_details(self, obj):
+        if not obj or not obj.order_delivery:
+            return '—'
+        return format_html('<div style="white-space: pre-wrap">{}</div>', delivery_summary(obj.order_delivery))
 
     @admin.display(description='Розрахунок замовлення')
     def order_details(self, obj):

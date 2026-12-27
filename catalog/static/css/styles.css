@@ -706,3 +706,41 @@ h1.font-display {
     padding-bottom: 5rem;
   }
 }
+
+.checkout-np-field {
+  position: relative;
+}
+
+.checkout-np-list:not([hidden]) {
+  background: #fffaf4;
+  border: 1px solid #d9cec3;
+  border-radius: .75rem;
+  box-shadow: 0 8px 20px rgb(44 34 33 / 12%);
+  inset-inline: 0;
+  list-style: none;
+  margin-top: .25rem;
+  max-height: 14rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .25rem;
+  position: absolute;
+  z-index: 10;
+}
+
+.checkout-np-list [role="option"],
+.checkout-np-list .np-list__status {
+  font-size: .875rem;
+  min-height: 44px;
+  padding: .65rem .75rem;
+}
+
+.checkout-np-list [role="option"] {
+  border-radius: .5rem;
+  cursor: pointer;
+}
+
+.checkout-np-list [role="option"]:hover,
+.checkout-np-list [role="option"][aria-selected="true"] {
+  background: #f0e0dd;
+  color: #683d41;
+}
