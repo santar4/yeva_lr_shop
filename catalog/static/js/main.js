@@ -2087,6 +2087,9 @@ function openAddReviewModal() {
             <select id="rev-rating" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm">
               <option value="5">★★★★★ (5 / 5)</option>
               <option value="4">★★★★☆ (4 / 5)</option>
+              <option value="3">★★★☆☆ (3 / 5)</option>
+              <option value="2">★★☆☆☆ (2 / 5)</option>
+              <option value="1">★☆☆☆☆ (1 / 5)</option>
             </select>
           </div>
         </div>
