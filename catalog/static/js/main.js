@@ -138,7 +138,6 @@ const DEMO_MEDIA = {
   aloeGel: cldUrl(CLD_ASSETS.aloeDrinkingGel, 900),
   nutrition: cldUrl(CLD_ASSETS.figuActive, 900),
   faceCream: cldUrl(CLD_ASSETS.zeitgardRacineQ10, 900),
-  perfume: cldUrl(CLD_ASSETS.superOmegaTulips, 900),
   bodyCare: cldUrl(CLD_ASSETS.proBalance, 900),
   giftSet: cldUrl(CLD_ASSETS.aloeViaChristmasBox, 900),
   editorialFlatlay: cldUrl(CLD_ASSETS.aloeViaChristmasBox, 900),
@@ -974,18 +973,38 @@ function getEvaEditorialPortraitHtml(variant = 'hero', options = {}) {
   `;
 }
 
+const UNAVAILABLE_PRODUCT_NOTICE = 'Недоступні товари видалено з кошика та обраного.';
+
+function removeUnavailableProducts(slugs) {
+  const removed = new Set(slugs);
+  state.cart = state.cart.filter(item => !removed.has(item.productId));
+  state.wishlist = state.wishlist.filter(id => !removed.has(id));
+  persistDemoState();
+  updateHeaderBadges();
+  showToast(UNAVAILABLE_PRODUCT_NOTICE);
+}
+
 function loadPersistedState() {
   try {
     const raw = localStorage.getItem('eva_lr_state_v6') || localStorage.getItem('eva_lr_demo_state_v5');
     if (!raw) return;
     const parsed = JSON.parse(raw);
+    const available = new Set(PRODUCTS.map(product => product.id));
+    const removed = new Set();
     if (Array.isArray(parsed.wishlist)) {
-      state.wishlist = parsed.wishlist.filter(id => PRODUCTS.some(p => p.id === id));
+      state.wishlist = parsed.wishlist.filter(id => {
+        if (available.has(id)) return true;
+        removed.add(id);
+        return false;
+      });
     }
     if (Array.isArray(parsed.cart)) {
-      state.cart = parsed.cart.filter(item =>
-        Number.isInteger(item?.qty) && item.qty > 0 && PRODUCTS.some(p => p.id === item.productId)
-      ).map(({ productId, qty }) => ({ productId, qty: Math.min(qty, 999) }));
+      state.cart = parsed.cart.filter(item => {
+        if (!Number.isInteger(item?.qty) || item.qty < 1) return false;
+        if (available.has(item.productId)) return true;
+        removed.add(item.productId);
+        return false;
+      }).map(({ productId, qty }) => ({ productId, qty: Math.min(qty, 999) }));
     }
     if (parsed.profile && typeof parsed.profile === 'object') {
       state.profile = { ...state.profile, ...parsed.profile };
@@ -1000,6 +1019,7 @@ function loadPersistedState() {
     if (Array.isArray(parsed.savedAddresses)) {
       state.savedAddresses = parsed.savedAddresses.slice(0, 10);
     }
+    if (DB_DATA?.fromDb && removed.size) removeUnavailableProducts(removed);
   } catch (err) {}
 }
 
@@ -1695,6 +1715,10 @@ async function refreshCartQuote() {
     });
     const data = await response.json();
     if (request.signal.aborted) return;
+    if (Array.isArray(data.unavailable) && data.unavailable.length) {
+      removeUnavailableProducts(data.unavailable);
+      return refreshCartQuote();
+    }
     if (!response.ok || !data.ok) {
       state.cartQuoteError = data.error || 'Не вдалося розрахувати суми кошика.';
     } else {
@@ -3229,6 +3253,10 @@ async function finalizeOrder(e) {
     });
     const res = await resp.json();
     if (!resp.ok || !res.ok) {
+      if (Array.isArray(res.unavailable) && res.unavailable.length) {
+        removeUnavailableProducts(res.unavailable);
+        refreshCartQuote();
+      }
       if (serverErr) {
         serverErr.textContent = res.error || 'Не вдалося надіслати замовлення. Спробуйте ще раз.';
         serverErr.classList.remove('hidden');

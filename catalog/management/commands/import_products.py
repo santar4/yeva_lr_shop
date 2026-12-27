@@ -21,6 +21,9 @@ CATEGORY_DEFAULTS = {
     'perfumes': ('LR Парфуми - Mood Infusion та Iconic Elixirs', 'sand', 7),
 }
 
+RETIRED_CATEGORY_SLUGS = {'perfumes'}
+
+
 LEGACY_GROUP_SLUGS = {
     'lr-aloe-via-special-care',
     'lr-zeitgard-racine-q10',
@@ -94,10 +97,13 @@ class Command(BaseCommand):
                     'name': name,
                     'accent': accent,
                     'order': order,
-                    'is_active': True,
+                    'is_active': slug not in RETIRED_CATEGORY_SLUGS,
                 },
             )
             cat_map[slug] = cat
+
+        Category.objects.filter(slug__in=RETIRED_CATEGORY_SLUGS, is_active=True).update(is_active=False)
+        Product.objects.filter(category__slug__in=RETIRED_CATEGORY_SLUGS, is_active=True).update(is_active=False)
 
         # 2. Hide legacy group cards without deleting them
         hidden_legacy = Product.objects.filter(slug__in=LEGACY_GROUP_SLUGS, is_active=True).update(is_active=False)
@@ -135,6 +141,8 @@ class Command(BaseCommand):
                 review_note = (row.get('review_note') or '').strip()
                 is_active = _parse_bool(row.get('is_active'), default=not needs_review)
 
+                if cat_slug in RETIRED_CATEGORY_SLUGS:
+                    is_active = False
                 if needs_review:
                     is_active = False
                     if not review_note:
@@ -210,7 +218,7 @@ class Command(BaseCommand):
 
                 if is_active:
                     published_count += 1
-                else:
+                elif needs_review:
                     review_count += 1
 
         # 3. Re-link Article #1 ("З чого почати знайомство з лінійкою Aloe Via") to the 3 SKU-backed Aloe Via products

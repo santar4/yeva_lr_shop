@@ -221,7 +221,7 @@ class ImportProductsTests(TestCase):
         call_command('seed_catalog')
         call_command('import_products')
         first_count = Product.objects.filter(is_active=True).count()
-        self.assertGreaterEqual(first_count, 180)
+        self.assertEqual(first_count, 165)
         # Legacy group card hidden, not deleted
         legacy = Product.objects.get(slug='lr-aloe-via-special-care')
         self.assertFalse(legacy.is_active)
@@ -248,6 +248,33 @@ class ImportProductsTests(TestCase):
         item = next(p for p in payload['products'] if p['sku'] == '80700')
         self.assertEqual(item['price'], '1 329 грн')
         self.assertIsNone(item['oldPrice'])
+
+    def test_import_archives_perfume_and_hides_it_from_storefront(self):
+        from catalog.services.catalog_data import build_catalog_payload
+
+        skus = [str(sku) for sku in (*range(30700, 30718), *range(31010, 31014))]
+        call_command('import_products')
+        category = Category.objects.get(slug='perfumes')
+        items = Product.objects.filter(category=category, sku__in=skus)
+        self.assertEqual(items.count(), 22)
+        self.assertEqual(items.filter(is_active=False).count(), 22)
+        Category.objects.filter(pk=category.pk).update(is_active=True)
+        items.update(is_active=True)
+        call_command('import_products')
+
+        self.assertEqual(items.filter(is_active=False).count(), 22)
+        self.assertFalse(Category.objects.get(pk=category.pk).is_active)
+        self.assertTrue(Product.objects.get(sku='20630').is_active)
+        data = build_catalog_payload()
+        self.assertEqual(len(data['products']), 165)
+        self.assertNotIn('perfumes', {category['id'] for category in data['categories']})
+        for sku in skus:
+            self.assertEqual(self.client.get(reverse('product_detail', args=[f'lr-{sku}'])).status_code, 404)
+        self.assertNotContains(self.client.get('/sitemap.xml'), '/product/lr-30706/')
+        quote = self.client.post(reverse('api_cart_quote'), {
+            'items': [{'productId': 'lr-30706', 'qty': 1}],
+        }, content_type='application/json')
+        self.assertEqual(quote.json()['unavailable'], ['lr-30706'])
 
     def test_gold_bundle_promotion_ends_after_december_31(self):
         from datetime import date

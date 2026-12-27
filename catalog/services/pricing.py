@@ -49,6 +49,12 @@ def product_price(product, today):
     )
 
 
+class UnavailableCartProducts(ValueError):
+    def __init__(self, slugs):
+        self.slugs = list(slugs)
+        super().__init__('Один або кілька товарів більше недоступні.')
+
+
 def price_cart(items):
     if not isinstance(items, list) or len(items) > 100:
         raise ValueError('Некоректний список товарів.')
@@ -68,7 +74,7 @@ def price_cart(items):
         slug__in=quantities, is_active=True, category__is_active=True,
     )}
     if len(products) != len(quantities):
-        raise ValueError('Один або кілька товарів більше недоступні. Видаліть їх із кошика.')
+        raise UnavailableCartProducts(quantities.keys() - products.keys())
 
     now = timezone.localtime()
     tomorrow = datetime.combine(now.date() + timedelta(days=1), time.min, tzinfo=now.tzinfo)

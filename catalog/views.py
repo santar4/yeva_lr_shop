@@ -8,7 +8,7 @@ from django.views.decorators.http import require_POST
 
 from .models import ConsultationRequest, Product, Review
 from .seo import build_seo_context
-from .services.pricing import order_summary, price_cart
+from .services.pricing import UnavailableCartProducts, order_summary, price_cart
 from .services.security import get_client_ip, is_rate_limited, verify_turnstile
 from .services.telegram import send_manager_notification
 
@@ -84,6 +84,8 @@ def api_cart_quote(request):
     data = _parse_json_body(request)
     try:
         quote = price_cart(data.get('items') if isinstance(data, dict) else None)
+    except UnavailableCartProducts as exc:
+        return JsonResponse({'ok': False, 'error': str(exc), 'unavailable': exc.slugs}, status=400)
     except ValueError as exc:
         return JsonResponse({'ok': False, 'error': str(exc)}, status=400)
     return JsonResponse({'ok': True, 'quote': quote})
@@ -148,6 +150,8 @@ def api_consult_submit(request):
             quote = price_cart(data['items'])
             if not quote['units']:
                 raise ValueError('Кошик порожній.')
+        except UnavailableCartProducts as exc:
+            return JsonResponse({'ok': False, 'error': str(exc), 'unavailable': exc.slugs}, status=400)
         except ValueError as exc:
             return JsonResponse({'ok': False, 'error': str(exc)}, status=400)
 
