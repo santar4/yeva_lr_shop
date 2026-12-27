@@ -225,6 +225,7 @@ class ImportProductsTests(TestCase):
         # Legacy group card hidden, not deleted
         legacy = Product.objects.get(slug='lr-aloe-via-special-care')
         self.assertFalse(legacy.is_active)
+        self.assertFalse(Product.objects.get(slug='lr-lifetakt-beauty-elixir').is_active)
         response = self.client.get(reverse('product_detail', kwargs={'slug': legacy.slug}))
         self.assertEqual(response.status_code, 404)
 

@@ -32,6 +32,7 @@ LEGACY_GROUP_SLUGS = {
     'lr-lifetakt-mind-master',
     'lr-lifetakt-super-omega',
     'lr-lifetakt-5in1-beauty-elixir',
+    'lr-lifetakt-beauty-elixir',
     'lr-figuactiv-body-mission',
     'lr-aloe-via-concentrated-gel',
     'lr-aloe-via-propolis-cream',
