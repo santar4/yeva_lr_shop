@@ -23,6 +23,33 @@ CATEGORY_DEFAULTS = {
 }
 
 VERIFIED_PRODUCT_PHOTOS = {
+    '20328': (
+        ('20328-aloe-kids-3in1-img-6351', 'Шампунь-кондиціонер і гель для душу Aloe Vera Kids 3 в 1'),
+    ),
+    '80102': (
+        ('80102-pro-balance-tablets', 'Баночки Pro Balance і таблетки у кришці'),
+    ),
+    '80301': (
+        ('80301-vita-active-img-5825', 'Один флакон Vita Active 150 мл серед квітів'),
+    ),
+    '80332': (
+        ('80332-woman-phyto-tulips', 'Баночка капсул Woman Phyto серед білих тюльпанів'),
+    ),
+    '80338': (
+        ('80338-super-omega-img-8837', 'Баночка Super Omega і капсули поруч'),
+    ),
+    '80527': (
+        ('80527-vita-active-duo-img-3176', 'Набір Vita Active з двох флаконів по 150 мл'),
+    ),
+    '80550': (
+        ('80550-protein-power-scoop', 'Банка Protein Power і мірна ложка з порошком'),
+    ),
+    '81140': (
+        ('81140-beauty-elixir-img-1584', 'Упаковка і флакони жіночого еліксиру краси 5 в 1'),
+    ),
+    '81330': (
+        ('81330-liver-support-111943', 'Баночки капсул Liver Support на зелені'),
+    ),
     '20915': (
         ('20915-fermented-cream-gel-img-9219', 'Крем-гель Aloe Vera Fermented у тубі 30 мл'),
     ),
