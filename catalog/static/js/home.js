@@ -225,7 +225,7 @@
                 <div class="flex items-center justify-between gap-3">
                   <span class="w-9 h-9 rounded-[4px] bg-burgundy-soft text-burgundy group-hover:bg-ivory/20 group-hover:text-ivory flex items-center justify-center shrink-0 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5 13.45 9.05a3.5 3.5 0 0 0 1.5 1.5L19.5 12l-4.55 1.45a3.5 3.5 0 0 0-1.5 1.5L12 19.5l-1.45-4.55a3.5 3.5 0 0 0-1.5-1.5L4.5 12l4.55-1.45a3.5 3.5 0 0 0 1.5-1.5L12 4.5Z" />
                     </svg>
                   </span>
                   <span class="text-charcoal group-hover:text-ivory group-hover:translate-x-1 font-bold text-sm transition">→</span>
