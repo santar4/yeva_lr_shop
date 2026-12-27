@@ -693,6 +693,7 @@ const state = {
   wishlist: ['lr-zeitgard-face'],
   checkout: {
     step: 1,
+    contactByChannel: { instagram: '', telegram: '', phone: '' },
     contact: { firstName: '', lastName: '', channel: 'instagram', channelValue: '', email: '' },
     delivery: { city: '', type: 'branch', branch: '', cityRef: '', pointRef: '', manual: false },
     orderCompleted: false,
@@ -852,7 +853,7 @@ function getProductVisualHtml(product, compact = false, customImageUrl = null) {
         decoding="async"
         onload="this.classList.add('is-loaded')"
         onerror="handleMediaFallback(this)"
-        class="media-fade w-full h-full object-cover"
+        class="media-fade w-full h-full ${customImageUrl ? 'object-contain' : 'object-cover'}"
       />
       ${fallbackSvg}
     `;
@@ -1537,6 +1538,10 @@ function trackAnalyticsPageView(page, targetUrl) {
 }
 
 function navigate(page, subParam = null, pushHistory = true, scrollTop = true) {
+  if (state.currentPage === 'checkout') {
+    captureCheckoutContact();
+    saveCheckoutDraft();
+  }
   closeAllOverlays();
   const targetUrl = getUrlForPage(page, subParam);
 
@@ -1557,7 +1562,7 @@ function navigate(page, subParam = null, pushHistory = true, scrollTop = true) {
   }
   if (page === 'checkout') {
     refreshCartQuote();
-    state.checkout.step = 1;
+    if (state.checkout.orderCompleted) state.checkout.step = 1;
     state.checkout.orderCompleted = false;
   }
 
@@ -2941,6 +2946,12 @@ function setProductTab(tabId) {
   });
 }
 
+const CHECKOUT_CHANNEL_META = {
+    instagram: { label: 'Ваш нік в Instagram *', placeholder: '@ваш_нік_в_instagram', type: 'text' },
+    telegram: { label: 'Ваш Telegram (@username або номер) *', placeholder: '@username або +380...', type: 'text' },
+    phone: { label: 'Ваш номер телефону *', placeholder: '+380 (__) ___ __ __', type: 'tel' }
+};
+
 function renderCheckoutPage() {
   const { step, contact, delivery, orderCompleted, lastOrderId } = state.checkout;
 
@@ -2991,11 +3002,7 @@ function renderCheckoutPage() {
     { num: 3, title: 'Підтвердження' }
   ];
 
-  const chMeta = {
-    instagram: { label: 'Ваш нік в Instagram *', placeholder: '@ваш_нік_в_instagram', type: 'text' },
-    telegram: { label: 'Ваш Telegram (@username або номер) *', placeholder: '@username або +380...', type: 'text' },
-    phone: { label: 'Ваш номер телефону *', placeholder: '+380 (__) ___ __ __', type: 'tel' }
-  }[contact.channel || 'instagram'];
+  const chMeta = CHECKOUT_CHANNEL_META[contact.channel];
 
   return `
     <div class="page-view section-photo-bg scrim-light min-h-[75vh]" ${bgPhotoStyle('checkoutPage')}>
@@ -3023,12 +3030,12 @@ function renderCheckoutPage() {
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-xs font-medium text-charcoal mb-1.5">Ім’я *</label>
-                    <input id="chk-fname" type="text" value="${escapeHtml(contact.firstName)}" placeholder="Ваше ім’я" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
+                    <input id="chk-fname" type="text" autocomplete="given-name" value="${escapeHtml(contact.firstName)}" placeholder="Ваше ім’я" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                     <p id="err-chk-fname" class="hidden text-xs text-terracotta mt-1">Вкажіть ім’я</p>
                   </div>
                   <div>
                     <label class="block text-xs font-medium text-charcoal mb-1.5">Прізвище *</label>
-                    <input id="chk-lname" type="text" value="${escapeHtml(contact.lastName)}" placeholder="Ваше прізвище" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
+                    <input id="chk-lname" type="text" autocomplete="family-name" value="${escapeHtml(contact.lastName)}" placeholder="Ваше прізвище" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                     <p id="err-chk-lname" class="hidden text-xs text-terracotta mt-1">Вкажіть прізвище</p>
                   </div>
                 </div>
@@ -3050,7 +3057,7 @@ function renderCheckoutPage() {
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-charcoal mb-1.5">Email *</label>
-                  <input id="chk-email" type="email" value="${escapeHtml(contact.email)}" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
+                  <input id="chk-email" type="email" autocomplete="email" value="${escapeHtml(contact.email)}" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
                   <p id="err-chk-email" class="hidden text-xs text-terracotta mt-1">Вкажіть електронну пошту</p>
                 </div>
                 <div class="pt-3">
@@ -3143,19 +3150,31 @@ function applySavedAddress(idx) {
   state.checkout.delivery = {
     ...delivery, city: addr.city, branch: addr.branch, cityRef: '', pointRef: '', manual: true,
   };
+  saveCheckoutDraft();
   renderApp();
 }
 
 function changeCheckoutChannel(ch) {
-  state.checkout.contact.channel = ch;
-  state.checkout.contact.channelValue = '';
-  renderApp();
+  if (!Object.hasOwn(CHECKOUT_CHANNEL_META, ch)) return;
+  captureCheckoutContact();
+  const contact = state.checkout.contact;
+  contact.channel = ch;
+  contact.channelValue = state.checkout.contactByChannel[ch];
+  const input = document.getElementById('chk-channel-value');
+  const meta = CHECKOUT_CHANNEL_META[ch];
+  document.getElementById('chk-channel-label').textContent = meta.label;
+  input.type = meta.type;
+  input.placeholder = meta.placeholder;
+  input.value = contact.channelValue;
+  input.classList.remove('input-error');
+  document.getElementById('err-chk-channel-value').classList.add('hidden');
+  saveCheckoutDraft();
 }
 
 function setCheckoutStep(num) {
   state.checkout.step = num;
+  saveCheckoutDraft();
   renderApp();
-  if (num === 3) mountTurnstile('checkout-turnstile');
 }
 
 function submitCheckoutStep1(e) {
@@ -3257,6 +3276,7 @@ async function finalizeOrder(e) {
     });
     state.cart = [];
     state.checkout.orderCompleted = true;
+    clearCheckoutDraft();
     state.checkout.orderQuote = res.quote;
     refreshCartQuote();
     state.checkout.lastOrderId = res.id || null;
@@ -4234,6 +4254,7 @@ function renderApp() {
       break;
     case 'checkout':
       root.innerHTML = renderCheckoutPage();
+      if (state.checkout.step === 3) mountTurnstile('checkout-turnstile');
       break;
     case 'care-finder':
       root.innerHTML = typeof window.renderCareFinderPage === 'function' ? window.renderCareFinderPage() : '';
@@ -4294,6 +4315,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('DOMContentLoaded', () => {
   closeAllOverlays();
   loadPersistedState();
+  loadCheckoutDraft();
   applyContactConfiguration();
   updateHeaderBadges();
 

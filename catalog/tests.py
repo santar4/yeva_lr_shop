@@ -249,6 +249,29 @@ class ImportProductsTests(TestCase):
         self.assertEqual(item['price'], '1 329 грн')
         self.assertIsNone(item['oldPrice'])
 
+    def test_repeat_import_keeps_product_photos_and_new_descriptions(self):
+        from cloudinary import CloudinaryResource
+        from catalog.models import ProductImage
+
+        call_command('import_products')
+        kit = Product.objects.get(sku='20905')
+        self.assertIn('img-9233', kit.image.public_id)
+        self.assertEqual(kit.gallery_images.count(), 1)
+        previous = CloudinaryResource(public_id='eva_lr_shop/products/existing-kit', format='webp', resource_type='image')
+        kit.image = previous
+        kit.save(update_fields=['image'])
+        original_description = kit.description
+
+        call_command('import_products')
+        call_command('import_products')
+
+        kit.refresh_from_db()
+        self.assertEqual(kit.image.public_id, previous.public_id)
+        self.assertEqual(kit.description, original_description)
+        self.assertIn('Чотири продукти', kit.short_description)
+        self.assertEqual(ProductImage.objects.filter(product=kit).count(), 2)
+        self.assertFalse(Product.objects.get(sku='20601').is_active)
+
     def test_import_archives_perfume_and_hides_it_from_storefront(self):
         from catalog.services.catalog_data import build_catalog_payload
 

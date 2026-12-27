@@ -3,12 +3,13 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+from cloudinary import CloudinaryResource
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils.text import slugify
 
-from catalog.models import Article, Category, Product
+from catalog.models import Article, Category, Product, ProductImage
 
 
 CATEGORY_DEFAULTS = {
@@ -20,6 +21,17 @@ CATEGORY_DEFAULTS = {
     'microsilver-sets': ('LR Microsilver Plus та сезонні набори', 'blush', 6),
     'perfumes': ('LR Парфуми - Mood Infusion та Iconic Elixirs', 'sand', 7),
 }
+
+VERIFIED_PRODUCT_PHOTOS = {
+    '20915': (
+        ('20915-fermented-cream-gel-img-9219', 'Крем-гель Aloe Vera Fermented у тубі 30 мл'),
+    ),
+    '20905': (
+        ('20905-fermented-special-care-img-9233', 'Чотири продукти набору Aloe Vera Fermented'),
+        ('20905-fermented-special-care-img-7181', 'Набір Aloe Vera Fermented з косметичкою'),
+    ),
+}
+
 
 RETIRED_CATEGORY_SLUGS = {'perfumes'}
 
@@ -70,6 +82,27 @@ def _parse_bool(val, default=False):
     if s in ('0', 'false', 'no', 'n'):
         return False
     return default
+
+
+def _add_verified_photos():
+    products = Product.objects.filter(sku__in=VERIFIED_PRODUCT_PHOTOS, is_active=True)
+    for product in products:
+        images = list(product.gallery_images.all())
+        existing = {item.image.public_id for item in images if item.image}
+        if product.image:
+            existing.add(product.image.public_id)
+        next_order = max((item.order for item in images), default=0) + 1
+        for name, alt in VERIFIED_PRODUCT_PHOTOS[product.sku]:
+            photo = CloudinaryResource(public_id=f'eva_lr_shop/products/{name}', format='webp', resource_type='image')
+            if photo.public_id in existing:
+                continue
+            if not product.image:
+                product.image = photo
+                product.save(update_fields=['image'])
+            else:
+                ProductImage.objects.create(product=product, image=photo, alt=alt, order=next_order)
+                next_order += 1
+            existing.add(photo.public_id)
 
 
 class Command(BaseCommand):
@@ -220,6 +253,8 @@ class Command(BaseCommand):
                     published_count += 1
                 elif needs_review:
                     review_count += 1
+
+        _add_verified_photos()
 
         # 3. Re-link Article #1 ("З чого почати знайомство з лінійкою Aloe Via") to the 3 SKU-backed Aloe Via products
         aloe_article = Article.objects.filter(title='З чого почати знайомство з лінійкою Aloe Via').first()
