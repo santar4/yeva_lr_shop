@@ -272,8 +272,8 @@ class ImportProductsTests(TestCase):
                 self.assertNotIn('Mind Master Extreme', product['description'])
                 self.assertTrue(product['warnings'])
 
-    def test_import_keeps_reviewed_cards_unpublished(self):
-        skus = ('80950', '20601', '20670', '20679', '20689', '28319', '28317')
+    def test_import_publishes_only_verified_cards(self):
+        skus = ('20601', '20670', '20679', '20689')
         call_command('import_products')
         flagged = Product.objects.filter(sku__in=skus)
         self.assertEqual(flagged.count(), len(skus))
@@ -282,7 +282,18 @@ class ImportProductsTests(TestCase):
         call_command('import_products')
 
         self.assertEqual(flagged.filter(is_active=False, needs_review=True).count(), len(skus))
-        eye_cream = flagged.get(sku='28319')
+        verified = Product.objects.filter(
+            sku__in=('80950', '28317', '28319'), is_active=True, needs_review=False,
+        )
+        self.assertEqual(verified.count(), 3)
+        red = verified.get(sku='80950')
+        self.assertTrue(red.ingredients.startswith('сік червоного винограду'))
+        self.assertIn('80 мл', red.daily_dose)
+        self.assertIn('у недоступному для дітей місці', red.warnings)
+        day_cream = verified.get(sku='28317')
+        self.assertIn('екстракт кісточок обліпихи', day_cream.ingredients)
+        self.assertIn('щоранку', day_cream.usage)
+        eye_cream = verified.get(sku='28319')
         self.assertIn('екстракт квітів жасмину самбак', eye_cream.ingredients)
         self.assertIn('діамантовий порошок', eye_cream.ingredients)
         self.assertNotIn('олія насіння фісташки', eye_cream.ingredients)
