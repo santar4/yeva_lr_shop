@@ -1,4 +1,4 @@
-{% load static %}
+{% load static storefront_json %}
 <!DOCTYPE html>
 <html lang="uk" class="scroll-smooth">
 <head>
@@ -72,7 +72,7 @@
   {% include 'partials/_overlays.html' %}
 
   {{ cloudinary_overrides|json_script:"cloudinary-overrides" }}
-  {{ catalog_payload|json_script:"catalog-data" }}
+  {{ catalog_payload|storefront_json:"catalog-data" }}
   <script>
     window.EVA_INITIAL_ROUTE = {
       page: "{{ initial_page|default:''|escapejs }}",

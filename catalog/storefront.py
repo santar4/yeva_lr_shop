@@ -21,8 +21,7 @@ def build_storefront_context(request, payload):
         return {
             'featured_products': (featured + [p for p in products if p['id'] not in featured_ids])[:8],
             'store_categories': categories,
-            'category_counts': counts,
-        }
+            }
 
     if view_name == 'product_detail':
         slug = route.kwargs['slug']
@@ -40,13 +39,16 @@ def build_storefront_context(request, payload):
 def _catalog_context(request, products, categories, counts):
     category = request.GET.get('category', 'all')
     promo_count = sum(p['hasPromo'] for p in products)
-    options = [{'id': 'all', 'name': 'Уся продукція LR', 'count': len(products)}]
+    options = [{'id': 'all', 'name': 'Увесь каталог', 'count': len(products)}]
     if promo_count:
         options.append({'id': 'promo', 'name': 'Акційні товари', 'count': promo_count})
     options.extend({**c, 'count': counts[c['id']]} for c in categories)
     selected = next((option for option in options if option['id'] == category), options[0])
     category = selected['id']
-    campaign = request.GET.get('campaign', '')
+    campaign = request.GET.get('campaign', '') if category == 'promo' else ''
+    campaigns = {key for product in products for key in product['promoCampaigns']}
+    if campaign not in campaigns:
+        campaign = ''
     search = request.GET.get('q', '').strip()[:150]
     purpose = request.GET.get('purpose', 'all')
     sort = request.GET.get('sort', 'popular')

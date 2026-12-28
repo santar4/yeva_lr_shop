@@ -25,11 +25,11 @@
       {% if product.description %}<p>{{ product.description }}</p>{% endif %}
       <dl>{% for label, value in product.specs %}<div class="flex gap-2"><dt class="font-semibold">{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
     </section>
-    {% if product.ingredients or product.isSupplement or product.allergens %}
+    {% if product.ingredients or product.ingredientsNeedVerification or product.allergens %}
     <section class="space-y-2">
       <h2 class="font-display text-2xl">Склад</h2>
       {% if product.ingredients %}<p>{{ product.ingredients }}</p>
-      {% elif product.isSupplement %}<p>Склад уточнюється за етикеткою.</p>{% endif %}
+      {% elif product.ingredientsNeedVerification %}<p>Склад потрібно перевірити за етикеткою.</p>{% endif %}
       {% if product.allergens %}<p><strong>Алергени:</strong> {{ product.allergens }}</p>{% endif %}
     </section>
     {% endif %}

@@ -2409,7 +2409,7 @@ function renderProductPage() {
   const tabs = [
     ...((product.description || product.warnings || product.isSupplement) ? [{ id: 'description', label: 'Опис' }] : []),
     { id: 'specs', label: 'Характеристики' },
-    ...((product.ingredients || product.allergens) ? [{ id: 'ingredients', label: 'Склад' }] : []),
+    ...((product.ingredients || product.ingredientsNeedVerification || product.allergens) ? [{ id: 'ingredients', label: 'Склад' }] : []),
     ...((product.usage || product.dailyDose) ? [{ id: 'usage', label: 'Спосіб застосування' }] : []),
     { id: 'reviews', label: 'Відгуки' }
   ];
@@ -2569,7 +2569,7 @@ function renderProductTabContent(product, tabId) {
   if (tabId === 'ingredients') {
     return `
       <div class="space-y-3">
-        ${product.ingredients ? `<div class="p-4 rounded-xl surface-card-parchment text-sm text-olive leading-relaxed">${escapeHtml(product.ingredients)}</div>` : ''}
+        ${product.ingredients ? `<div class="p-4 rounded-xl surface-card-parchment text-sm text-olive leading-relaxed">${escapeHtml(product.ingredients)}</div>` : (product.ingredientsNeedVerification ? '<p>Склад потрібно перевірити за етикеткою.</p>' : '')}
         ${product.allergens ? `<div class="p-4 rounded-xl surface-card-blush text-xs sm:text-sm text-charcoal leading-relaxed"><strong>Алергени:</strong> ${escapeHtml(product.allergens)}</div>` : ''}
       </div>
     `;

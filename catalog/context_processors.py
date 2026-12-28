@@ -41,7 +41,10 @@ def site_context(request):
         overrides = {k: v for k, v in overrides.items() if v}
         footer_bg_url = overrides.get('footerBg', '')
 
-    catalog_payload = build_catalog_payload()
+    route = request.resolver_match
+    view_name = route.url_name if route else ''
+    selected_slug = route.kwargs.get('slug') if view_name == 'product_detail' else None
+    catalog_payload = build_catalog_payload(view_name, selected_slug)
 
     ga4_id = getattr(settings, 'GA4_MEASUREMENT_ID', '')
     meta_pixel_id = getattr(settings, 'META_PIXEL_ID', '')
