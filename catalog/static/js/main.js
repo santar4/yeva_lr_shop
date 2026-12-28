@@ -2550,6 +2550,40 @@ function renderProductPage() {
   `;
 }
 
+function renderProductDescription(description) {
+  if (!description) return '';
+  const lines = String(description).replace(/\r\n/g, '\n').split('\n');
+  const html = [];
+  let listItems = [];
+
+  const flushList = () => {
+    if (!listItems.length) return;
+    html.push(`<ul class="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-olive leading-relaxed">${listItems.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`);
+    listItems = [];
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushList();
+      continue;
+    }
+    if (/^[-•]\s+/.test(line)) {
+      listItems.push(line.replace(/^[-•]\s+/, ''));
+      continue;
+    }
+    flushList();
+    if (line.endsWith(':') && line.length <= 40) {
+      html.push(`<p class="text-sm sm:text-base font-medium text-charcoal">${escapeHtml(line)}</p>`);
+    } else {
+      html.push(`<p class="text-sm sm:text-base text-olive leading-relaxed">${escapeHtml(line)}</p>`);
+    }
+  }
+  flushList();
+
+  return `<div class="space-y-2.5">${html.join('')}</div>`;
+}
+
 function renderProductTabContent(product, tabId) {
   if (tabId === 'description') {
     const warnings = (product.warnings || '').trim().replace(/3-\s+галлату/g, '3-галлату')
@@ -2558,7 +2592,7 @@ function renderProductTabContent(product, tabId) {
       warnings.push('Не є лікарським засобом.');
     }
     return `
-      ${product.description ? `<p class="text-sm sm:text-base text-olive leading-relaxed">${escapeHtml(product.description)}</p>` : ''}
+      ${renderProductDescription(product.description)}
       ${warnings.length ? `
         <aside class="mt-4 p-4 rounded-xl surface-card-blush text-xs text-charcoal">
           <strong>Застереження</strong>

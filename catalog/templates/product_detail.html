@@ -22,7 +22,7 @@
   <div class="space-y-5 text-charcoal">
     <section class="space-y-2">
       <h2 class="font-display text-2xl">Опис і характеристики</h2>
-      {% if product.description %}<p>{{ product.description }}</p>{% endif %}
+      {% if product.description %}{{ product.description|linebreaks }}{% endif %}
       <dl>{% for label, value in product.specs %}<div class="flex gap-2"><dt class="font-semibold">{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
     </section>
     {% if product.ingredients or product.ingredientsNeedVerification or product.allergens %}
