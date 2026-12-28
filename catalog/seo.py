@@ -1,13 +1,19 @@
 import json
 
 from django.http import HttpResponse
+from django.shortcuts import render
+from django.templatetags.static import static
+from django.utils import timezone
 
+from .services.pricing import product_price
 from .templatetags.cloudinary_extras import cld
 
 DEFAULT_OG_IMAGE = cld(
     'https://res.cloudinary.com/delonpzna/image/upload/v1797703798/eva_lr_shop/backgrounds/hero-botanical-aloe.webp',
     1200,
 )
+
+SOCIAL_PAGES = frozenset(('home', 'catalog', 'about', 'partnership'))
 
 PAGE_SEO = {
     'home': {
@@ -60,6 +66,21 @@ PAGE_SEO = {
         'description': 'Особистий кабінет та список обраних позицій LR Health & Beauty.',
         'robots': 'noindex, follow',
     },
+    'wishlist': {
+        'title': 'Обрані товари - Єва',
+        'description': 'Збережені в цьому браузері товари каталогу LR.',
+        'robots': 'noindex, follow',
+    },
+    '404': {
+        'title': 'Сторінку не знайдено (404) - Єва',
+        'description': 'Ця сторінка недоступна. Поверніться на головну або до каталогу.',
+        'robots': 'noindex, follow',
+    },
+    '500': {
+        'title': 'Помилка сервера (500) - Єва',
+        'description': 'Виникла помилка сервера. Спробуйте відкрити сторінку пізніше.',
+        'robots': 'noindex, follow',
+    },
     'design-system': {
         'title': 'Дизайн-система - Єва',
         'description': 'Палітра та компоненти інтерфейсу сайту.',
@@ -74,6 +95,7 @@ def robots_txt(request):
         'Disallow: /admin/',
         'Disallow: /checkout/',
         'Disallow: /account/',
+        'Disallow: /api/',
         'Disallow: /design-system/',
         f'Sitemap: {request.build_absolute_uri("/sitemap.xml")}',
     ]
@@ -93,14 +115,24 @@ def _product_og_image(product):
 
 def build_seo_context(request, initial_page, product=None):
     canonical_url = request.build_absolute_uri(request.path)
+    filtered_catalog = initial_page == 'catalog' and any(
+        request.GET.get(key) for key in ('q', 'category', 'purpose', 'sort')
+    )
+    if initial_page == 'catalog' and not filtered_catalog:
+        page = request.GET.get('page', '')
+        if len(page) < 8 and page.isascii() and page.isdigit() and int(page) > 1:
+            canonical_url = f'{canonical_url}?page={int(page)}'
     site_root = request.build_absolute_uri('/')
 
     meta = PAGE_SEO.get(initial_page, PAGE_SEO['home'])
     title = meta['title']
     description = meta['description']
-    robots = meta['robots']
+    robots = 'noindex, follow' if filtered_catalog else meta['robots']
     og_type = 'website'
-    og_image = DEFAULT_OG_IMAGE
+    og_image = (
+        request.build_absolute_uri(static(f'social/{initial_page}.jpg'))
+        if initial_page in SOCIAL_PAGES else DEFAULT_OG_IMAGE
+    )
 
     graph = [
         {
@@ -113,7 +145,7 @@ def build_seo_context(request, initial_page, product=None):
         {
             '@type': 'Organization',
             '@id': f'{site_root}#organization',
-            'name': 'Єва Таран - LR Health & Beauty Україна',
+            'name': 'Магазин Єви Таран',
             'url': site_root,
             'logo': DEFAULT_OG_IMAGE,
             'founder': {'@id': f'{site_root}#owner'},
@@ -131,13 +163,24 @@ def build_seo_context(request, initial_page, product=None):
             '@type': 'Product',
             'name': product.name,
             'description': product.short_description or product.description or product.name,
-            'image': [og_image],
             'url': canonical_url,
             'brand': {
                 '@type': 'Brand',
                 'name': 'LR Health & Beauty',
             },
         }
+        if product.image:
+            product_ld['image'] = [og_image]
+        pricing = product_price(product, timezone.localdate())
+        if pricing.current is not None:
+            product_ld['offers'] = {
+                '@type': 'Offer',
+                'price': str(pricing.current),
+                'priceCurrency': 'UAH',
+                'url': canonical_url,
+            }
+            if pricing.promo_active and product.promo_ends_at:
+                product_ld['offers']['priceValidUntil'] = product.promo_ends_at.isoformat()
         if product.sku:
             product_ld['sku'] = product.sku
         if product.category_id:
@@ -163,3 +206,11 @@ def build_seo_context(request, initial_page, product=None):
             .replace('&', '\\u0026')
         ),
     }
+
+
+def page_not_found(request, exception):
+    return render(request, '404.html', {'seo': build_seo_context(request, '404')}, status=404)
+
+
+def server_error(request):
+    return render(request, '500.html', {'seo': build_seo_context(request, '500')}, status=500)
