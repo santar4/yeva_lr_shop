@@ -119,7 +119,13 @@
   });
 
   function renderHomePage() {
-    const popularProducts = PRODUCTS.slice(0, 8);
+    const FEATURED_HOME_SKUS = ['20905', '80750', '80102', '80940', '80338', '81140', '28100', '81240'];
+    const pinnedPopular = FEATURED_HOME_SKUS
+      .map(sku => PRODUCTS.find(p => String(p.sku) === sku))
+      .filter(Boolean);
+    const popularProducts = pinnedPopular.length >= 8
+      ? pinnedPopular
+      : [...pinnedPopular, ...PRODUCTS.filter(p => !pinnedPopular.includes(p))].slice(0, 8);
     const categoryBlocks = CATEGORIES.filter(c => c.id !== 'all' && c.id !== 'promo');
     const hasReviews = CLIENT_REVIEWS.length > 0;
     const currentSlide = hasReviews ? state.reviews.activeSlide % CLIENT_REVIEWS.length : 0;
