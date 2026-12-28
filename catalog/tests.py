@@ -223,12 +223,11 @@ class ImportProductsTests(TestCase):
         call_command('seed_catalog')
         call_command('import_products')
         first_count = Product.objects.filter(is_active=True).count()
-        self.assertEqual(first_count, 140)
-        # Legacy group card hidden, not deleted
-        legacy = Product.objects.get(slug='lr-aloe-via-special-care')
-        self.assertFalse(legacy.is_active)
-        self.assertFalse(Product.objects.get(slug='lr-lifetakt-beauty-elixir').is_active)
-        response = self.client.get(reverse('product_detail', kwargs={'slug': legacy.slug}))
+        self.assertEqual(first_count, 135)
+        # Legacy group cards deleted from DB
+        self.assertFalse(Product.objects.filter(slug='lr-aloe-via-special-care').exists())
+        self.assertFalse(Product.objects.filter(slug='lr-lifetakt-beauty-elixir').exists())
+        response = self.client.get(reverse('product_detail', kwargs={'slug': 'lr-aloe-via-special-care'}))
         self.assertEqual(response.status_code, 404)
 
         # Edit description manually on one product and re-run import_products
@@ -272,7 +271,7 @@ class ImportProductsTests(TestCase):
         self.assertEqual(kit.description, original_description)
         self.assertIn('Aloe Vera Fermented', kit.short_description)
         self.assertEqual(ProductImage.objects.filter(product=kit).count(), 2)
-        self.assertFalse(Product.objects.get(sku='20601').is_active)
+        self.assertFalse(Product.objects.filter(sku='20601').exists())
 
     def test_import_archives_perfume_and_hides_it_from_storefront(self):
         from catalog.services.catalog_data import build_catalog_payload
@@ -280,18 +279,12 @@ class ImportProductsTests(TestCase):
         skus = [str(sku) for sku in (*range(30700, 30718), *range(31010, 31014))]
         call_command('import_products')
         category = Category.objects.get(slug='perfumes')
-        items = Product.objects.filter(category=category, sku__in=skus)
-        self.assertEqual(items.count(), 22)
-        self.assertEqual(items.filter(is_active=False).count(), 22)
-        Category.objects.filter(pk=category.pk).update(is_active=True)
-        items.update(is_active=True)
-        call_command('import_products')
-
-        self.assertEqual(items.filter(is_active=False).count(), 22)
+        items = Product.objects.filter(sku__in=skus)
+        self.assertEqual(items.count(), 0)
         self.assertFalse(Category.objects.get(pk=category.pk).is_active)
         self.assertTrue(Product.objects.get(sku='20630').is_active)
         data = build_catalog_payload()
-        self.assertEqual(len(data['products']), 140)
+        self.assertEqual(len(data['products']), 135)
         self.assertNotIn('perfumes', {category['id'] for category in data['categories']})
         for sku in skus:
             self.assertEqual(self.client.get(reverse('product_detail', args=[f'lr-{sku}'])).status_code, 404)
@@ -327,13 +320,8 @@ class ImportProductsTests(TestCase):
     def test_import_publishes_only_verified_cards(self):
         skus = ('20601', '20670', '20679', '20689')
         call_command('import_products')
-        flagged = Product.objects.filter(sku__in=skus)
-        self.assertEqual(flagged.count(), len(skus))
-        flagged.update(is_active=True, needs_review=False)
-
-        call_command('import_products')
-
-        self.assertEqual(flagged.filter(is_active=False, needs_review=True).count(), len(skus))
+        self.assertEqual(Product.objects.filter(sku__in=skus).count(), 0)
+        self.assertEqual(Product.objects.filter(is_active=False).count(), 0)
         verified = Product.objects.filter(
             sku__in=('80950', '28317', '28319'), is_active=True, needs_review=False,
         )

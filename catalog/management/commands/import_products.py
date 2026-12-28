@@ -192,6 +192,7 @@ class Command(BaseCommand):
         published_count = 0
         review_count = 0
         seen = set()
+        imported_skus = set()
 
         with csv_path.open('r', encoding='utf-8-sig', newline='') as f:
             reader = csv.DictReader(f)
@@ -218,6 +219,8 @@ class Command(BaseCommand):
                     raise CommandError(f'Рядок {reader.line_num} ({sku or name}): {exc}.') from None
 
                 seen.add(identity)
+                if sku:
+                    imported_skus.add(sku)
                 category = cat_map[cat_slug]
                 short_description = (row.get('short_description') or '').strip()
                 suitable_for = (row.get('suitable_for') or '').replace(' | ', '\n').strip()
@@ -314,6 +317,12 @@ class Command(BaseCommand):
 
         _add_verified_photos()
 
+        # 2. Permanently delete all hidden/inactive products or SKUs removed from products.csv
+        deleted_count, _ = Product.objects.filter(is_active=False).delete()
+        if imported_skus:
+            extra_deleted, _ = Product.objects.exclude(sku__in=imported_skus).delete()
+            deleted_count += extra_deleted
+
         # 3. Re-link Article #1 ("З чого почати знайомство з лінійкою Aloe Via") to the 3 SKU-backed Aloe Via products
         aloe_article = Article.objects.filter(title='З чого почати знайомство з лінійкою Aloe Via').first()
         if aloe_article:
@@ -325,6 +334,6 @@ class Command(BaseCommand):
             self.style.SUCCESS(
                 f'Імпорт завершено: створено={created_count}, оновлено={updated_count}, '
                 f'опубліковано={published_count}, приховано_для_перевірки={review_count}, '
-                f'приховано_старих_групових={hidden_legacy}.'
+                f'приховано_старих_групових={hidden_legacy}, видалено_прихованих={deleted_count}.'
             )
         )
