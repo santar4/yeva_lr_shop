@@ -424,7 +424,7 @@ class Command(BaseCommand):
             (
                 'friend-of-the-sea',
                 'Friend of the Sea',
-                'Міжнародний стандарт сертифікації продуктів, що підтримують відповідальне рибальство та збереження морських екосистем. Застосовується до відповідних продуктів LR із морською сировиною (зокрема джерел омега-3 жирних кислот).',
+                'Перевірити чинність сертифіката для відповідних продуктів LR перед публікацією.',
                 5,
             ),
             (
@@ -440,7 +440,7 @@ class Command(BaseCommand):
                 defaults={
                     'code': code,
                     'official_text': official_text,
-                    'is_active': True,
+                    'is_active': slug != 'friend-of-the-sea',
                     'order': order,
                 },
             )

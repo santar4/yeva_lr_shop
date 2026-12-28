@@ -70,7 +70,8 @@ class SeedCatalogTests(TestCase):
         self.assertEqual(Product.objects.filter(is_active=True).count(), 11)
         self.assertEqual(PartnerCountry.objects.filter(is_active=True).count(), 30)
         self.assertEqual(StarterSet.objects.filter(is_active=True).count(), 3)
-        self.assertEqual(QualityCertificate.objects.filter(is_active=True).count(), 6)
+        self.assertEqual(QualityCertificate.objects.filter(is_active=True).count(), 5)
+        self.assertFalse(QualityCertificate.objects.get(slug='friend-of-the-sea').is_active)
         self.assertEqual(PartnerCountry.objects.get(name='Україна').min_order, '2 999 грн')
         self.assertEqual(PartnerCountry.objects.get(name='Австрія').min_order, '')
 
