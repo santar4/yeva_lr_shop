@@ -220,6 +220,7 @@ class Command(BaseCommand):
                 seen.add(identity)
                 category = cat_map[cat_slug]
                 short_description = (row.get('short_description') or '').strip()
+                suitable_for = (row.get('suitable_for') or '').replace(' | ', '\n').strip()
                 description = (row.get('description') or '').strip()
                 ingredients = (row.get('ingredients') or '').strip()
                 allergens = (row.get('allergens') or '').strip()
@@ -266,6 +267,7 @@ class Command(BaseCommand):
                         promo_gift=promo_gift,
                         country_of_origin='Німеччина',
                         short_description=short_description,
+                        suitable_for=suitable_for,
                         description=description,
                         ingredients=ingredients,
                         allergens=allergens,
@@ -300,6 +302,7 @@ class Command(BaseCommand):
                     # Never overwrite manually edited descriptions!
                     if not existing.description_edited_manually:
                         existing.short_description = short_description
+                        existing.suitable_for = suitable_for
                         existing.description = description
                     existing.save()
                     updated_count += 1

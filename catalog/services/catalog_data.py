@@ -90,6 +90,7 @@ def build_catalog_payload(view_name=None, selected_slug=None):
                 **pricing.display(),
                 'volume': p.volume,
                 'shortDesc': p.short_description,
+                'suitableFor': [line.strip() for line in (p.suitable_for or '').splitlines() if line.strip()],
                 'isSupplement': is_supplement,
             }
             if all_sections or p.slug == selected_slug:

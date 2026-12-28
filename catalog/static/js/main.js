@@ -2487,6 +2487,20 @@ function renderProductPage() {
 
             <p class="text-sm sm:text-base text-olive leading-relaxed">${escapeHtml(product.shortDesc)}</p>
 
+            ${Array.isArray(product.suitableFor) && product.suitableFor.length > 0 ? `
+              <div class="p-4 rounded-xl surface-card-parchment border border-hairline space-y-2">
+                <p class="text-xs font-bold uppercase tracking-[0.12em] text-burgundy">Вам підійде, якщо:</p>
+                <ul class="space-y-1.5 text-xs sm:text-sm text-charcoal leading-relaxed">
+                  ${product.suitableFor.slice(0, 3).map(item => `
+                    <li class="flex items-start gap-2">
+                      <span class="text-burgundy font-bold mt-0.5">-</span>
+                      <span>${escapeHtml(item)}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            ` : ''}
+
             <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <div class="inline-flex items-center justify-between sm:justify-start border border-hairline rounded-xl bg-ivory px-2">
                 <button onclick="changeProductQty(-1)" class="w-10 h-12 text-lg text-charcoal hover:text-burgundy">−</button>
