@@ -268,7 +268,7 @@ class ImportProductsTests(TestCase):
         kit.refresh_from_db()
         self.assertEqual(kit.image.public_id, previous.public_id)
         self.assertEqual(kit.description, original_description)
-        self.assertIn('Чотири продукти', kit.short_description)
+        self.assertIn('Aloe Vera Fermented', kit.short_description)
         self.assertEqual(ProductImage.objects.filter(product=kit).count(), 2)
         self.assertFalse(Product.objects.get(sku='20601').is_active)
 
