@@ -183,6 +183,11 @@ class Product(models.Model):
         help_text='Коротке відео без звуку (оптимізується Cloudinary автоматично). Показується при наведенні на картку.',
     )
     short_description = models.TextField('Короткий опис', blank=True)
+    suitable_for = models.TextField(
+        'Вам підійде, якщо (по пункту на рядок)',
+        blank=True,
+        help_text='До 3 коротких пунктів. Відображається на сторінці товару одразу під ціною.',
+    )
     description = models.TextField('Повний опис', blank=True)
     description_edited_manually = models.BooleanField(
         'Опис відредаговано вручну',
