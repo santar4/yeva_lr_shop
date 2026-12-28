@@ -27,6 +27,35 @@ function cldSrcset(url, widths = [400, 700, 1000], mode = 'default') {
   return widths.map(w => `${cldUrl(url, w, mode)} ${w}w`).join(', ');
 }
 
+function cldVideoUrl(url, width = 480) {
+  if (!url) return '';
+  const normalized = String(url).replace(/^http:\/\//i, 'https://');
+  const marker = '/upload/';
+  if (!normalized.includes(marker)) return normalized;
+  const cleanUrl = normalized.replace(/\/upload\/(?:[a-z]{1,3}_[^/]+)(?:,[a-z]{1,3}_[^/]+)*\//, marker);
+  return cleanUrl.replace(marker, `${marker}f_auto,q_auto:eco,ac_none,c_limit,w_${width}/`);
+}
+
+function playCardVideo(container) {
+  const vid = container && container.querySelector('video[data-hover-video]');
+  if (!vid) return;
+  if (!vid.src && vid.dataset.src) {
+    vid.src = vid.dataset.src;
+  }
+  vid.classList.remove('opacity-0');
+  vid.classList.add('opacity-100');
+  const p = vid.play();
+  if (p && typeof p.catch === 'function') p.catch(() => {});
+}
+
+function stopCardVideo(container) {
+  const vid = container && container.querySelector('video[data-hover-video]');
+  if (!vid) return;
+  vid.pause();
+  vid.classList.remove('opacity-100');
+  vid.classList.add('opacity-0');
+}
+
 const CLD_ASSETS = {
   evaHero: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703796/eva_lr_shop/brand/eva-portrait-hero.webp',
   evaAbout: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703797/eva_lr_shop/brand/eva-portrait-about.webp',
@@ -464,6 +493,7 @@ function hydrateCatalogFromDb() {
     DB_DATA.products.forEach(p => PRODUCTS.push({
       ...p,
       imageUrl: cldUrl(p.imageUrl, 900),
+      videoUrl: p.videoUrl ? cldVideoUrl(p.videoUrl, 480) : '',
       gallery: (Array.isArray(p.gallery) ? p.gallery : []).map(u => cldUrl(u, 1100))
     }));
   }
@@ -2120,10 +2150,21 @@ function renderProductCard(product, mode = 'grid') {
   return `
     <article data-reveal class="group flex flex-col justify-between">
       <div>
-        <div class="relative rounded-[4px] bg-[#E8E1D5] overflow-hidden" style="aspect-ratio: 4 / 4.6;">
+        <div class="relative rounded-[4px] bg-[#E8E1D5] overflow-hidden" style="aspect-ratio: 4 / 4.6;" ${product.videoUrl ? 'onmouseenter="playCardVideo(this)" onmouseleave="stopCardVideo(this)"' : ''}>
           <div onclick="openProduct('${product.id}')" class="w-full h-full cursor-pointer relative">
             ${getProductVisualHtml(product)}
-            ${hoverImg ? `
+            ${product.videoUrl ? `
+              <video
+                data-hover-video
+                data-src="${escapeHtml(product.videoUrl)}"
+                muted
+                loop
+                playsinline
+                preload="none"
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300"
+              ></video>
+            ` : (hoverImg ? `
               <img
                 src="${escapeHtml(hoverImg)}"
                 alt=""
@@ -2132,7 +2173,7 @@ function renderProductCard(product, mode = 'grid') {
                 onerror="this.style.display='none'"
                 class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
               />
-            ` : ''}
+            ` : '')}
           </div>
 
           ${hasPromo ? `

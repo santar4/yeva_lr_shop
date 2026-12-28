@@ -173,6 +173,14 @@ class Product(models.Model):
     volume = models.CharField('Об’єм / комплектація', max_length=80, blank=True)
     country_of_origin = models.CharField('Країна виробництва', max_length=80, blank=True)
     image = CloudinaryField('Основне фото', folder='eva_lr_shop/products', blank=True, null=True)
+    video = CloudinaryField(
+        'Відео товару (hover-прев’ю)',
+        resource_type='video',
+        folder='eva_lr_shop/products/videos',
+        blank=True,
+        null=True,
+        help_text='Коротке відео без звуку (оптимізується Cloudinary автоматично). Показується при наведенні на картку.',
+    )
     short_description = models.TextField('Короткий опис', blank=True)
     description = models.TextField('Повний опис', blank=True)
     description_edited_manually = models.BooleanField(

@@ -98,6 +98,7 @@ def build_catalog_payload():
                 'hasPromo': pricing.promo_active or bool(promo_campaigns),
                 'badge': '' if promo_expired else (p.badge or ('Акція' if pricing.promo_active else '')),
                 'imageUrl': main_img,
+                'videoUrl': _field_url(p.video),
                 'gallery': gallery,
                 'sku': p.sku,
                 **pricing.display(),
