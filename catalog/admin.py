@@ -111,10 +111,10 @@ class ProductAdmin(admin.ModelAdmin):
 @admin.register(ConsultationRequest)
 class ConsultationRequestAdmin(admin.ModelAdmin):
     list_display = ('name', 'topic', 'channel', 'contact_value', 'is_processed', 'created_at')
-    list_filter = ('topic', 'channel', 'is_processed')
+    list_filter = ('topic', 'channel', 'is_processed', 'notification_status')
     search_fields = ('name', 'contact_value', 'note')
     exclude = ('order_quote', 'order_delivery')
-    readonly_fields = ('delivery_details', 'order_details')
+    readonly_fields = ('delivery_details', 'order_details', 'notification_status')
 
     @admin.display(description='Доставка замовлення')
     def delivery_details(self, obj):

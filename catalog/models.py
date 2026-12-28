@@ -264,6 +264,12 @@ class ConsultationRequest(models.Model):
     )
     order_quote = models.JSONField('Розрахунок замовлення', null=True, blank=True)
     order_delivery = models.JSONField('Доставка замовлення', null=True, blank=True)
+    submission_id = models.UUIDField(null=True, unique=True, editable=False)
+    submission_digest = models.CharField(max_length=64, blank=True, editable=False)
+    notification_status = models.CharField(
+        'Сповіщення в Telegram', max_length=12, blank=True, editable=False,
+        choices=[('pending', 'Очікує'), ('sent', 'Надіслано'), ('failed', 'Не надіслано')],
+    )
     created_at = models.DateTimeField('Створено', auto_now_add=True)
     is_processed = models.BooleanField('Опрацьовано', default=False)
 
@@ -319,6 +325,8 @@ class Review(models.Model):
         blank=True,
         null=True,
     )
+    submission_id = models.UUIDField(null=True, unique=True, editable=False)
+    submission_digest = models.CharField(max_length=64, blank=True, editable=False)
     is_published = models.BooleanField('Опубліковано', default=False)
     created_at = models.DateTimeField('Створено', auto_now_add=True)
 

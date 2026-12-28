@@ -383,13 +383,13 @@ function getCsrfToken() {
 
 const turnstileWidgets = {};
 
-function mountTurnstile(containerId) {
+function mountTurnstile(containerId, attempts = 0) {
   const siteKey = window.EVA_TURNSTILE_SITE_KEY || '';
   if (!siteKey) return;
   const el = document.getElementById(containerId);
   if (!el) return;
   if (typeof window.turnstile === 'undefined') {
-    setTimeout(() => mountTurnstile(containerId), 300);
+    if (attempts < 40) setTimeout(() => mountTurnstile(containerId, attempts + 1), 300);
     return;
   }
   if (turnstileWidgets[containerId] !== undefined) {
@@ -407,6 +407,37 @@ function getTurnstileToken(containerId) {
   const widgetId = turnstileWidgets[containerId];
   if (widgetId !== undefined && typeof window.turnstile !== 'undefined') {
     return window.turnstile.getResponse(widgetId) || '';
+const pendingFormSubmissions = new Map();
+
+async function submitProtectedForm(containerId, endpoint, fields) {
+  const body = JSON.stringify(fields);
+  let pending = pendingFormSubmissions.get(containerId);
+  if (pending?.body !== body) {
+    pending = { body, key: crypto.randomUUID() };
+    pendingFormSubmissions.set(containerId, pending);
+  }
+  let accepted = false;
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCsrfToken(),
+        'Idempotency-Key': pending.key
+      },
+      body: JSON.stringify({ ...fields, cf_turnstile_response: getTurnstileToken(containerId) })
+    });
+    const result = await response.json();
+    accepted = response.ok && result.ok;
+    if (accepted) pendingFormSubmissions.delete(containerId);
+    return result;
+  } finally {
+    if (!accepted && window.turnstile && turnstileWidgets[containerId] !== undefined) {
+      window.turnstile.reset(turnstileWidgets[containerId]);
+    }
+  }
+}
+
   }
   const input = document.querySelector(`#${containerId} input[name="cf-turnstile-response"]`);
   return input ? input.value : '';
@@ -1507,6 +1538,7 @@ function renderCartDrawer() {
         </div>
       </div>
     `;
+  if (submitBtn?.disabled) return;
   }).join('');
 }
 
@@ -1617,26 +1649,17 @@ async function submitConsultForm(e) {
   if (submitBtn) submitBtn.disabled = true;
 
   try {
-    const resp = await fetch('/api/consult/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCsrfToken()
-      },
-      body: JSON.stringify({
-        topic: typeSelect ? typeSelect.value : 'consultation',
-        name: nameInput.value.trim(),
-        channel,
-        contact_value: channelInput.value.trim(),
-        note: noteInput ? noteInput.value.trim() : '',
-        context: contextInput ? contextInput.value.trim() : '',
-        privacy_consent: true,
-        website: honeypotInput ? honeypotInput.value : '',
-        cf_turnstile_response: getTurnstileToken('consult-turnstile')
-      })
+    const res = await submitProtectedForm('consult-turnstile', '/api/consult/', {
+      topic: typeSelect ? typeSelect.value : 'consultation',
+      name: nameInput.value.trim(),
+      channel,
+      contact_value: channelInput.value.trim(),
+      note: noteInput ? noteInput.value.trim() : '',
+      context: contextInput ? contextInput.value.trim() : '',
+      privacy_consent: true,
+      website: honeypotInput ? honeypotInput.value : ''
     });
-    const res = await resp.json();
-    if (!resp.ok || !res.ok) {
+    if (!res.ok) {
       if (serverErr) {
         serverErr.textContent = res.error || 'Не вдалося надіслати запит. Спробуйте ще раз.';
         serverErr.classList.remove('hidden');
@@ -1996,6 +2019,7 @@ function openAddReviewModal() {
       <h3 class="font-display text-2xl sm:text-3xl text-charcoal mt-2 pr-8">Залишити відгук про продукцію</h3>
       <p class="text-xs text-olive mt-1">Усі відгуки проходять попередню адміністративну модерацію перед публікацією.</p>
 
+  if (btn?.disabled) return;
       <form onsubmit="submitNewReviewDemo(event)" novalidate class="mt-5 space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -2087,24 +2111,15 @@ async function submitNewReviewDemo(e) {
   if (btn) btn.disabled = true;
 
   try {
-    const resp = await fetch('/api/reviews/submit/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCsrfToken()
-      },
-      body: JSON.stringify({
-        author,
-        series: product,
-        rating: parseInt(rating, 10) || 5,
-        text,
-        consent: true,
-        website: honeypot,
-        cf_turnstile_response: getTurnstileToken('review-turnstile')
-      })
+    const res = await submitProtectedForm('review-turnstile', '/api/reviews/submit/', {
+      author,
+      series: product,
+      rating: parseInt(rating, 10) || 5,
+      text,
+      consent: true,
+      website: honeypot
     });
-    const res = await resp.json();
-    if (!resp.ok || !res.ok) {
+    if (!res.ok) {
       err.textContent = res.error || 'Не вдалося надіслати відгук.';
       err.classList.remove('hidden');
       return;
@@ -2890,6 +2905,7 @@ function renderCheckoutPage() {
         </div>
       </div>
     </div>
+  if (submitBtn?.disabled) return;
   `;
 }
 
@@ -2981,28 +2997,19 @@ async function finalizeOrder(e) {
   const { contact, delivery } = state.checkout;
 
   try {
-    const resp = await fetch('/api/consult/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCsrfToken()
-      },
-      body: JSON.stringify({
-        topic: 'order',
-        items: state.cart,
-        name: `${contact.firstName} ${contact.lastName}`.trim(),
-        channel: contact.channel,
-        contact_value: contact.channelValue,
-        context: 'Замовлення з кошика',
-        delivery,
-        note: `Email: ${contact.email}`,
-        privacy_consent: true,
-        website: honeypot,
-        cf_turnstile_response: getTurnstileToken('checkout-turnstile')
-      })
+    const res = await submitProtectedForm('checkout-turnstile', '/api/consult/', {
+      topic: 'order',
+      items: state.cart,
+      name: `${contact.firstName} ${contact.lastName}`.trim(),
+      channel: contact.channel,
+      contact_value: contact.channelValue,
+      context: 'Замовлення з кошика',
+      delivery,
+      note: `Email: ${contact.email}`,
+      privacy_consent: true,
+      website: honeypot
     });
-    const res = await resp.json();
-    if (!resp.ok || !res.ok) {
+    if (!res.ok) {
       if (Array.isArray(res.unavailable) && res.unavailable.length) {
         removeUnavailableProducts(res.unavailable);
         refreshCartQuote();
@@ -3587,6 +3594,7 @@ function renderPartnershipPage() {
                   </label>
                 </div>
               </div>
+  if (submitBtn?.disabled) return;
 
               <div id="part-field-instagram">
                 <label for="part-instagram" class="block text-xs font-medium text-charcoal mb-1.5">Ваш нік в Instagram *</label>
@@ -3695,26 +3703,17 @@ async function submitPartnerForm(e) {
   if (submitBtn) submitBtn.disabled = true;
 
   try {
-    const resp = await fetch('/api/consult/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCsrfToken()
-      },
-      body: JSON.stringify({
-        topic: 'partnership',
-        name: document.getElementById('part-name').value.trim(),
-        channel,
-        contact_value: channelInput.value.trim(),
-        note: document.getElementById('part-reason').value.trim(),
-        context: 'Сторінка Партнерство',
-        privacy_consent: true,
-        website: honeypotInput ? honeypotInput.value : '',
-        cf_turnstile_response: getTurnstileToken('partner-turnstile')
-      })
+    const res = await submitProtectedForm('partner-turnstile', '/api/consult/', {
+      topic: 'partnership',
+      name: document.getElementById('part-name').value.trim(),
+      channel,
+      contact_value: channelInput.value.trim(),
+      note: document.getElementById('part-reason').value.trim(),
+      context: 'Сторінка Партнерство',
+      privacy_consent: true,
+      website: honeypotInput ? honeypotInput.value : ''
     });
-    const res = await resp.json();
-    if (!resp.ok || !res.ok) {
+    if (!res.ok) {
       if (serverErr) {
         serverErr.textContent = res.error || 'Не вдалося надіслати запит.';
         serverErr.classList.remove('hidden');
