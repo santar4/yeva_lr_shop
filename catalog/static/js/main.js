@@ -2120,7 +2120,7 @@ function renderProductCard(product, mode = 'grid') {
   return `
     <article data-reveal class="group flex flex-col justify-between">
       <div>
-        <div class="relative aspect-[4/3.6] rounded-[4px] bg-[#E8E1D5] overflow-hidden">
+        <div class="relative rounded-[4px] bg-[#E8E1D5] overflow-hidden" style="aspect-ratio: 4 / 4.6;">
           <div onclick="openProduct('${product.id}')" class="w-full h-full cursor-pointer relative">
             ${getProductVisualHtml(product)}
             ${hoverImg ? `
