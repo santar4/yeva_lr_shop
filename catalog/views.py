@@ -86,7 +86,7 @@ def design_system(request):
 def _parse_json_body(request):
     try:
         return json.loads(request.body.decode('utf-8'))
-    except (UnicodeDecodeError, json.JSONDecodeError):
+    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError):
         return None
 
 
@@ -221,9 +221,14 @@ def _protected_submission(request, data, model, scope, limit, consent_field, con
 
 def _text_field(data, field, max_length, *, required=False):
     value = data.get(field, '')
-    if not isinstance(value, str) or len(value.strip()) > max_length or (required and not value.strip()):
+    value = value.strip() if isinstance(value, str) else None
+    if value is None or len(value) > max_length or (required and not value) or '\x00' in value:
         raise ValueError('Перевірте обов’язкові поля та довжину тексту.')
-    return value.strip()
+    try:
+        value.encode('utf-8')
+    except UnicodeError as exc:
+        raise ValueError('У тексті є неприпустимі символи.') from exc
+    return value
 
 
 @require_POST
