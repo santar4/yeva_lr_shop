@@ -16,3 +16,17 @@
   <h2 class="font-display text-2xl">Зберігання даних і ваші права</h2>
   <p>Строк зберігання залежить від мети обробки та вимог законодавства. Ви можете запитати доступ до даних, їх виправлення або видалення, відкликати згоду й звернутися щодо обробки за контактами, наведеними вище. <a href="https://zakon.rada.gov.ua/laws/show/2297-17#Text" class="text-burgundy underline">Закон України «Про захист персональних даних»</a>.</p>
 </section>
+{% if ANALYTICS_AVAILABLE %}
+<section class="space-y-2" id="analytics">
+  <h2 class="font-display text-2xl">Додаткова аналітика</h2>
+  <p>За вашою згодою {% if ANALYTICS_GOOGLE %}Google Analytics{% endif %}{% if ANALYTICS_GOOGLE and ANALYTICS_META %} і {% endif %}{% if ANALYTICS_META %}Meta Pixel{% endif %} можуть обробляти відомості про перегляд загальнодоступних сторінок та технічні дані браузера. Аналітика за замовчуванням вимкнена. Змінити вибір можна в цьому розділі.</p>
+  <form method="post" action="{% url 'analytics_preference' %}">
+    {% csrf_token %}
+    {% if ANALYTICS_ALLOWED %}
+    <button type="submit" name="analytics" value="withdraw" class="min-h-[44px] px-4 py-2 rounded-lg border border-burgundy text-burgundy text-sm font-semibold">Відкликати згоду на аналітику</button>
+    {% else %}
+    <button type="submit" name="analytics" value="allow" class="min-h-[44px] px-4 py-2 rounded-lg border border-burgundy text-burgundy text-sm font-semibold">Дозволити аналітику</button>
+    {% endif %}
+  </form>
+</section>
+{% endif %}

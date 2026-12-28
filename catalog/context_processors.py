@@ -14,6 +14,9 @@ def _field_url(field):
         return ''
 
 
+ANALYTICS_ROUTES = {'home', 'catalog', 'product_detail', 'about', 'partnership'}
+
+
 def site_context(request):
     site_settings = None
     try:
@@ -39,12 +42,22 @@ def site_context(request):
 
     catalog_payload = build_catalog_payload()
 
+    ga4_id = getattr(settings, 'GA4_MEASUREMENT_ID', '')
+    meta_pixel_id = getattr(settings, 'META_PIXEL_ID', '')
+    analytics_allowed = request.COOKIES.get(settings.ANALYTICS_CONSENT_COOKIE) == 'yes'
+    route_name = request.resolver_match.url_name if request.resolver_match else None
+    load_analytics = analytics_allowed and not request.META.get('QUERY_STRING') and route_name in ANALYTICS_ROUTES
+
     return {
         'SITE_URL': getattr(settings, 'SITE_URL', 'http://127.0.0.1:8000/'),
         'CLOUDINARY_CLOUD_NAME': getattr(settings, 'CLOUDINARY_CLOUD_NAME', ''),
         'TURNSTILE_SITE_KEY': getattr(settings, 'CLOUDFLARE_TURNSTILE_SITE_KEY', ''),
-        'GA4_MEASUREMENT_ID': getattr(settings, 'GA4_MEASUREMENT_ID', ''),
-        'META_PIXEL_ID': getattr(settings, 'META_PIXEL_ID', ''),
+        'GA4_MEASUREMENT_ID': ga4_id if load_analytics else '',
+        'META_PIXEL_ID': meta_pixel_id if load_analytics else '',
+        'ANALYTICS_AVAILABLE': bool(ga4_id or meta_pixel_id),
+        'ANALYTICS_ALLOWED': analytics_allowed,
+        'ANALYTICS_GOOGLE': bool(ga4_id),
+        'ANALYTICS_META': bool(meta_pixel_id),
         'SITE_SETTINGS': site_settings,
         'SELLER': settings.SELLER,
         'FOOTER_BG_URL': footer_bg_url,
