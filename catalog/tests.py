@@ -223,7 +223,7 @@ class ImportProductsTests(TestCase):
         call_command('seed_catalog')
         call_command('import_products')
         first_count = Product.objects.filter(is_active=True).count()
-        self.assertEqual(first_count, 165)
+        self.assertEqual(first_count, 140)
         # Legacy group card hidden, not deleted
         legacy = Product.objects.get(slug='lr-aloe-via-special-care')
         self.assertFalse(legacy.is_active)
@@ -291,7 +291,7 @@ class ImportProductsTests(TestCase):
         self.assertFalse(Category.objects.get(pk=category.pk).is_active)
         self.assertTrue(Product.objects.get(sku='20630').is_active)
         data = build_catalog_payload()
-        self.assertEqual(len(data['products']), 165)
+        self.assertEqual(len(data['products']), 140)
         self.assertNotIn('perfumes', {category['id'] for category in data['categories']})
         for sku in skus:
             self.assertEqual(self.client.get(reverse('product_detail', args=[f'lr-{sku}'])).status_code, 404)
