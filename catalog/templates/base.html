@@ -66,6 +66,8 @@
   {% include 'partials/_footer.html' %}
   {% include 'partials/_overlays.html' %}
 
+  {{ cloudinary_overrides|json_script:"cloudinary-overrides" }}
+  {{ catalog_payload|json_script:"catalog-data" }}
   <script>
     window.EVA_INITIAL_ROUTE = {
       page: "{{ initial_page|default:'home'|escapejs }}",
@@ -73,8 +75,8 @@
       category: "{{ initial_category|default:''|escapejs }}",
       tab: "{{ initial_tab|default:''|escapejs }}"
     };
-    window.EVA_CLOUDINARY_OVERRIDES = {{ CLOUDINARY_OVERRIDES_JSON|safe }};
-    window.EVA_CATALOG_DATA = {{ CATALOG_DATA_JSON|safe }};
+    window.EVA_CLOUDINARY_OVERRIDES = JSON.parse(document.getElementById('cloudinary-overrides').textContent);
+    window.EVA_CATALOG_DATA = JSON.parse(document.getElementById('catalog-data').textContent);
     window.EVA_TURNSTILE_SITE_KEY = "{{ TURNSTILE_SITE_KEY|default:''|escapejs }}";
   </script>
   {% if TURNSTILE_SITE_KEY %}

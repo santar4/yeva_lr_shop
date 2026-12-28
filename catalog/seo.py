@@ -156,5 +156,10 @@ def build_seo_context(request, initial_page, product=None):
         'canonical_url': canonical_url,
         'og_type': og_type,
         'og_image': og_image,
-        'json_ld_json': json.dumps(json_ld, ensure_ascii=False),
+        'json_ld_json': (
+            json.dumps(json_ld, ensure_ascii=False)
+            .replace('<', '\\u003C')
+            .replace('>', '\\u003E')
+            .replace('&', '\\u0026')
+        ),
     }

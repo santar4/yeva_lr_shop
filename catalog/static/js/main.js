@@ -1341,11 +1341,11 @@ function handleQuickSearch(query) {
     return;
   }
   container.innerHTML = matches.map(p => `
-    <button onclick="closeSearchOverlay(); openProduct('${p.id}')" class="flex items-center gap-3 p-2.5 rounded-xl surface-card-ivory hover:border-burgundy text-left transition">
+    <button onclick="closeSearchOverlay(); openProduct(${inlineArgument(p.id)})" class="flex items-center gap-3 p-2.5 rounded-xl surface-card-ivory hover:border-burgundy text-left transition">
       <div class="w-11 h-11 rounded-lg placeholder-art shrink-0 overflow-hidden">${getProductVisualHtml(p, true)}</div>
       <div class="min-w-0">
-        <p class="text-xs font-medium text-charcoal truncate">${p.name}</p>
-        <p class="text-[11px] text-olive">${p.categoryLabel} · ${formatProductPrice(p)}</p>
+        <p class="text-xs font-medium text-charcoal truncate">${escapeHtml(p.name)}</p>
+        <p class="text-[11px] text-olive">${escapeHtml(p.categoryLabel)} · ${formatProductPrice(p)}</p>
       </div>
     </button>
   `).join('');
@@ -1361,6 +1361,14 @@ function applySearchAndGo(term) {
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function inlineArgument(value) {
+  return escapeHtml(JSON.stringify(String(value)));
+}
+
+function isWebLink(value) {
+  return /^https?:\/\//i.test(value || '');
 }
 
 let revealObserver = null;
@@ -1849,22 +1857,22 @@ function renderCartDrawer() {
     if (!p) return '';
     return `
       <div class="flex gap-4 p-3.5 rounded-xl surface-card-parchment">
-        <div onclick="closeCartDrawer(); openProduct('${p.id}')" class="w-16 h-20 rounded-lg placeholder-art shrink-0 cursor-pointer overflow-hidden">
+        <div onclick="closeCartDrawer(); openProduct(${inlineArgument(p.id)})" class="w-16 h-20 rounded-lg placeholder-art shrink-0 cursor-pointer overflow-hidden">
           ${getProductVisualHtml(p, true)}
         </div>
         <div class="flex-1 min-w-0 flex flex-col justify-between">
           <div>
             <div class="flex items-start justify-between gap-2">
-              <h4 onclick="closeCartDrawer(); openProduct('${p.id}')" class="text-sm font-medium text-charcoal leading-snug cursor-pointer hover:text-burgundy">${p.name}</h4>
-              <button onclick="removeFromCart('${p.id}')" aria-label="Видалити" class="w-9 h-9 -mr-1.5 -mt-1.5 flex items-center justify-center rounded-lg text-olive hover:text-terracotta hover:bg-sand/50 transition shrink-0">✕</button>
+              <h4 onclick="closeCartDrawer(); openProduct(${inlineArgument(p.id)})" class="text-sm font-medium text-charcoal leading-snug cursor-pointer hover:text-burgundy">${escapeHtml(p.name)}</h4>
+              <button onclick="removeFromCart(${inlineArgument(p.id)})" aria-label="Видалити" class="w-9 h-9 -mr-1.5 -mt-1.5 flex items-center justify-center rounded-lg text-olive hover:text-terracotta hover:bg-sand/50 transition shrink-0">✕</button>
             </div>
             ${renderCartLinePrice(state.cartQuote?.items.find(line => line.productId === item.productId))}
           </div>
           <div class="flex items-center justify-between gap-2 mt-3">
             <div class="inline-flex items-center border border-hairline rounded-lg bg-ivory">
-              <button onclick="updateCartQty('${p.id}', -1)" aria-label="Зменшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-l-lg">−</button>
+              <button onclick="updateCartQty(${inlineArgument(p.id)}, -1)" aria-label="Зменшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-l-lg">−</button>
               <span class="w-8 text-center text-xs font-medium tabular-nums">${item.qty}</span>
-              <button onclick="updateCartQty('${p.id}', 1)" aria-label="Збільшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-r-lg">+</button>
+              <button onclick="updateCartQty(${inlineArgument(p.id)}, 1)" aria-label="Збільшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-r-lg">+</button>
             </div>
             <span class="text-[10px] text-olive">${formatProductSku(p)}</span>
           </div>
@@ -2040,19 +2048,19 @@ function openQuickView(productId) {
       </div>
       <div class="sm:col-span-7 space-y-4">
         <div class="text-xs text-olive">
-          <span class="text-burgundy font-semibold uppercase tracking-wider">${p.categoryLabel}</span> · <span>${formatProductSku(p)}</span>
+          <span class="text-burgundy font-semibold uppercase tracking-wider">${escapeHtml(p.categoryLabel)}</span> · <span>${formatProductSku(p)}</span>
         </div>
-        <h3 class="font-display text-3xl text-charcoal leading-tight">${p.name}</h3>
-        <p class="text-sm text-olive leading-relaxed">${p.shortDesc}</p>
+        <h3 class="font-display text-3xl text-charcoal leading-tight">${escapeHtml(p.name)}</h3>
+        <p class="text-sm text-olive leading-relaxed">${escapeHtml(p.shortDesc)}</p>
         <div class="p-3.5 rounded-xl bg-parchment/80 border border-hairline space-y-1">
           <p class="text-sm font-semibold text-charcoal">${formatProductPrice(p)}</p>
           <p class="text-[11px] text-olive">${AVAILABILITY_NOTE}</p>
         </div>
         <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
-          <button onclick="addToCart('${p.id}', 1, this)" class="flex-1 py-3.5 px-5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
+          <button onclick="addToCart(${inlineArgument(p.id)}, 1, this)" class="flex-1 py-3.5 px-5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
             Додати до кошика
           </button>
-          <button onclick="closeQuickView(); openProduct('${p.id}')" class="py-3.5 px-5 rounded-xl border border-charcoal text-charcoal text-xs font-medium hover:bg-sand transition">
+          <button onclick="closeQuickView(); openProduct(${inlineArgument(p.id)})" class="py-3.5 px-5 rounded-xl border border-charcoal text-charcoal text-xs font-medium hover:bg-sand transition">
             Детальніше
           </button>
         </div>
@@ -2084,10 +2092,10 @@ function renderPromoBannersAfter(sectionId) {
       <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
         <div
           data-reveal
-          onclick="openPromoCatalog('${escapeHtml(b.campaignId)}')"
+          onclick="openPromoCatalog(${inlineArgument(b.campaignId)})"
           role="button"
           tabindex="0"
-          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPromoCatalog('${escapeHtml(b.campaignId)}');}"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPromoCatalog(${inlineArgument(b.campaignId)});}"
           class="group relative cursor-pointer rounded-md overflow-hidden border border-white/20 min-h-[152px] sm:min-h-[172px] flex items-center hover:border-champagne transition"
         >
           <img
@@ -2125,22 +2133,22 @@ function renderProductCard(product, mode = 'grid') {
   if (mode === 'list') {
     return `
       <article data-reveal class="group py-4 border-b border-charcoal/15 flex flex-col sm:flex-row gap-4 sm:gap-6 items-start sm:items-center">
-        <div onclick="openProduct('${product.id}')" class="w-full sm:w-32 h-32 rounded-[4px] bg-[#E8E1D5] shrink-0 cursor-pointer relative overflow-hidden">
+        <div onclick="openProduct(${inlineArgument(product.id)})" class="w-full sm:w-32 h-32 rounded-[4px] bg-[#E8E1D5] shrink-0 cursor-pointer relative overflow-hidden">
           ${getProductVisualHtml(product)}
           ${hasPromo ? `<span class="absolute top-2 left-2 z-10 px-2 py-0.5 bg-burgundy text-ivory text-[9px] uppercase tracking-[0.14em] font-bold">Акція</span>` : ''}
         </div>
         <div class="flex-1 min-w-0 space-y-1">
-          <p class="text-[10px] uppercase tracking-[0.14em] text-olive font-bold">${product.categoryLabel}${product.volume ? ` · ${escapeHtml(product.volume)}` : ''}</p>
-          <h3 onclick="openProduct('${product.id}')" class="font-display text-lg sm:text-xl text-charcoal cursor-pointer group-hover:text-burgundy transition">${product.name}</h3>
-          <p class="text-xs text-olive line-clamp-2 leading-relaxed max-w-2xl">${product.shortDesc}</p>
+          <p class="text-[10px] uppercase tracking-[0.14em] text-olive font-bold">${escapeHtml(product.categoryLabel)}${product.volume ? ` · ${escapeHtml(product.volume)}` : ''}</p>
+          <h3 onclick="openProduct(${inlineArgument(product.id)})" class="font-display text-lg sm:text-xl text-charcoal cursor-pointer group-hover:text-burgundy transition">${escapeHtml(product.name)}</h3>
+          <p class="text-xs text-olive line-clamp-2 leading-relaxed max-w-2xl">${escapeHtml(product.shortDesc)}</p>
         </div>
         <div class="w-full sm:w-56 shrink-0 flex sm:flex-col items-center sm:items-end justify-between gap-2.5">
           <div class="text-left sm:text-right text-sm">
             ${formatProductPrice(product)}
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="openQuickView('${product.id}')" class="px-3 py-2 rounded-[5px] border border-charcoal/25 text-[11px] font-bold text-charcoal hover:border-charcoal transition">Огляд</button>
-            <button onclick="addToCart('${product.id}', 1, this)" class="px-4 py-2 rounded-[5px] bg-burgundy text-ivory text-[11px] font-bold hover:bg-burgundy-hover transition">Додати до кошика</button>
+            <button onclick="openQuickView(${inlineArgument(product.id)})" class="px-3 py-2 rounded-[5px] border border-charcoal/25 text-[11px] font-bold text-charcoal hover:border-charcoal transition">Огляд</button>
+            <button onclick="addToCart(${inlineArgument(product.id)}, 1, this)" class="px-4 py-2 rounded-[5px] bg-burgundy text-ivory text-[11px] font-bold hover:bg-burgundy-hover transition">Додати до кошика</button>
           </div>
         </div>
       </article>
@@ -2151,7 +2159,7 @@ function renderProductCard(product, mode = 'grid') {
     <article data-reveal class="group flex flex-col justify-between">
       <div>
         <div class="relative rounded-[4px] bg-[#E8E1D5] overflow-hidden" style="aspect-ratio: 4 / 4.6;" ${product.videoUrl ? 'onmouseenter="playCardVideo(this)" onmouseleave="stopCardVideo(this)"' : ''}>
-          <div onclick="openProduct('${product.id}')" class="w-full h-full cursor-pointer relative">
+          <div onclick="openProduct(${inlineArgument(product.id)})" class="w-full h-full cursor-pointer relative">
             ${getProductVisualHtml(product)}
             ${product.videoUrl ? `
               <video
@@ -2182,28 +2190,28 @@ function renderProductCard(product, mode = 'grid') {
             </span>
           ` : ''}
 
-          <button data-wishlist-btn="${product.id}" onclick="toggleWishlist('${product.id}')" aria-label="Додати в обране" class="absolute top-2 right-2 z-10 w-10 h-10 sm:w-9 sm:h-9 rounded-[4px] bg-ivory/85 backdrop-blur-sm flex items-center justify-center transition ${isSaved ? 'text-burgundy opacity-100' : 'text-charcoal opacity-85 group-hover:opacity-100 hover:text-burgundy'}">
+          <button data-wishlist-btn="${escapeHtml(product.id)}" onclick="toggleWishlist(${inlineArgument(product.id)})" aria-label="Додати в обране" class="absolute top-2 right-2 z-10 w-10 h-10 sm:w-9 sm:h-9 rounded-[4px] bg-ivory/85 backdrop-blur-sm flex items-center justify-center transition ${isSaved ? 'text-burgundy opacity-100' : 'text-charcoal opacity-85 group-hover:opacity-100 hover:text-burgundy'}">
             <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
             </svg>
           </button>
 
-          <button onclick="openQuickView('${product.id}')" class="hidden sm:block opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity duration-200 absolute bottom-2 inset-x-2 z-10 py-2 px-2 rounded-[4px] bg-ivory/95 text-[11px] font-bold text-charcoal hover:bg-ivory">
+          <button onclick="openQuickView(${inlineArgument(product.id)})" class="hidden sm:block opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity duration-200 absolute bottom-2 inset-x-2 z-10 py-2 px-2 rounded-[4px] bg-ivory/95 text-[11px] font-bold text-charcoal hover:bg-ivory">
             Швидкий огляд
           </button>
         </div>
 
         <div class="pt-2.5 sm:pt-3 space-y-1">
-          <p class="text-[10px] uppercase tracking-[0.12em] text-olive font-bold truncate">${product.categoryLabel}${product.volume ? ` · ${escapeHtml(product.volume)}` : ''}</p>
-          <h3 onclick="openProduct('${product.id}')" class="font-sans font-bold text-[13px] sm:text-sm leading-snug text-charcoal cursor-pointer group-hover:text-burgundy transition line-clamp-2">
-            ${product.name}
+          <p class="text-[10px] uppercase tracking-[0.12em] text-olive font-bold truncate">${escapeHtml(product.categoryLabel)}${product.volume ? ` · ${escapeHtml(product.volume)}` : ''}</p>
+          <h3 onclick="openProduct(${inlineArgument(product.id)})" class="font-sans font-bold text-[13px] sm:text-sm leading-snug text-charcoal cursor-pointer group-hover:text-burgundy transition line-clamp-2">
+            ${escapeHtml(product.name)}
           </h3>
         </div>
       </div>
 
       <div class="pt-2.5 mt-2.5 border-t border-charcoal/12 space-y-2">
         <div class="text-xs sm:text-sm leading-tight">${formatProductPrice(product)}</div>
-        <button onclick="addToCart('${product.id}', 1, this)" class="w-full min-h-[44px] py-2.5 px-2.5 sm:px-3 rounded-[5px] bg-burgundy text-ivory text-[11px] sm:text-xs font-bold hover:bg-burgundy-hover transition">
+        <button onclick="addToCart(${inlineArgument(product.id)}, 1, this)" class="w-full min-h-[44px] py-2.5 px-2.5 sm:px-3 rounded-[5px] bg-burgundy text-ivory text-[11px] sm:text-xs font-bold hover:bg-burgundy-hover transition">
           Додати до кошика
         </button>
       </div>
@@ -2241,7 +2249,7 @@ function openArticleModal(articleId) {
   if (!modal || !content) return;
 
   const heroImage = article.coverImageUrl || article.imageUrl || '';
-  const bodyHtml = article.bodyHtml || String(article.body || '')
+  const bodyHtml = String(article.body || '')
     .split(/\n{2,}/)
     .map(p => p.trim())
     .filter(Boolean)
@@ -2283,7 +2291,7 @@ function openArticleModal(articleId) {
           <p class="text-[11px] uppercase tracking-[0.14em] text-olive font-semibold">Пов’язані товари</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             ${relatedList.map(prod => `
-              <button type="button" onclick="closeArticleModal(); openProduct('${escapeHtml(prod.id)}');" class="flex items-center gap-3 p-2.5 rounded-xl bg-parchment/55 border border-hairline hover:border-burgundy/40 text-left transition group">
+              <button type="button" onclick="closeArticleModal(); openProduct(${inlineArgument(prod.id)});" class="flex items-center gap-3 p-2.5 rounded-xl bg-parchment/55 border border-hairline hover:border-burgundy/40 text-left transition group">
                 ${prod.imageUrl ? `
                   <img src="${escapeHtml(cldUrl(prod.imageUrl, 200))}" alt="${escapeHtml(prod.name)}" class="w-14 h-14 rounded-lg object-cover bg-[#E8E1D5] shrink-0" />
                 ` : ''}
@@ -2523,15 +2531,15 @@ function renderCatalogHeaderInner({ filtered, activeCatObj, activePromoObj, cate
       <button onclick="navigate('home')" class="hover:text-charcoal">Головна</button>
       <span>/</span>
       <button onclick="setCatalogFilter('category', 'all')" class="hover:text-charcoal ${category === 'all' ? 'text-charcoal font-bold' : ''}">Каталог</button>
-      ${category !== 'all' ? `<span>/</span><span class="text-burgundy font-bold">${activeCatObj.name}</span>` : ''}
-      ${activePromoObj ? `<span>/</span><span class="text-charcoal font-bold">${activePromoObj.title}</span>` : ''}
+      ${category !== 'all' ? `<span>/</span><span class="text-burgundy font-bold">${escapeHtml(activeCatObj.name)}</span>` : ''}
+      ${activePromoObj ? `<span>/</span><span class="text-charcoal font-bold">${escapeHtml(activePromoObj.title)}</span>` : ''}
     </div>
 
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
       <div>
-        <h1 class="font-display text-3xl sm:text-4xl text-charcoal">${activePromoObj ? activePromoObj.title : activeCatObj.name}</h1>
+        <h1 class="font-display text-3xl sm:text-4xl text-charcoal">${escapeHtml(activePromoObj ? activePromoObj.title : activeCatObj.name)}</h1>
         <p class="text-xs sm:text-sm text-olive mt-1.5 max-w-2xl">
-          ${activePromoObj ? activePromoObj.description : 'Пошук, фільтрація за призначенням та акційні підбірки продукції LR.'}
+          ${escapeHtml(activePromoObj?.description || 'Пошук, фільтрація за призначенням та акційні підбірки продукції LR.')}
         </p>
       </div>
       <div class="text-xs text-olive shrink-0">
@@ -2551,12 +2559,12 @@ function renderCatalogPromoBarInner({ category, promoCampaign, activePromoObj })
           Усі акційні товари
         </button>
         ${PROMO_CAMPAIGNS.map(camp => `
-          <button onclick="setCatalogFilter('promoCampaign', '${camp.id}')" class="px-3 py-1.5 rounded-[4px] text-xs font-bold transition ${promoCampaign === camp.id ? 'bg-burgundy text-ivory' : 'bg-paper-ivory text-charcoal border border-charcoal/15 hover:border-burgundy'}">
-            ${camp.title}
+          <button onclick="setCatalogFilter('promoCampaign', ${inlineArgument(camp.id)})" class="px-3 py-1.5 rounded-[4px] text-xs font-bold transition ${promoCampaign === camp.id ? 'bg-burgundy text-ivory' : 'bg-paper-ivory text-charcoal border border-charcoal/15 hover:border-burgundy'}">
+            ${escapeHtml(camp.title)}
           </button>
         `).join('')}
       </div>
-      <button onclick="openConsultModal({ type: 'selection', context: 'Запит щодо акції: ${escapeHtml(activePromoObj ? activePromoObj.title : 'Акційні товари')}' })" class="text-xs font-bold text-burgundy underline underline-offset-4 hover:text-charcoal transition">
+      <button onclick="openConsultModal({ type: 'selection', context: ${inlineArgument(`Запит щодо акції: ${activePromoObj?.title || 'Акційні товари'}`)} })" class="text-xs font-bold text-burgundy underline underline-offset-4 hover:text-charcoal transition">
         Уточнити деталі акції у Єви →
       </button>
     </div>
@@ -2722,8 +2730,8 @@ function renderCatalogPage() {
 
         <div id="catalog-category-bar" class="-mx-4 px-4 sm:mx-0 sm:px-0 pb-4 border-b border-charcoal/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
           ${CATEGORIES.map(c => `
-            <button data-cat-btn="${c.id}" onclick="setCatalogCategory('${c.id}')" class="min-h-[44px] px-3.5 py-2 rounded-[4px] text-xs font-bold whitespace-nowrap transition shrink-0 ${category === c.id ? 'bg-burgundy text-ivory hover:bg-burgundy-hover' : 'bg-paper-sand text-charcoal hover:bg-burgundy-soft hover:text-burgundy'}">
-              ${c.name}
+            <button data-cat-btn="${escapeHtml(c.id)}" onclick="setCatalogCategory(${inlineArgument(c.id)})" class="min-h-[44px] px-3.5 py-2 rounded-[4px] text-xs font-bold whitespace-nowrap transition shrink-0 ${category === c.id ? 'bg-burgundy text-ivory hover:bg-burgundy-hover' : 'bg-paper-sand text-charcoal hover:bg-burgundy-soft hover:text-burgundy'}">
+              ${escapeHtml(c.name)}
             </button>
           `).join('')}
         </div>
@@ -2750,7 +2758,7 @@ function renderCatalogPage() {
           <div class="md:col-span-3">
             <select id="catalog-purpose-select" onchange="setCatalogFilter('purpose', this.value)" class="w-full min-h-[44px] px-3 py-2.5 rounded-[4px] bg-ivory border border-charcoal/20 text-base sm:text-sm text-charcoal focus:outline-none focus:border-burgundy">
               <option value="all" ${purpose === 'all' ? 'selected' : ''}>Призначення: Усі</option>
-              ${purposes.filter(p => p !== 'all').map(p => `<option value="${p}" ${purpose === p ? 'selected' : ''}>${p}</option>`).join('')}
+              ${purposes.filter(p => p !== 'all').map(p => `<option value="${escapeHtml(p)}" ${purpose === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('')}
             </select>
           </div>
 
@@ -2852,7 +2860,7 @@ function renderProductPage() {
           <span>/</span>
           <button onclick="navigate('catalog')" class="hover:text-charcoal">Каталог</button>
           <span>/</span>
-          <span class="text-charcoal font-medium">${product.name}</span>
+          <span class="text-charcoal font-medium">${escapeHtml(product.name)}</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
@@ -2866,7 +2874,7 @@ function renderProductPage() {
                     ${getProductVisualHtml(product, false, activeImg)}
                   </div>
                   <div class="absolute top-4 inset-x-4 flex justify-between items-center pointer-events-none">
-                    ${product.badge ? `<span class="px-3 py-1 rounded-[4px] bg-ivory/95 text-xs font-medium text-charcoal border border-hairline">${product.badge}</span>` : '<span></span>'}
+                    ${product.badge ? `<span class="px-3 py-1 rounded-[4px] bg-ivory/95 text-xs font-medium text-charcoal border border-hairline">${escapeHtml(product.badge)}</span>` : '<span></span>'}
                     ${product.volume ? `<span class="px-2.5 py-1 rounded-[4px] bg-ivory/90 text-xs text-olive">${escapeHtml(product.volume)}</span>` : '<span></span>'}
                   </div>
                 </div>
@@ -2892,11 +2900,11 @@ function renderProductPage() {
           <div class="lg:col-span-6 space-y-6">
             <div class="space-y-2">
               <div class="flex items-center gap-3 text-xs text-olive">
-                <span class="uppercase tracking-wider text-burgundy font-semibold">${product.series}</span>
+                <span class="uppercase tracking-wider text-burgundy font-semibold">${escapeHtml(product.series)}</span>
                 <span>·</span>
                 <span>${formatProductSku(product)}</span>
               </div>
-              <h1 class="font-display text-2xl sm:text-4xl lg:text-[42px] leading-tight text-charcoal">${product.name}</h1>
+              <h1 class="font-display text-2xl sm:text-4xl lg:text-[42px] leading-tight text-charcoal">${escapeHtml(product.name)}</h1>
             </div>
 
             <div class="p-5 rounded-2xl surface-card-parchment flex flex-wrap items-center justify-between gap-4">
@@ -2919,11 +2927,11 @@ function renderProductPage() {
                 <button onclick="changeProductQty(1)" class="w-10 h-12 text-lg text-charcoal hover:text-burgundy">+</button>
               </div>
 
-              <button onclick="addToCart('${product.id}', state.productQty, this)" class="flex-1 py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+              <button onclick="addToCart(${inlineArgument(product.id)}, state.productQty, this)" class="flex-1 py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
                 Додати до кошика
               </button>
 
-              <button data-wishlist-btn="${product.id}" onclick="toggleWishlist('${product.id}')" aria-label="В обране" class="p-3.5 rounded-xl border border-hairline bg-ivory hover:border-burgundy transition flex items-center justify-center ${isSaved ? 'text-burgundy bg-burgundy-soft' : 'text-charcoal'}">
+              <button data-wishlist-btn="${escapeHtml(product.id)}" onclick="toggleWishlist(${inlineArgument(product.id)})" aria-label="В обране" class="p-3.5 rounded-xl border border-hairline bg-ivory hover:border-burgundy transition flex items-center justify-center ${isSaved ? 'text-burgundy bg-burgundy-soft' : 'text-charcoal'}">
                 ♥
               </button>
             </div>
@@ -2932,7 +2940,7 @@ function renderProductPage() {
               <p class="text-xs text-charcoal leading-relaxed">
                 Потрібна порада Єви, чи підійде цей товар саме вашим потребам?
               </p>
-              <button onclick="openConsultModal({ type: 'product', context: 'Товар: ${escapeHtml(product.name)}' })" class="text-xs font-semibold text-burgundy underline underline-offset-4 shrink-0 hover:text-charcoal">
+              <button onclick="openConsultModal({ type: 'product', context: ${inlineArgument(`Товар: ${product.name}`)} })" class="text-xs font-semibold text-burgundy underline underline-offset-4 shrink-0 hover:text-charcoal">
                 Запитати Єву про товар →
               </button>
             </div>
@@ -3466,7 +3474,7 @@ function renderAboutPage() {
             ${QUALITY_CERTIFICATES.map(cert => `
               <button
                 type="button"
-                onclick="openQualityCertModal('${escapeHtml(cert.slug)}')"
+                onclick="openQualityCertModal(${inlineArgument(cert.slug)})"
                 class="group text-left p-5 rounded-[6px] border border-charcoal/15 bg-ivory/85 text-charcoal hover:border-burgundy hover:bg-burgundy-soft/45 transition flex flex-col justify-between gap-3 min-h-[144px]"
               >
                 <div class="flex items-center justify-between gap-2">
@@ -3555,7 +3563,7 @@ function openQualityCertModal(slug) {
       </p>
     </div>
     <div class="pt-5 mt-5 border-t border-hairline flex flex-wrap items-center justify-end gap-2.5">
-      <button onclick="closeLegalModal(); openConsultModal({ type: 'consultation', context: 'Питання щодо перевірки якості LR: ${escapeHtml(active.code)}' })" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-semibold hover:bg-burgundy-hover transition">
+      <button onclick="closeLegalModal(); openConsultModal({ type: 'consultation', context: ${inlineArgument(`Питання щодо перевірки якості LR: ${active.code}`)} })" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-semibold hover:bg-burgundy-hover transition">
         Запитати Єву
       </button>
       <button onclick="closeLegalModal()" class="min-h-[44px] px-5 py-2.5 rounded-xl border border-charcoal text-xs font-medium text-charcoal hover:bg-charcoal hover:text-ivory transition">
@@ -3587,7 +3595,7 @@ function renderPartnerCountryCardInner() {
           <p class="font-display text-3xl sm:text-4xl text-burgundy mt-1 tabular-nums">${escapeHtml(c.minOrder)}</p>
           <p class="text-xs text-olive mt-1.5">Актуальні умови уточнюйте перед замовленням.</p>
         </div>
-        <button type="button" onclick="openConsultModal({ type: 'partnership', context: 'Умови старту LR - ${escapeHtml(c.name)} (${escapeHtml(c.minOrder)})' })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition">
+        <button type="button" onclick="openConsultModal({ type: 'partnership', context: ${inlineArgument(`Умови старту LR - ${c.name} (${c.minOrder})`)} })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition">
           Уточнити старт для ${escapeHtml(c.name)} →
         </button>
       </div>
@@ -3604,7 +3612,7 @@ function renderPartnerCountryCardInner() {
         <p class="font-display text-2xl sm:text-3xl text-charcoal mt-1">Умови уточнюйте у Єви</p>
         <p class="text-xs text-olive mt-1.5">Актуальні умови уточнюйте перед замовленням.</p>
       </div>
-      <button type="button" onclick="openConsultModal({ type: 'partnership', context: 'Умови старту LR - ${escapeHtml(c.name)}' })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition">
+      <button type="button" onclick="openConsultModal({ type: 'partnership', context: ${inlineArgument(`Умови старту LR - ${c.name}`)} })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition">
         Запитати умови для ${escapeHtml(c.name)} →
       </button>
     </div>
@@ -3622,7 +3630,7 @@ function renderPartnerCountriesChipsInner() {
     return `
       <button
         type="button"
-        onclick="selectPartnerCountry('${escapeHtml(c.name)}')"
+        onclick="selectPartnerCountry(${inlineArgument(c.name)})"
         class="min-h-[40px] px-3 py-1.5 rounded-[4px] border text-xs font-semibold flex items-center justify-between gap-2 transition text-left ${isSel ? 'bg-burgundy text-ivory border-burgundy' : 'bg-ivory/90 text-charcoal border-charcoal/15 hover:border-burgundy hover:text-burgundy'}"
       >
         <span class="truncate">${escapeHtml(c.flag)} ${escapeHtml(c.name)}</span>
@@ -3793,7 +3801,7 @@ function renderPartnershipPage() {
               <h2 class="font-display text-3xl sm:text-4xl text-charcoal">Стартові набори та власний вибір</h2>
               <p class="text-xs sm:text-sm text-olive">Оберіть власне поєднання продуктів або готовий стартовий набір і обговоріть деталі з Євою.</p>
             </div>
-            <button type="button" onclick="openConsultModal({ type: 'partnership', context: 'Стартовий набір: Власний набір (від ${escapeHtml(ukraineMinOrder)})' })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition shrink-0">
+            <button type="button" onclick="openConsultModal({ type: 'partnership', context: ${inlineArgument(`Стартовий набір: Власний набір (від ${ukraineMinOrder})`)} })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition shrink-0">
               Обговорити свій старт
             </button>
           </div>
@@ -3840,7 +3848,7 @@ function renderPartnershipPage() {
                   </div>
                 </div>
                 <div class="p-5 pt-0">
-                  <button type="button" onclick="openConsultModal({ type: 'partnership', context: 'Стартовий набір: ${escapeHtml(s.title)}' })" class="w-full min-h-[44px] py-2.5 px-4 rounded-[5px] border border-burgundy text-burgundy text-xs font-bold hover:bg-burgundy hover:text-ivory transition">
+                  <button type="button" onclick="openConsultModal({ type: 'partnership', context: ${inlineArgument(`Стартовий набір: ${s.title}`)} })" class="w-full min-h-[44px] py-2.5 px-4 rounded-[5px] border border-burgundy text-burgundy text-xs font-bold hover:bg-burgundy hover:text-ivory transition">
                     Обговорити набір з Євою
                   </button>
                 </div>
@@ -4325,7 +4333,7 @@ function renderDesignSystemPage() {
                 <div class="h-20 p-3 flex items-end" style="background-color: ${c.hex}">
                   <span class="text-xs font-mono ${c.darkText ? 'text-charcoal' : 'text-ivory'}">${c.hex}</span>
                 </div>
-                <div class="p-3 surface-card-ivory text-xs font-medium text-charcoal">${c.name}</div>
+                <div class="p-3 surface-card-ivory text-xs font-medium text-charcoal">${escapeHtml(c.name)}</div>
               </div>
             `).join('')}
           </div>

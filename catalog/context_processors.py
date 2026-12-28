@@ -1,5 +1,3 @@
-import json
-
 from django.conf import settings
 from django.db import OperationalError, ProgrammingError
 
@@ -49,8 +47,8 @@ def site_context(request):
         'META_PIXEL_ID': getattr(settings, 'META_PIXEL_ID', ''),
         'SITE_SETTINGS': site_settings,
         'FOOTER_BG_URL': footer_bg_url,
-        'CLOUDINARY_OVERRIDES_JSON': json.dumps(overrides, ensure_ascii=False),
-        'CATALOG_DATA_JSON': json.dumps(catalog_payload, ensure_ascii=False),
+        'cloudinary_overrides': overrides,
+        'catalog_payload': catalog_payload,
         'OWNER_SHORT_NAME': site_settings.owner_short_name if site_settings else 'Єва Таран',
         'OWNER_FULL_NAME': site_settings.owner_full_name if site_settings else 'Єва Віталіївна Таран',
         'PARTNER_STATUS': (
