@@ -1220,6 +1220,104 @@ function scrollToSection(id) {
   if (id === 'footer-contacts') syncNavHighlight('contacts');
 }
 
+const FREE_CHOICE_CONFIG = {
+  '28172': {
+    title: 'Оберіть 2 засоби для набору',
+    note: 'Можна обрати два однакові або різні засоби.',
+    slots: ['Засіб 1', 'Засіб 2'],
+    options: [
+      { sku: '28191', label: 'Сироватка з вітаміном C (30 мл)' },
+      { sku: '28280', label: 'Сироватка з ніацинамідом (30 мл)' },
+      { sku: '28314', label: 'Олія для сяючої шкіри обличчя (30 мл)' }
+    ]
+  },
+  '71024': {
+    title: 'Оберіть 2 нічні маски для набору',
+    note: 'Можна обрати дві однакові або різні маски.',
+    slots: ['Маска 1', 'Маска 2'],
+    options: [
+      { sku: '71011', label: 'Нічна маска для обличчя класична (50 мл)' },
+      { sku: '71014', label: 'Лімітована нічна маска з ароматом лаванди (50 мл)' }
+    ]
+  },
+  '81260': {
+    title: 'Оберіть 5 продуктів LR Figuactiv',
+    note: 'Можна обрати однакові або різні смаки. У набір також входять: Пробаланс, Трав’яний чай, «Сила протеїну» та шейкер LR.',
+    slots: ['Страва 1', 'Страва 2', 'Страва 3', 'Страва 4', 'Страва 5'],
+    companionSkus: ['80102'],
+    options: [
+      { sku: '81240', label: 'Коктейль: Ванільний (496 г)' },
+      { sku: '81241', label: 'Коктейль: Полуничний (496 г)' },
+      { sku: '81242', label: 'Коктейль: Кавовий (496 г)' },
+      { sku: '81243', label: 'Коктейль: Шоколадний (496 г)' },
+      { sku: '81250', label: 'Коктейль: Карамельний (496 г)' },
+      { sku: '81246', label: 'Суп: Броколі, картопля та цибуля-порей (488 г)' },
+      { sku: '81251', label: 'Суп: Гарбуз та батат (488 г)' },
+      { sku: '81245', label: 'Суп: Карі (488 г)' },
+      { sku: '81247', label: 'Сніданок: Пластівці з лісовим горіхом та ягодами (420 г)' },
+      { sku: '81255', label: 'Сніданок: Ягідний боул (450 г)' }
+    ]
+  }
+};
+
+function getFreeChoiceConfig(product) {
+  if (!product || !product.sku) return null;
+  return FREE_CHOICE_CONFIG[String(product.sku).trim()] || null;
+}
+
+function getFreeChoiceSelection(product) {
+  const cfg = getFreeChoiceConfig(product);
+  if (!cfg) return [];
+  if (!state.productFreeChoice) state.productFreeChoice = {};
+  const existing = state.productFreeChoice[product.id];
+  if (Array.isArray(existing) && existing.length === cfg.slots.length) {
+    return existing;
+  }
+  const init = cfg.slots.map(() => '');
+  state.productFreeChoice[product.id] = init;
+  return init;
+}
+
+function setFreeChoiceSlot(productId, slotIndex, sku) {
+  const product = PRODUCTS.find(p => p.id === productId);
+  if (!product) return;
+  const sel = getFreeChoiceSelection(product);
+  sel[slotIndex] = sku || '';
+  state.productFreeChoice[productId] = [...sel];
+  renderApp();
+}
+
+function cartItemKey(item) {
+  const opts = Array.isArray(item?.selectedOptions) ? item.selectedOptions : [];
+  return `${item.productId}::${opts.join('|')}`;
+}
+
+function renderSelectedOptionsHtml(options) {
+  if (!Array.isArray(options) || !options.length) return '';
+  return `
+    <ul class="mt-1 space-y-0.5 text-[11px] text-olive leading-snug">
+      ${options.map((opt, idx) => `<li>${idx + 1}. ${escapeHtml(opt)}</li>`).join('')}
+    </ul>
+  `;
+}
+
+function addFreeChoiceToCart(productId, triggerBtn = null) {
+  const product = PRODUCTS.find(p => p.id === productId);
+  const cfg = getFreeChoiceConfig(product);
+  if (!product || !cfg) return;
+  const sel = getFreeChoiceSelection(product);
+  const missing = sel.filter(s => !s).length;
+  if (missing > 0) {
+    showToast('Оберіть усі позиції набору перед додаванням до кошика');
+    return;
+  }
+  const labels = sel.map(sku => {
+    const opt = cfg.options.find(o => o.sku === sku);
+    return opt ? opt.label : sku;
+  });
+  addToCart(product.id, state.productQty, triggerBtn, labels);
+}
+
 function openProduct(productId) {
   state.selectedProductId = productId;
   state.selectedImageIndex = 0;
@@ -1228,12 +1326,24 @@ function openProduct(productId) {
   navigate('product');
 }
 
-function addToCart(productId, qty = 1, triggerBtn = null) {
-  const existing = state.cart.find(i => i.productId === productId);
+function addToCart(productId, qty = 1, triggerBtn = null, selectedOptions = null) {
+  const prod = PRODUCTS.find(p => p.id === productId);
+  const cfg = getFreeChoiceConfig(prod);
+  if (cfg && (!Array.isArray(selectedOptions) || selectedOptions.length !== cfg.slots.length)) {
+    closeQuickView();
+    openProduct(productId);
+    showToast('Оберіть склад набору на сторінці товару');
+    return;
+  }
+  const cleanOptions = Array.isArray(selectedOptions) && selectedOptions.length ? selectedOptions : undefined;
+  const targetKey = cartItemKey({ productId, selectedOptions: cleanOptions });
+  const existing = state.cart.find(i => cartItemKey(i) === targetKey);
   if (existing) {
     existing.qty = Math.min(999, existing.qty + qty);
   } else {
-    state.cart.push({ productId, qty });
+    const entry = { productId, qty };
+    if (cleanOptions) entry.selectedOptions = cleanOptions;
+    state.cart.push(entry);
   }
   persistShoppingState();
   updateHeaderBadges(true);
@@ -1248,12 +1358,11 @@ function addToCart(productId, qty = 1, triggerBtn = null) {
     }, 1100);
   }
 
-  const prod = PRODUCTS.find(p => p.id === productId);
   showToast(`Додано до кошика: ${prod ? prod.name : 'Товар'}`);
 }
 
-function updateCartQty(productId, delta) {
-  const idx = state.cart.findIndex(i => i.productId === productId);
+function updateCartQty(itemKey, delta) {
+  const idx = state.cart.findIndex(i => cartItemKey(i) === itemKey || i.productId === itemKey);
   if (idx === -1) return;
   state.cart[idx].qty = Math.min(999, state.cart[idx].qty + delta);
   if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
@@ -1262,8 +1371,8 @@ function updateCartQty(productId, delta) {
   refreshCartQuote();
 }
 
-function removeFromCart(productId) {
-  state.cart = state.cart.filter(i => i.productId !== productId);
+function removeFromCart(itemKey) {
+  state.cart = state.cart.filter(i => cartItemKey(i) !== itemKey && i.productId !== itemKey);
   persistShoppingState();
   updateHeaderBadges();
   refreshCartQuote();
@@ -1395,6 +1504,7 @@ function renderCheckoutCartSummary(quote = state.cartQuote) {
         return `
           <div class="py-3 text-xs">
             <p class="font-medium text-charcoal">${escapeHtml(name)}</p>
+            ${renderSelectedOptionsHtml(item.selectedOptions)}
             <p class="text-olive mt-0.5">Кількість: ${item.qty} шт.</p>
             ${renderCartLinePrice(quote ? item : null)}
           </div>
@@ -1437,6 +1547,8 @@ function renderCartDrawer() {
   container.innerHTML = state.cart.map(item => {
     const p = PRODUCTS.find(prod => prod.id === item.productId);
     if (!p) return '';
+    const itemKey = cartItemKey(item);
+    const quoteLine = state.cartQuote?.items.find(line => cartItemKey(line) === itemKey);
     return `
       <div class="flex gap-4 p-3.5 rounded-xl surface-card-parchment">
         <div onclick="closeCartDrawer(); openProduct(${inlineArgument(p.id)})" class="w-16 h-20 rounded-lg placeholder-art shrink-0 cursor-pointer overflow-hidden">
@@ -1446,15 +1558,16 @@ function renderCartDrawer() {
           <div>
             <div class="flex items-start justify-between gap-2">
               <h4 onclick="closeCartDrawer(); openProduct(${inlineArgument(p.id)})" class="text-sm font-medium text-charcoal leading-snug cursor-pointer hover:text-burgundy">${escapeHtml(p.name)}</h4>
-              <button onclick="removeFromCart(${inlineArgument(p.id)})" aria-label="Видалити" class="w-9 h-9 -mr-1.5 -mt-1.5 flex items-center justify-center rounded-lg text-olive hover:text-terracotta hover:bg-sand/50 transition shrink-0">✕</button>
+              <button onclick="removeFromCart(${inlineArgument(itemKey)})" aria-label="Видалити" class="w-9 h-9 -mr-1.5 -mt-1.5 flex items-center justify-center rounded-lg text-olive hover:text-terracotta hover:bg-sand/50 transition shrink-0">✕</button>
             </div>
-            ${renderCartLinePrice(state.cartQuote?.items.find(line => line.productId === item.productId))}
+            ${renderSelectedOptionsHtml(item.selectedOptions)}
+            ${renderCartLinePrice(quoteLine)}
           </div>
           <div class="flex items-center justify-between gap-2 mt-3">
             <div class="inline-flex items-center border border-hairline rounded-lg bg-ivory">
-              <button onclick="updateCartQty(${inlineArgument(p.id)}, -1)" aria-label="Зменшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-l-lg">−</button>
+              <button onclick="updateCartQty(${inlineArgument(itemKey)}, -1)" aria-label="Зменшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-l-lg">−</button>
               <span class="w-8 text-center text-xs font-medium tabular-nums">${item.qty}</span>
-              <button onclick="updateCartQty(${inlineArgument(p.id)}, 1)" aria-label="Збільшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-r-lg">+</button>
+              <button onclick="updateCartQty(${inlineArgument(itemKey)}, 1)" aria-label="Збільшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-r-lg">+</button>
             </div>
             <span class="text-[10px] text-olive">${formatProductSku(p)}</span>
           </div>
@@ -2501,21 +2614,81 @@ function renderProductPage() {
               </div>
             ` : ''}
 
-            <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <div class="inline-flex items-center justify-between sm:justify-start border border-hairline rounded-xl bg-ivory px-2">
-                <button onclick="changeProductQty(-1)" class="w-10 h-12 text-lg text-charcoal hover:text-burgundy">−</button>
-                <span id="product-qty-value" class="w-10 text-center text-sm font-semibold tabular-nums">${state.productQty}</span>
-                <button onclick="changeProductQty(1)" class="w-10 h-12 text-lg text-charcoal hover:text-burgundy">+</button>
-              </div>
+            ${(() => {
+              const fcConfig = getFreeChoiceConfig(product);
+              if (!fcConfig) {
+                return `
+                  <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div class="inline-flex items-center justify-between sm:justify-start border border-hairline rounded-xl bg-ivory px-2">
+                      <button onclick="changeProductQty(-1)" class="w-10 h-12 text-lg text-charcoal hover:text-burgundy">−</button>
+                      <span id="product-qty-value" class="w-10 text-center text-sm font-semibold tabular-nums">${state.productQty}</span>
+                      <button onclick="changeProductQty(1)" class="w-10 h-12 text-lg text-charcoal hover:text-burgundy">+</button>
+                    </div>
 
-              <button onclick="addToCart(${inlineArgument(product.id)}, state.productQty, this)" class="flex-1 py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
-                Додати до кошика
-              </button>
+                    <button onclick="addToCart(${inlineArgument(product.id)}, state.productQty, this)" class="flex-1 py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+                      Додати до кошика
+                    </button>
 
-              <button data-wishlist-btn="${escapeHtml(product.id)}" onclick="toggleWishlist(${inlineArgument(product.id)})" aria-label="В обране" class="p-3.5 rounded-xl border border-hairline bg-ivory hover:border-burgundy transition flex items-center justify-center ${isSaved ? 'text-burgundy bg-burgundy-soft' : 'text-charcoal'}">
-                ♥
-              </button>
-            </div>
+                    <button data-wishlist-btn="${escapeHtml(product.id)}" onclick="toggleWishlist(${inlineArgument(product.id)})" aria-label="В обране" class="p-3.5 rounded-xl border border-hairline bg-ivory hover:border-burgundy transition flex items-center justify-center ${isSaved ? 'text-burgundy bg-burgundy-soft' : 'text-charcoal'}">
+                      ♥
+                    </button>
+                  </div>
+                `;
+              }
+              const fcSel = getFreeChoiceSelection(product);
+              const missingSlots = fcConfig.slots.filter((_, i) => !fcSel[i]);
+              const isReady = missingSlots.length === 0;
+              return `
+                <div class="p-4 rounded-xl surface-card-parchment border border-hairline space-y-3" id="free-choice-builder">
+                  <div class="space-y-1">
+                    <p class="text-xs font-bold uppercase tracking-[0.12em] text-burgundy">${escapeHtml(fcConfig.title)}</p>
+                    ${fcConfig.note ? `<p class="text-xs text-olive leading-relaxed">${escapeHtml(fcConfig.note)}</p>` : ''}
+                  </div>
+                  <div class="space-y-2.5">
+                    ${fcConfig.slots.map((slotLabel, idx) => `
+                      <label class="block space-y-1">
+                        <span class="text-xs font-medium text-charcoal">${escapeHtml(slotLabel)}</span>
+                        <select
+                          onchange="setFreeChoiceSlot(${inlineArgument(product.id)}, ${idx}, this.value)"
+                          class="w-full min-h-[44px] px-3 py-2.5 rounded-xl border ${fcSel[idx] ? 'border-burgundy/60 bg-ivory text-charcoal' : 'border-hairline bg-ivory text-olive'} text-xs sm:text-sm focus:outline-none focus:border-burgundy transition"
+                        >
+                          <option value="">Оберіть варіант</option>
+                          ${fcConfig.options.map(opt => `
+                            <option value="${escapeHtml(opt.sku)}" ${fcSel[idx] === opt.sku ? 'selected' : ''}>${escapeHtml(opt.label)}</option>
+                          `).join('')}
+                        </select>
+                      </label>
+                    `).join('')}
+                  </div>
+                  ${!isReady ? `
+                    <p class="text-xs text-burgundy font-medium">
+                      Щоб додати набір до кошика, оберіть: ${escapeHtml(missingSlots.join(', '))}
+                    </p>
+                  ` : ''}
+                </div>
+
+                <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <div class="inline-flex items-center justify-between sm:justify-start border border-hairline rounded-xl bg-ivory px-2">
+                    <button onclick="changeProductQty(-1)" class="w-10 h-12 text-lg text-charcoal hover:text-burgundy">−</button>
+                    <span id="product-qty-value" class="w-10 text-center text-sm font-semibold tabular-nums">${state.productQty}</span>
+                    <button onclick="changeProductQty(1)" class="w-10 h-12 text-lg text-charcoal hover:text-burgundy">+</button>
+                  </div>
+
+                  <button
+                    type="button"
+                    ${isReady ? '' : 'disabled'}
+                    onclick="addFreeChoiceToCart(${inlineArgument(product.id)}, this)"
+                    class="flex-1 py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium transition ${isReady ? 'hover:bg-burgundy-hover' : 'opacity-50 cursor-not-allowed'}"
+                  >
+                    Додати до кошика
+                  </button>
+
+                  <button data-wishlist-btn="${escapeHtml(product.id)}" onclick="toggleWishlist(${inlineArgument(product.id)})" aria-label="В обране" class="p-3.5 rounded-xl border border-hairline bg-ivory hover:border-burgundy transition flex items-center justify-center ${isSaved ? 'text-burgundy bg-burgundy-soft' : 'text-charcoal'}">
+                    ♥
+                  </button>
+                </div>
+              `;
+            })()}
 
             <div class="p-4 rounded-xl surface-card-blush flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <p class="text-xs text-charcoal leading-relaxed">
@@ -2615,9 +2788,30 @@ function renderProductTabContent(product, tabId) {
     `;
   }
   if (tabId === 'ingredients') {
+    const fcConfig = getFreeChoiceConfig(product);
+    if (fcConfig) {
+      const selSkus = [...new Set(getFreeChoiceSelection(product).filter(Boolean))];
+      if (selSkus.length > 0) {
+        const chosenBlocks = selSkus.map(sku => {
+          const opt = fcConfig.options.find(o => o.sku === sku);
+          const subProd = PRODUCTS.find(p => String(p.sku) === String(sku));
+          if (!subProd || !subProd.ingredients) return '';
+          return `
+            <div class="p-4 rounded-xl surface-card-parchment space-y-1.5">
+              <p class="text-xs font-semibold text-charcoal">${escapeHtml(opt ? opt.label : subProd.name)}</p>
+              <p class="text-sm text-olive leading-relaxed">${escapeHtml(subProd.ingredients)}</p>
+              ${subProd.allergens ? `<p class="text-xs text-charcoal"><strong>Алергени:</strong> ${escapeHtml(subProd.allergens)}</p>` : ''}
+            </div>
+          `;
+        }).filter(Boolean);
+        if (chosenBlocks.length > 0) {
+          return `<div class="space-y-3">${chosenBlocks.join('')}</div>`;
+        }
+      }
+    }
     return `
       <div class="space-y-3">
-        ${product.ingredients ? `<div class="p-4 rounded-xl surface-card-parchment text-sm text-olive leading-relaxed">${escapeHtml(product.ingredients)}</div>` : (product.ingredientsNeedVerification ? '<p>Склад потрібно перевірити за етикеткою.</p>' : '')}
+        ${product.ingredients ? `<div class="p-4 rounded-xl surface-card-parchment text-sm text-olive leading-relaxed whitespace-pre-line">${escapeHtml(product.ingredients)}</div>` : (product.ingredientsNeedVerification ? '<p>Склад потрібно перевірити за етикеткою.</p>' : '')}
         ${product.allergens ? `<div class="p-4 rounded-xl surface-card-blush text-xs sm:text-sm text-charcoal leading-relaxed"><strong>Алергени:</strong> ${escapeHtml(product.allergens)}</div>` : ''}
       </div>
     `;
