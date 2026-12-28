@@ -1,4 +1,5 @@
 from cloudinary.models import CloudinaryField
+from django.conf import settings
 from django.db import models
 from django.urls import reverse
 
@@ -257,8 +258,18 @@ class ConsultationRequest(models.Model):
     contact_value = models.CharField('Контакт', max_length=160)
     note = models.TextField('Опис запиту', blank=True)
     context = models.CharField('Контекст звернення', max_length=255, blank=True)
+    customer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='order_requests', verbose_name='Покупець',
+    )
     order_quote = models.JSONField('Розрахунок замовлення', null=True, blank=True)
     order_delivery = models.JSONField('Доставка замовлення', null=True, blank=True)
+    submission_id = models.UUIDField(null=True, unique=True, editable=False)
+    submission_digest = models.CharField(max_length=64, blank=True, editable=False)
+    notification_status = models.CharField(
+        'Сповіщення в Telegram', max_length=12, blank=True, editable=False,
+        choices=[('pending', 'Очікує'), ('sent', 'Надіслано'), ('failed', 'Не надіслано')],
+    )
     created_at = models.DateTimeField('Створено', auto_now_add=True)
     is_processed = models.BooleanField('Опрацьовано', default=False)
 
@@ -269,6 +280,23 @@ class ConsultationRequest(models.Model):
 
     def __str__(self):
         return f'{self.name} ({self.get_topic_display()})'
+
+
+class CustomerProfile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    contact = models.CharField('Зручний месенджер або телефон', max_length=160, blank=True)
+
+
+class CustomerAddress(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    city = models.CharField('Місто', max_length=200)
+    branch = models.CharField('Відділення або адреса', max_length=300)
+
+    class Meta:
+        ordering = ['-pk']
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'city', 'branch'], name='unique_customer_address'),
+        ]
 
 
 class Review(models.Model):
@@ -297,6 +325,8 @@ class Review(models.Model):
         blank=True,
         null=True,
     )
+    submission_id = models.UUIDField(null=True, unique=True, editable=False)
+    submission_digest = models.CharField(max_length=64, blank=True, editable=False)
     is_published = models.BooleanField('Опубліковано', default=False)
     created_at = models.DateTimeField('Створено', auto_now_add=True)
 

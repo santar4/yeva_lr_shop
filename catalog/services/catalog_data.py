@@ -1,6 +1,5 @@
 from django.db import OperationalError, ProgrammingError
 from django.utils import timezone
-from django.utils.html import linebreaks
 
 from catalog.models import (
     Article,
@@ -25,7 +24,7 @@ def _field_url(field):
         return ''
 
 
-def build_catalog_payload():
+def build_catalog_payload(view_name=None, selected_slug=None):
     """Повертає актуальні активні дані каталогу, акцій і відгуків із БД."""
     try:
         categories_qs = Category.objects.filter(is_active=True, products__is_active=True).distinct().order_by('order', 'name')
@@ -40,7 +39,11 @@ def build_catalog_payload():
             is_enabled=True,
             campaign__is_active=True,
         ).select_related('campaign').order_by('order', 'id')
-        reviews_qs = Review.objects.filter(is_published=True).order_by('-created_at')
+        all_sections = view_name is None
+        show_home = all_sections or view_name == 'home'
+        show_quality = all_sections or view_name == 'about'
+        show_partnership = all_sections or view_name == 'partnership'
+        reviews_qs = Review.objects.filter(is_published=True).order_by('-created_at') if show_home else ()
 
         categories = [
             {
@@ -67,27 +70,10 @@ def build_catalog_payload():
             pricing = product_price(p, today)
 
             is_supplement = p.category.slug in ('drinking-gels', 'vitamins-5in1') and p.sku != '80205'
-            specs = [
-                ['Лінійка', p.series or p.category.name],
-                ['Категорія', p.category.name],
-            ]
-            if p.sku:
-                specs.append(['Артикул', p.sku])
-            if p.volume:
-                specs.append(['Об’єм / комплектація', p.volume])
-            if p.daily_dose:
-                specs.append(['Добова доза', p.daily_dose])
-            if p.allergens:
-                specs.append(['Алергени', p.allergens])
-            if p.country_of_origin:
-                specs.append(['Країна виробництва', p.country_of_origin])
-            if p.category.slug in ('drinking-gels', 'vitamins-5in1', 'figuactiv'):
-                specs.append(['Примітка', 'Не є лікарським засобом'])
-
             promo_expired = p.promo_ends_at is not None and p.promo_ends_at < today
             promo_campaigns = [c.slug for c in p.promo_campaigns.all() if c.is_active and not promo_expired]
 
-            products.append({
+            entry = {
                 'id': p.slug,
                 'name': p.name,
                 'series': p.series or p.category.name,
@@ -103,17 +89,40 @@ def build_catalog_payload():
                 'sku': p.sku,
                 **pricing.display(),
                 'volume': p.volume,
-                'countryOfOrigin': p.country_of_origin,
                 'shortDesc': p.short_description,
-                'description': p.description,
-                'specs': specs,
-                'ingredients': p.ingredients,
-                'allergens': p.allergens,
-                'usage': p.usage,
-                'dailyDose': p.daily_dose,
-                'warnings': p.warnings,
                 'isSupplement': is_supplement,
-            })
+            }
+            if all_sections or p.slug == selected_slug:
+                specs = [
+                    ['Лінійка', p.series or p.category.name],
+                    ['Категорія', p.category.name],
+                ]
+                if p.sku:
+                    specs.append(['Артикул', p.sku])
+                if p.volume:
+                    specs.append(['Об’єм / комплектація', p.volume])
+                if p.daily_dose:
+                    specs.append(['Добова доза', p.daily_dose])
+                if p.allergens:
+                    specs.append(['Алергени', p.allergens])
+                if p.country_of_origin:
+                    specs.append(['Країна виробництва', p.country_of_origin])
+                if is_supplement:
+                    specs.append(['Примітка', 'Не є лікарським засобом'])
+                entry.update(
+                    countryOfOrigin=p.country_of_origin,
+                    description=p.description,
+                    specs=specs,
+                    ingredients=p.ingredients,
+                    allergens=p.allergens,
+                    usage=p.usage,
+                    dailyDose=p.daily_dose,
+                    warnings=p.warnings,
+                    ingredientsNeedVerification=not p.ingredients and (
+                        is_supplement or 'склад' in p.review_note.lower()
+                    ),
+                )
+            products.append(entry)
 
         visible_campaigns = {slug for product in products for slug in product['promoCampaigns']}
         campaigns = [
@@ -138,7 +147,7 @@ def build_catalog_payload():
                 'ctaLabel': b.cta_label,
                 'imageUrl': _field_url(b.image),
             }
-            for b in banners_qs if b.campaign.slug in visible_campaigns
+            for b in (banners_qs if show_home else ()) if b.campaign.slug in visible_campaigns
         ]
 
         reviews = [
@@ -163,7 +172,7 @@ def build_catalog_payload():
                 'minOrder': c.min_order,
                 'isDefault': c.is_default,
             }
-            for c in PartnerCountry.objects.filter(is_active=True).order_by('order', 'name')
+            for c in (PartnerCountry.objects.filter(is_active=True).order_by('order', 'name') if show_partnership else ())
         ]
 
         starter_sets = [
@@ -176,7 +185,7 @@ def build_catalog_payload():
                 'imageUrl': _field_url(s.image),
                 'needsVerification': s.needs_verification,
             }
-            for s in StarterSet.objects.filter(is_active=True).order_by('order', 'id')
+            for s in (StarterSet.objects.filter(is_active=True).order_by('order', 'id') if show_partnership else ())
         ]
 
         certificates = [
@@ -185,7 +194,7 @@ def build_catalog_payload():
                 'code': q.code,
                 'officialText': q.official_text,
             }
-            for q in QualityCertificate.objects.filter(is_active=True).order_by('order', 'id')
+            for q in (QualityCertificate.objects.filter(is_active=True).order_by('order', 'id') if show_quality else ())
         ]
 
         articles = [
@@ -196,14 +205,13 @@ def build_catalog_payload():
                 'imageUrl': _field_url(a.image),
                 'coverImageUrl': _field_url(a.cover_image),
                 'body': a.body,
-                'bodyHtml': linebreaks(a.body),
                 'relatedProducts': [
                     p.slug for p in a.related_products.all() if p.is_active
                 ],
             }
-            for a in Article.objects.filter(is_published=True)
-            .prefetch_related('related_products')
-            .order_by('order', 'id')
+            for a in (Article.objects.filter(is_published=True)
+                      .prefetch_related('related_products')
+                      .order_by('order', 'id') if show_home else ())
         ]
 
         return {

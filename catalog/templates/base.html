@@ -1,4 +1,4 @@
-{% load static %}
+{% load static storefront_json %}
 <!DOCTYPE html>
 <html lang="uk" class="scroll-smooth">
 <head>
@@ -40,7 +40,12 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', '{{ GA4_MEASUREMENT_ID|escapejs }}', { anonymize_ip: true, allow_google_signals: false });
+    gtag('config', '{{ GA4_MEASUREMENT_ID|escapejs }}', {
+      anonymize_ip: true,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      page_referrer: ''
+    });
   </script>
   {% endif %}
   {% if META_PIXEL_ID %}
@@ -66,15 +71,17 @@
   {% include 'partials/_footer.html' %}
   {% include 'partials/_overlays.html' %}
 
+  {{ cloudinary_overrides|json_script:"cloudinary-overrides" }}
+  {{ catalog_payload|storefront_json:"catalog-data" }}
   <script>
     window.EVA_INITIAL_ROUTE = {
-      page: "{{ initial_page|default:'home'|escapejs }}",
+      page: "{{ initial_page|default:''|escapejs }}",
       productId: "{{ selected_product_id|default:''|escapejs }}",
       category: "{{ initial_category|default:''|escapejs }}",
       tab: "{{ initial_tab|default:''|escapejs }}"
     };
-    window.EVA_CLOUDINARY_OVERRIDES = {{ CLOUDINARY_OVERRIDES_JSON|safe }};
-    window.EVA_CATALOG_DATA = {{ CATALOG_DATA_JSON|safe }};
+    window.EVA_CLOUDINARY_OVERRIDES = JSON.parse(document.getElementById('cloudinary-overrides').textContent);
+    window.EVA_CATALOG_DATA = JSON.parse(document.getElementById('catalog-data').textContent);
     window.EVA_TURNSTILE_SITE_KEY = "{{ TURNSTILE_SITE_KEY|default:''|escapejs }}";
   </script>
   {% if TURNSTILE_SITE_KEY %}

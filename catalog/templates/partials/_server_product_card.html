@@ -1,0 +1,12 @@
+{% load cloudinary_extras %}
+<article class="bg-ivory border border-charcoal/10 rounded-[4px] p-2.5 sm:p-3 space-y-2 min-w-0">
+  <a href="{% url 'product_detail' product.id %}" class="block">
+    {% if product.imageUrl %}
+      <img src="{{ product.imageUrl|cld:400 }}" srcset="{% cld_srcset product.imageUrl '240,400,640' %}" sizes="(max-width: 639px) 45vw, (max-width: 1023px) 31vw, 280px" width="400" height="460" loading="lazy" decoding="async" alt="{{ product.name }}" class="w-full object-contain bg-paper-sand rounded-[4px]" />
+    {% endif %}
+    <p class="mt-2 text-xs text-olive">{{ product.categoryLabel }}</p>
+    <h3 class="font-semibold text-sm text-charcoal">{{ product.name }}</h3>
+  </a>
+  <p class="text-xs text-olive">{{ product.shortDesc }}</p>
+  {% include 'partials/_server_product_price.html' %}
+</article>

@@ -1,4 +1,7 @@
 import logging
+from ipaddress import ip_address
+from time import time
+
 import requests
 from django.conf import settings
 from django.core.cache import cache
@@ -9,30 +12,30 @@ TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverif
 
 
 def get_client_ip(request):
-    """Повертає IP клієнта з урахуванням проксі (Cloudflare / Railway)."""
-    cf_ip = request.META.get('HTTP_CF_CONNECTING_IP', '').strip()
-    if cf_ip:
-        return cf_ip
-
-    xff = request.META.get('HTTP_X_FORWARDED_FOR', '').strip()
-    if xff:
-        parts = [p.strip() for p in xff.split(',') if p.strip()]
-        proxy_count = getattr(settings, 'TRUSTED_PROXY_COUNT', 1)
-        idx = max(0, len(parts) - proxy_count)
-        return parts[idx]
-
-    return request.META.get('REMOTE_ADDR', 'unknown')
+    remote = request.META.get('REMOTE_ADDR', '')
+    proxy_count = settings.TRUSTED_PROXY_COUNT
+    forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')
+    if 0 < proxy_count <= len(forwarded):
+        try:
+            return str(ip_address(forwarded[-proxy_count].strip()))
+        except ValueError:
+            pass
+    try:
+        return str(ip_address(remote))
+    except ValueError:
+        return 'unknown'
 
 
 def is_rate_limited(request, scope, limit=5, window_seconds=600):
-    """Простий IP rate-limiter на базі Django cache."""
-    ip = get_client_ip(request)
-    key = f'rl:{scope}:{ip}'
-    count = cache.get(key, 0)
-    if count >= limit:
-        return True
-    cache.set(key, count + 1, window_seconds)
-    return False
+    bucket = int(time()) // window_seconds
+    prefix = f'rl:{scope}:{get_client_ip(request)}:{window_seconds}:{bucket}'
+    slots = [f'{prefix}:{index}' for index in range(limit)]
+    occupied = cache.get_many(slots)
+    for slot in slots:
+        # Fresh slot keys rely on the shared cache's unique key constraint.
+        if slot not in occupied and cache.add(slot, 1, 2 * window_seconds):
+            return False
+    return True
 
 
 def verify_turnstile(token, remote_ip=None):

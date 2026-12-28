@@ -1,2 +1,56 @@
 {% extends 'base.html' %}
+{% load cloudinary_extras %}
 
+{% block content %}
+{% if store_product %}
+{% with product=store_product %}
+<article class="page-view max-w-[1160px] mx-auto px-4 sm:px-8 py-10 space-y-8">
+  <nav class="text-sm text-olive" aria-label="Хлібні крихти"><a class="underline" href="{% url 'catalog' %}">Каталог</a> / <a class="underline" href="{% url 'catalog' %}?category={{ product.category|urlencode }}">{{ product.categoryLabel }}</a></nav>
+  <div class="grid gap-6 md:grid-cols-2 items-start">
+    {% if product.imageUrl %}
+    <img src="{{ product.imageUrl|cld:800 }}" srcset="{% cld_srcset product.imageUrl '400,640,960' %}" sizes="(max-width: 767px) 92vw, 50vw" width="600" height="690" class="w-full max-h-[540px] object-contain rounded bg-paper-sand" alt="{{ product.name }}" />
+    {% endif %}
+    <div class="space-y-3">
+      <p class="editorial-kicker text-burgundy">{{ product.series }}{% if product.sku %} · Артикул {{ product.sku }}{% endif %}</p>
+      <h1 class="font-display text-3xl sm:text-4xl text-charcoal">{{ product.name }}</h1>
+      <p class="text-olive">{{ product.shortDesc }}</p>
+      {% include 'partials/_server_product_price.html' %}
+      {% if product.promoGift %}<p>Подарунок: {{ product.promoGift }}</p>{% endif %}
+      {% if product.isSupplement %}<p class="text-sm font-semibold">Не є лікарським засобом.</p>{% endif %}
+    </div>
+  </div>
+  <div class="space-y-5 text-charcoal">
+    <section class="space-y-2">
+      <h2 class="font-display text-2xl">Опис і характеристики</h2>
+      {% if product.description %}<p>{{ product.description }}</p>{% endif %}
+      <dl>{% for label, value in product.specs %}<div class="flex gap-2"><dt class="font-semibold">{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+    </section>
+    {% if product.ingredients or product.ingredientsNeedVerification or product.allergens %}
+    <section class="space-y-2">
+      <h2 class="font-display text-2xl">Склад</h2>
+      {% if product.ingredients %}<p>{{ product.ingredients }}</p>
+      {% elif product.ingredientsNeedVerification %}<p>Склад потрібно перевірити за етикеткою.</p>{% endif %}
+      {% if product.allergens %}<p><strong>Алергени:</strong> {{ product.allergens }}</p>{% endif %}
+    </section>
+    {% endif %}
+    {% if product.usage or product.dailyDose or product.warnings %}
+    <section class="space-y-2">
+      <h2 class="font-display text-2xl">Застосування</h2>
+      {% if product.usage %}<p>{{ product.usage }}</p>{% endif %}
+      {% if product.dailyDose %}<p><strong>Добова доза:</strong> {{ product.dailyDose }}</p>{% endif %}
+      {% if product.warnings %}<p><strong>Застереження:</strong> {{ product.warnings }}</p>{% endif %}
+    </section>
+    {% endif %}
+  </div>
+  {% if related_products %}
+  <section class="space-y-3">
+    <h2 class="font-display text-2xl">Супутні та рекомендовані товари</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      {% for product in related_products %}{% include 'partials/_server_product_card.html' %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</article>
+{% endwith %}
+{% endif %}
+{% endblock %}

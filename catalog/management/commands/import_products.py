@@ -82,37 +82,56 @@ LEGACY_GROUP_SLUGS = {
 }
 
 
-def _parse_decimal(val):
-    s = (val or '').strip()
-    if not s:
+def _parse_decimal(value):
+    value = (value or '').strip()
+    if not value:
         return None
     try:
-        return Decimal(s)
+        amount = Decimal(value)
     except InvalidOperation:
-        return None
+        raise ValueError('ціна має бути числом') from None
+    if not amount.is_finite() or not 0 < amount < 100_000_000:
+        raise ValueError('ціна має бути додатною та меншою за 100 000 000')
+    if amount != amount.quantize(Decimal('0.01')):
+        raise ValueError('ціна має містити щонайбільше два десяткові знаки')
+    return amount
 
 
-def _parse_date(val):
-    s = (val or '').strip()
-    if not s:
+def _parse_date(value):
+    value = (value or '').strip()
+    if not value:
         return None
     try:
-        return date.fromisoformat(s)
+        return date.fromisoformat(value)
     except ValueError:
-        return None
+        raise ValueError('дата завершення акції має бути у форматі РРРР-ММ-ДД') from None
 
 
-def _parse_bool(val, default=False):
-    s = (val or '').strip().lower()
-    if s in ('1', 'true', 'yes', 'y'):
+def _parse_bool(value, default=False):
+    value = (value or '').strip().lower()
+    if value in ('1', 'true', 'yes', 'y'):
         return True
-    if s in ('0', 'false', 'no', 'n'):
+    if value in ('0', 'false', 'no', 'n'):
         return False
-    return default
+    if not value:
+        return default
+    raise ValueError('логічне поле має значення true або false')
+
+
+def _parse_pricing(row):
+    price = _parse_decimal(row.get('price'))
+    promo_price = _parse_decimal(row.get('promo_price'))
+    promo_ends_at = _parse_date(row.get('promo_ends_at'))
+    promo_gift = (row.get('promo_gift') or '').strip()
+    if promo_price is not None and (price is None or promo_price >= price or promo_ends_at is None):
+        raise ValueError('для акційної ціни потрібна вища звичайна ціна та дата завершення')
+    if promo_gift and promo_price is None:
+        raise ValueError('для подарунка потрібна акційна ціна')
+    return price, promo_price, promo_ends_at, promo_gift
 
 
 def _add_verified_photos():
-    products = Product.objects.filter(sku__in=VERIFIED_PRODUCT_PHOTOS, is_active=True)
+    products = Product.objects.filter(sku__in=VERIFIED_PRODUCT_PHOTOS, is_active=True).prefetch_related('gallery_images')
     for product in products:
         images = list(product.gallery_images.all())
         existing = {item.image.public_id for item in images if item.image}
@@ -172,24 +191,34 @@ class Command(BaseCommand):
         updated_count = 0
         published_count = 0
         review_count = 0
+        seen = set()
 
-        with csv_path.open('r', encoding='utf-8', newline='') as f:
+        with csv_path.open('r', encoding='utf-8-sig', newline='') as f:
             reader = csv.DictReader(f)
+            if not reader.fieldnames or 'name' not in reader.fieldnames:
+                raise CommandError('CSV має містити стовпець name.')
             for idx, row in enumerate(reader, 1):
                 sku = (row.get('sku') or '').strip()
                 name = (row.get('name') or '').strip()
                 volume = (row.get('volume') or '').strip()
-                if not name:
-                    continue
-
                 series = (row.get('series') or '').strip()
-                cat_slug = (row.get('category_slug') or 'aloe-via').strip()
-                category = cat_map.get(cat_slug) or cat_map['aloe-via']
+                cat_slug = (row.get('category_slug') or '').strip() or 'aloe-via'
+                identity = (sku.casefold(),) if sku else (name.casefold(), volume.casefold())
+                try:
+                    if None in row or not name:
+                        raise ValueError('перевірте назву й кількість стовпців')
+                    if identity in seen:
+                        raise ValueError('дублікат артикулу або назви й об’єму')
+                    if cat_slug not in cat_map:
+                        raise ValueError(f'невідома категорія {cat_slug}')
+                    price, promo_price, promo_ends_at, promo_gift = _parse_pricing(row)
+                    needs_review = _parse_bool(row.get('needs_review'))
+                    is_active = _parse_bool(row.get('is_active'), default=not needs_review)
+                except ValueError as exc:
+                    raise CommandError(f'Рядок {reader.line_num} ({sku or name}): {exc}.') from None
 
-                price = _parse_decimal(row.get('price'))
-                promo_price = _parse_decimal(row.get('promo_price'))
-                promo_ends_at = _parse_date(row.get('promo_ends_at'))
-                promo_gift = (row.get('promo_gift') or '').strip()
+                seen.add(identity)
+                category = cat_map[cat_slug]
                 short_description = (row.get('short_description') or '').strip()
                 description = (row.get('description') or '').strip()
                 ingredients = (row.get('ingredients') or '').strip()
@@ -197,9 +226,7 @@ class Command(BaseCommand):
                 usage = (row.get('usage') or '').strip()
                 daily_dose = (row.get('daily_dose') or '').strip()
                 warnings = (row.get('warnings') or '').strip()
-                needs_review = _parse_bool(row.get('needs_review'), default=False)
                 review_note = (row.get('review_note') or '').strip()
-                is_active = _parse_bool(row.get('is_active'), default=not needs_review)
 
                 if cat_slug in RETIRED_CATEGORY_SLUGS:
                     is_active = False
@@ -211,12 +238,12 @@ class Command(BaseCommand):
                 # Find existing product uniquely by SKU, or by (name, volume) when SKU is empty
                 existing = None
                 if sku:
-                    matching = Product.objects.filter(sku=sku).exclude(slug__in=LEGACY_GROUP_SLUGS)
+                    matching = Product.objects.filter(sku__iexact=sku).exclude(slug__in=LEGACY_GROUP_SLUGS)
                     existing = matching.order_by('-is_active', 'pk').first()
                     if existing:
                         matching.exclude(pk=existing.pk).update(is_active=False)
                 if existing is None and not sku:
-                    existing = Product.objects.filter(sku='', name=name, volume=volume).first()
+                    existing = Product.objects.filter(sku='', name__iexact=name, volume__iexact=volume).first()
 
                 if existing is None:
                     base_slug = f'lr-{sku.lower()}' if sku else slugify(f'{name}-{volume}', allow_unicode=False) or f'lr-item-{idx}'
@@ -253,6 +280,7 @@ class Command(BaseCommand):
                     created_count += 1
                 else:
                     existing.name = name
+                    existing.sku = sku
                     existing.series = series
                     existing.category = category
                     existing.volume = volume

@@ -1,3 +1,37 @@
 {% extends 'base.html' %}
 
-{% block title %}Партнерство з LR Health & Beauty - Єва{% endblock %}
+
+{% block content %}
+<article class="page-view max-w-[1200px] mx-auto px-4 sm:px-8 py-10 space-y-8">
+  <section class="rounded-md bg-charcoal text-ivory p-6 sm:p-12 space-y-4">
+    <p class="editorial-kicker text-champagne">Особиста консультація Єви</p>
+    <h1 class="font-display text-3xl sm:text-5xl">Знайомство з партнерською моделлю LR Health &amp; Beauty</h1>
+    <p class="max-w-2xl">Я — Єва, незалежна партнерка LR Health &amp; Beauty в Україні. На особистій консультації познайомлю з асортиментом LR і розповім про навчання й підтримку.</p>
+    <a class="underline" href="#partner-form-block">Дізнатися про партнерство</a>
+  </section>
+  <section class="surface-card-ivory rounded-md p-6 sm:p-9 space-y-3">
+    <h2 class="font-display text-2xl sm:text-3xl">Обери формат співпраці</h2>
+    <p><strong>Бізнес-партнер.</strong> Розвиток клієнтської бази та команди за умовами партнерської програми LR.</p>
+    <p><strong>VIP-клієнт.</strong> Покупки для особистого користування за умовами програми LR.</p>
+  </section>
+  <section class="surface-card-ivory rounded-md p-6 sm:p-9 space-y-3">
+    <h2 class="font-display text-2xl sm:text-3xl">Стартові набори та власний вибір</h2>
+    <p>Обговоріть з Євою актуальні варіанти старту та власний набір.</p>
+    {% for starter in catalog_payload.starterSets %}
+      <details>
+        <summary class="font-semibold">{{ starter.title }}{% if starter.needsVerification %} · умови уточнюються{% endif %}</summary>
+        {% if not starter.needsVerification %}<p>{{ starter.priceLabel }}</p>{% endif %}
+        <ul class="list-disc pl-5">{% for item in starter.items %}<li>{{ item }}</li>{% endfor %}</ul>
+      </details>
+    {% endfor %}
+  </section>
+  <section class="surface-card-ivory rounded-md p-6 sm:p-9 space-y-3">
+    <h2 class="font-display text-2xl sm:text-3xl">Розвиваємо міжнародний бізнес</h2>
+    <p>Можливості участі й умови старту залежать від країни. Єва допоможе перевірити актуальні умови для вашої країни.</p>
+  </section>
+  <section id="partner-form-block" class="surface-card-ivory rounded-md p-6 sm:p-9 space-y-3">
+    <h2 class="font-display text-2xl sm:text-3xl">Особисте знайомство та відповіді на запитання</h2>
+    <p>Увімкніть JavaScript, щоб скористатися формою консультації, або перейдіть до <a class="underline text-burgundy" href="#footer-contacts">контактів Єви</a>.</p>
+  </section>
+</article>
+{% endblock %}

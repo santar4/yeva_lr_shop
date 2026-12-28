@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-view bg-paper-ivory min-h-[75vh]">
+  <div class="max-w-[1160px] mx-auto px-4 sm:px-8 pt-6 pb-16 space-y-5">
+    <h1 class="font-display text-3xl sm:text-4xl text-charcoal">Обрані товари</h1>
+    <noscript><p>Увімкніть JavaScript, щоб переглянути обране на цьому пристрої.</p></noscript>
+    <a href="{% url 'catalog' %}" class="text-burgundy underline">Перейти до каталогу</a>
+  </div>
+</section>
+{% endblock %}

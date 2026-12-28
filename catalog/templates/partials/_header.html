@@ -8,7 +8,7 @@
     </button>
 
     <!-- Personal Brand Logo -->
-    <a href="{% url 'home' %}" onclick="navigate('home'); return false;" class="flex flex-col group min-w-0 shrink">
+    <a href="{% url 'home' %}" class="flex flex-col group min-w-0 shrink">
       <span class="font-display text-lg sm:text-[25px] leading-none tracking-tight text-charcoal font-bold group-hover:text-burgundy transition truncate">
         {{ OWNER_SHORT_NAME }}
       </span>
@@ -19,13 +19,13 @@
 
     <!-- Desktop Navigation -->
     <nav aria-label="Головна навігація" class="hidden lg:flex items-center gap-5 xl:gap-8 text-[13px] font-semibold tracking-wide text-charcoal shrink-0">
-      <button onclick="navigate('home')" data-nav="home" class="nav-link py-1 border-b-2 border-burgundy text-burgundy transition">Головна</button>
-      <button onclick="navigate('catalog')" data-nav="catalog" class="nav-link py-1 border-b-2 border-transparent hover:text-burgundy transition">Каталог</button>
-      <button onclick="navigate('care-finder')" data-nav="care-finder" class="nav-link py-1 border-b-2 border-transparent hover:text-burgundy transition">Підбір догляду</button>
-      <button onclick="navigate('about')" data-nav="about" class="nav-link py-1 border-b-2 border-transparent hover:text-burgundy transition">Про мене</button>
-      <button onclick="navigate('partnership')" data-nav="partnership" class="nav-link py-1 border-b-2 border-transparent hover:text-burgundy transition">Партнерство</button>
-      <button onclick="scrollToSection('reviews-section')" data-nav="reviews" class="nav-link py-1 border-b-2 border-transparent hover:text-burgundy transition">Відгуки</button>
-      <button onclick="scrollToSection('footer-contacts')" data-nav="contacts" class="nav-link py-1 border-b-2 border-transparent hover:text-burgundy transition">Контакти</button>
+      <a href="{% url 'home' %}" data-nav="home" class="nav-link py-1 border-b-2 border-burgundy text-burgundy transition">Головна</a>
+      <a href="{% url 'catalog' %}" data-nav="catalog" class="nav-link py-1 border-b-2 border-transparent hover:text-burgundy transition">Каталог</a>
+      <a href="{% url 'care_finder' %}" data-nav="care-finder" class="nav-link py-1 border-b-2 border-transparent hover:text-burgundy transition">Підбір догляду</a>
+      <a href="{% url 'about' %}" data-nav="about" class="nav-link py-1 border-b-2 border-transparent hover:text-burgundy transition">Про мене</a>
+      <a href="{% url 'partnership' %}" data-nav="partnership" class="nav-link py-1 border-b-2 border-transparent hover:text-burgundy transition">Партнерство</a>
+      <a href="{% url 'home' %}#reviews-section" data-nav="reviews" class="nav-link py-1 border-b-2 border-transparent hover:text-burgundy transition">Відгуки</a>
+      <a href="#footer-contacts" data-nav="contacts" class="nav-link py-1 border-b-2 border-transparent hover:text-burgundy transition">Контакти</a>
     </nav>
 
     <!-- Utility Icons -->
@@ -36,26 +36,34 @@
         </svg>
       </button>
 
-      <button onclick="navigate('account', 'wishlist')" aria-label="Обране" class="relative w-11 h-11 rounded-full hover:bg-sand/70 text-charcoal transition flex items-center justify-center" title="Обрані товари">
+      <a href="{% url 'wishlist' %}" aria-label="Обране" class="relative w-11 h-11 rounded-full hover:bg-sand/70 text-charcoal transition flex items-center justify-center" title="Обрані товари">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
         </svg>
-        <span id="wishlist-badge" class="hidden absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-champagne text-charcoal text-[10px] font-semibold flex items-center justify-center tabular-nums">1</span>
-      </button>
+        <span id="wishlist-badge" class="hidden absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-champagne text-charcoal text-[10px] font-semibold flex items-center justify-center tabular-nums">0</span>
+      </a>
 
-      <button onclick="navigate('account', 'profile')" aria-label="Особистий кабінет" class="hidden sm:flex w-11 h-11 rounded-full hover:bg-sand/70 text-charcoal transition items-center justify-center" title="Особистий кабінет">
+      <a href="{% url 'account' %}" aria-label="Особистий кабінет" class="hidden sm:flex w-11 h-11 rounded-full hover:bg-sand/70 text-charcoal transition items-center justify-center" title="Особистий кабінет">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
         </svg>
-      </button>
+      </a>
 
       <button onclick="openCartDrawer()" aria-label="Кошик" class="relative min-w-[44px] h-11 px-2 sm:px-2.5 rounded-full hover:bg-sand/70 text-charcoal transition flex items-center justify-center gap-1" title="Кошик">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
         </svg>
-        <span id="cart-badge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-burgundy text-ivory text-[11px] font-medium flex items-center justify-center tabular-nums">1</span>
+        <span id="cart-badge" class="hidden min-w-[20px] h-5 px-1.5 rounded-full bg-burgundy text-ivory text-[11px] font-medium flex items-center justify-center tabular-nums">0</span>
       </button>
     </div>
   </div>
   <div id="scroll-progress-bar" aria-hidden="true"></div>
 </header>
+<noscript>
+  <nav aria-label="Навігація без JavaScript" class="lg:hidden mt-16 px-4 py-3 flex flex-wrap gap-3 text-sm text-burgundy">
+    <a href="{% url 'catalog' %}">Каталог</a>
+    <a href="{% url 'about' %}">Про мене</a>
+    <a href="{% url 'partnership' %}">Партнерство</a>
+    <a href="{% url 'account' %}">Особистий кабінет</a>
+  </nav>
+</noscript>

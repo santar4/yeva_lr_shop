@@ -203,6 +203,16 @@ if not DEBUG:
 
 SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000/')
 
+# Публічні реквізити продавця, підтверджені власницею сайту.
+SELLER = {
+    'name': os.environ.get('SELLER_NAME', '').strip(),
+    'registration': os.environ.get('SELLER_REGISTRATION', '').strip(),
+    'address': os.environ.get('SELLER_ADDRESS', '').strip(),
+    'email': os.environ.get('SELLER_EMAIL', '').strip(),
+    'phone': os.environ.get('SELLER_PHONE', '').strip(),
+}
+
+
 # Усі фото та відео зберігаються в Cloudinary
 CLOUDINARY_CLOUD_NAME = os.environ.get('CLOUDINARY_CLOUD_NAME', '').strip()
 CLOUDINARY_API_KEY = os.environ.get('CLOUDINARY_API_KEY', '').strip()
@@ -219,12 +229,14 @@ cloudinary.config(
 # Cloudflare Turnstile (антиспам для форм)
 CLOUDFLARE_TURNSTILE_SITE_KEY = os.environ.get('CLOUDFLARE_TURNSTILE_SITE_KEY', '').strip()
 CLOUDFLARE_TURNSTILE_SECRET_KEY = os.environ.get('CLOUDFLARE_TURNSTILE_SECRET_KEY', '').strip()
-TRUSTED_PROXY_COUNT = int(os.environ.get('TRUSTED_PROXY_COUNT', '1'))
+# Set only when the deployment has a known proxy chain that supplies X-Forwarded-For.
+TRUSTED_PROXY_COUNT = max(0, int(os.environ.get('TRUSTED_PROXY_COUNT', '0')))
 
 # Сповіщення менеджера в Telegram
 TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
 TELEGRAM_MANAGER_CHAT_ID = os.environ.get('TELEGRAM_MANAGER_CHAT_ID', '').strip()
 
-# Аналітика (підключається лише якщо задані ID; дані форм і Care Finder не передаються)
+# Аналітика запускається для загальнодоступних сторінок після згоди відвідувача.
+ANALYTICS_CONSENT_COOKIE = 'eva_analytics_consent'
 GA4_MEASUREMENT_ID = os.environ.get('GA4_MEASUREMENT_ID', '').strip()
 META_PIXEL_ID = os.environ.get('META_PIXEL_ID', '').strip()

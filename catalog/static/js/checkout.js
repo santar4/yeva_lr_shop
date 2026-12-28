@@ -112,7 +112,6 @@ function bindCheckoutDelivery(delivery) {
     function setManual(enabled) {
         manualInput = delivery.manual = enabled;
         refreshPointState();
-        saveCheckoutDraft();
     }
 
     function npFailed(retryAfterSec) {
@@ -356,15 +355,13 @@ function bindCheckoutDelivery(delivery) {
             delivery.cityRef = '';
             clearWarehouse();
             refreshPointState();
-            saveCheckoutDraft();
-        },
+            },
         onSelect(item) {
             delivery.city = cityInput.value.trim();
             delivery.cityRef = itemRef(item);
             clearWarehouse();
             refreshPointState();
-            saveCheckoutDraft();
-            whInput.focus();
+                whInput.focus();
         }
     });
 
@@ -380,13 +377,11 @@ function bindCheckoutDelivery(delivery) {
         onType() {
             delivery.branch = whInput.value.trim();
             delivery.pointRef = '';
-            saveCheckoutDraft();
-        },
+            },
         onSelect(item) {
             delivery.branch = whInput.value.trim();
             delivery.pointRef = itemRef(item);
-            saveCheckoutDraft();
-        }
+            }
     });
 
     method.addEventListener('change', () => {
@@ -429,7 +424,6 @@ function usesNovaPoshta(method) {
     return method === 'branch' || method === 'postomat';
 }
 
-const CHECKOUT_DRAFT_KEY = 'eva_lr_checkout_draft_v1';
 const CHECKOUT_CONTACT_FIELDS = {
     'chk-fname': 'firstName',
     'chk-lname': 'lastName',
@@ -437,38 +431,13 @@ const CHECKOUT_CONTACT_FIELDS = {
     'chk-email': 'email'
 };
 
-function saveCheckoutDraft() {
-    const { contact, contactByChannel, delivery, step, orderCompleted } = state.checkout;
-    if (orderCompleted) return;
-    try {
-        localStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify({ contact, contactByChannel, delivery, step }));
-    } catch (error) { /* Storage can be disabled; the current form still works. */ }
-}
-
 function loadCheckoutDraft() {
-    try {
-        const draft = JSON.parse(localStorage.getItem(CHECKOUT_DRAFT_KEY));
-        if (!draft || typeof draft !== 'object') return;
-        const copyStrings = (target, source) => {
-            for (const key of Object.keys(target)) {
-                if (typeof source?.[key] === 'string') target[key] = source[key];
-            }
-        };
-        const checkout = state.checkout;
-        copyStrings(checkout.contact, draft.contact);
-        copyStrings(checkout.contactByChannel, draft.contactByChannel);
-        if (!Object.hasOwn(CHECKOUT_CHANNEL_META, checkout.contact.channel)) checkout.contact.channel = 'instagram';
-        copyStrings(checkout.delivery, draft.delivery);
-        if (!Object.hasOwn(DELIVERY_METHOD_LABELS, checkout.delivery.type)) checkout.delivery.type = 'branch';
-        checkout.delivery.manual = draft.delivery?.manual === true;
-        if ([1, 2, 3].includes(draft.step)) checkout.step = draft.step;
-    } catch (error) { /* Keep the in-memory defaults if storage is unavailable. */ }
-}
-
-function clearCheckoutDraft() {
-    try {
-        localStorage.removeItem(CHECKOUT_DRAFT_KEY);
-    } catch (error) { /* Storage can be disabled. */ }
+    const script = document.getElementById('checkout-customer');
+    if (!script) return;
+    const { firstName, lastName, email, addresses } = JSON.parse(script.textContent);
+    Object.assign(state.checkout.contact, { firstName, lastName, email });
+    state.savedAddresses = addresses;
+    state.checkout.hasCustomer = true;
 }
 
 function captureCheckoutContact() {
@@ -483,12 +452,5 @@ function captureCheckoutContact() {
 document.addEventListener('input', event => {
     if (Object.hasOwn(CHECKOUT_CONTACT_FIELDS, event.target.id)) {
         captureCheckoutContact();
-        saveCheckoutDraft();
     }
-});
-
-window.addEventListener('pagehide', () => {
-    if (state.currentPage !== 'checkout') return;
-    captureCheckoutContact();
-    saveCheckoutDraft();
 });

@@ -103,7 +103,7 @@
             ${rev.series ? `<p class="text-olive mt-0.5">${escapeHtml(rev.series)}</p>` : ''}
             ${metaParts.length ? `<p class="text-olive/80 mt-0.5">${metaParts.join(' · ')}</p>` : ''}
           </div>
-          ${rev.sourceUrl && !rev.isDemo ? `
+          ${isWebLink(rev.sourceUrl) && !rev.isDemo ? `
             <a href="${escapeHtml(rev.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="text-burgundy font-bold underline underline-offset-4 hover:text-charcoal transition">
               Переглянути оригінал ↗
             </a>
@@ -303,7 +303,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
               ${categoryBlocks.map((cat, idx) => `
-                <div data-reveal onclick="navigate('catalog', '${cat.id}')" class="${catSpans[idx] || 'lg:col-span-6'} group relative cursor-pointer rounded-[4px] min-h-[195px] sm:min-h-[215px] overflow-hidden bg-charcoal">
+                <div data-reveal onclick="navigate('catalog', ${inlineArgument(cat.id)})" class="${catSpans[idx] || 'lg:col-span-6'} group relative cursor-pointer rounded-[4px] min-h-[195px] sm:min-h-[215px] overflow-hidden bg-charcoal">
                   <img
                     src="${escapeHtml(cat.imageUrl)}"
                     ${cldSrcset(cat.imageUrl, [480, 760, 1100]) ? `srcset="${escapeHtml(cldSrcset(cat.imageUrl, [480, 760, 1100]))}" sizes="(max-width: 639px) 94vw, (max-width: 1023px) 48vw, 55vw"` : ''}
@@ -316,8 +316,8 @@
                   />
                   <div class="absolute inset-0 bg-gradient-to-t from-[#181416]/85 via-[#181416]/25 to-transparent"></div>
                   <div class="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-end">
-                    <h3 class="font-display text-2xl sm:text-[26px] text-ivory leading-tight group-hover:text-champagne transition">${cat.name}</h3>
-                    <p class="text-xs text-ivory/80 font-medium mt-1 max-w-sm">${cat.desc}</p>
+                    <h3 class="font-display text-2xl sm:text-[26px] text-ivory leading-tight group-hover:text-champagne transition">${escapeHtml(cat.name)}</h3>
+                    <p class="text-xs text-ivory/80 font-medium mt-1 max-w-sm">${escapeHtml(cat.desc)}</p>
                   </div>
                 </div>
               `).join('')}
@@ -477,7 +477,7 @@
                             ${rev.series ? `<p class="text-xs text-olive truncate mt-0.5">${escapeHtml(rev.series)}</p>` : ''}
                             ${metaParts.length ? `<p class="text-[11px] text-olive/80 mt-0.5">${metaParts.join(' · ')}</p>` : ''}
                           </div>
-                          ${rev.sourceUrl && !rev.isDemo ? `
+                          ${isWebLink(rev.sourceUrl) && !rev.isDemo ? `
                             <a href="${escapeHtml(rev.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-burgundy underline underline-offset-4 hover:text-charcoal transition shrink-0">
                               Оригінал ↗
                             </a>

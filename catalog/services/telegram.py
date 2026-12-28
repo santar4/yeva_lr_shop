@@ -23,7 +23,7 @@ def send_manager_notification(text):
             },
             timeout=5,
         )
-        if not resp.ok:
+        if not resp.ok or resp.json().get('ok') is not True:
             logger.warning('Telegram notification failed: %s', resp.status_code)
             return False
         return True

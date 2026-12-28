@@ -1,13 +1,15 @@
 import html
 import json
 import logging
+from uuid import UUID
 
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.utils.crypto import constant_time_compare, salted_hmac
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import ConsultationRequest, Product, Review
+from .models import ConsultationRequest, CustomerAddress, Product, Review
 from .seo import build_seo_context
 from .services import novaposhta
 from .services.delivery import delivery_summary, parse_delivery
@@ -65,12 +67,16 @@ def partnership(request):
     return _render_page(request, 'partnership.html', 'partnership')
 
 
+@never_cache
 def checkout(request):
-    return _render_page(request, 'checkout.html', 'checkout')
-
-
-def account(request):
-    return _render_page(request, 'account.html', 'account')
+    user = request.user
+    checkout_customer = None
+    if user.is_authenticated:
+        checkout_customer = {
+            'firstName': user.first_name, 'lastName': user.last_name, 'email': user.email,
+            'addresses': list(CustomerAddress.objects.filter(user=user).values('city', 'branch')[:10]),
+        }
+    return _render_page(request, 'checkout.html', 'checkout', {'checkout_customer': checkout_customer})
 
 
 def design_system(request):
@@ -80,7 +86,7 @@ def design_system(request):
 def _parse_json_body(request):
     try:
         return json.loads(request.body.decode('utf-8'))
-    except (UnicodeDecodeError, json.JSONDecodeError):
+    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError):
         return None
 
 
@@ -150,7 +156,83 @@ def api_cart_quote(request):
     return JsonResponse({'ok': True, 'quote': quote})
 
 
+def _submission_key(request, data):
+    key = request.headers.get('Idempotency-Key')
+    if key is None:
+        return None, ''
+    if len(key) != 36:
+        raise ValueError('Некоректний ідентифікатор запиту.')
+    try:
+        submission_id = UUID(key)
+    except ValueError as exc:
+        raise ValueError('Некоректний ідентифікатор запиту.') from exc
+    if submission_id.version != 4:
+        raise ValueError('Некоректний ідентифікатор запиту.')
+    fields = {name: value for name, value in data.items() if name not in ('cf_turnstile_response', 'website')}
+    canonical = json.dumps([request.user.pk, fields], sort_keys=True, ensure_ascii=True)
+    return submission_id, salted_hmac('catalog.form_submission', canonical, algorithm='sha256').hexdigest()
+
+
+def _save_submission(model, submission_id, digest, values):
+    if submission_id is None:
+        return model.objects.create(**values), True
+    return model.objects.get_or_create(
+        submission_id=submission_id,
+        defaults={**values, 'submission_digest': digest},
+    )
+
+
+def _submission_response(submission, digest):
+    if not constant_time_compare(submission.submission_digest, digest):
+        return JsonResponse({
+            'ok': False, 'error': 'Цей ідентифікатор вже використано для іншого запиту.',
+        }, status=409)
+    response = {'ok': True, 'id': submission.pk}
+    if isinstance(submission, ConsultationRequest) and submission.order_quote is not None:
+        response.update(quote=submission.order_quote, delivery=submission.order_delivery)
+    return JsonResponse(response)
+
+
+def _protected_submission(request, data, model, scope, limit, consent_field, consent_error):
+    if data.get(consent_field) is not True:
+        return JsonResponse({'ok': False, 'error': consent_error}, status=400)
+    try:
+        submission_id, digest = _submission_key(request, data)
+    except ValueError as exc:
+        return JsonResponse({'ok': False, 'error': str(exc)}, status=400)
+    if submission_id is not None:
+        previous = model.objects.filter(submission_id=submission_id).first()
+        if previous is not None:
+            return _submission_response(previous, digest)
+
+    if is_rate_limited(request, scope=scope, limit=limit, window_seconds=600):
+        return JsonResponse(
+            {'ok': False, 'error': 'Занадто багато запитів. Спробуйте через кілька хвилин.'},
+            status=429,
+        )
+    token = data.get('cf_turnstile_response', '')
+    if not isinstance(token, str) or len(token) > 2048:
+        return JsonResponse({'ok': False, 'error': 'Некоректна перевірка безпеки.'}, status=400)
+    turnstile_ok, error = verify_turnstile(token.strip(), remote_ip=get_client_ip(request))
+    if not turnstile_ok:
+        return JsonResponse({'ok': False, 'error': error}, status=400)
+    return submission_id, digest
+
+
+def _text_field(data, field, max_length, *, required=False):
+    value = data.get(field, '')
+    value = value.strip() if isinstance(value, str) else None
+    if value is None or len(value) > max_length or (required and not value) or '\x00' in value:
+        raise ValueError('Перевірте обов’язкові поля та довжину тексту.')
+    try:
+        value.encode('utf-8')
+    except UnicodeError as exc:
+        raise ValueError('У тексті є неприпустимі символи.') from exc
+    return value
+
+
 @require_POST
+@never_cache
 def api_consult_submit(request):
     data = _parse_json_body(request)
     if not isinstance(data, dict):
@@ -160,48 +242,27 @@ def api_consult_submit(request):
     if str(data.get('website', '')).strip():
         return JsonResponse({'ok': False, 'error': 'Запит відхилено.'}, status=400)
 
-    # Rate limit
-    if is_rate_limited(request, scope='consult', limit=6, window_seconds=600):
-        return JsonResponse(
-            {'ok': False, 'error': 'Занадто багато запитів. Спробуйте через кілька хвилин.'},
-            status=429,
-        )
-
-    # Cloudflare Turnstile
-    turnstile_ok, turnstile_err = verify_turnstile(
-        str(data.get('cf_turnstile_response', '')).strip(),
-        remote_ip=get_client_ip(request),
-    )
-    if not turnstile_ok:
-        return JsonResponse({'ok': False, 'error': turnstile_err}, status=400)
-
-    # Personal data consent
-    if not data.get('privacy_consent'):
-        return JsonResponse(
-            {'ok': False, 'error': 'Необхідна згода на обробку персональних даних.'},
-            status=400,
-        )
-
-    topic = str(data.get('topic', 'consultation')).strip()
-    valid_topics = {choice[0] for choice in ConsultationRequest.TOPIC_CHOICES}
-    if topic not in valid_topics:
-        topic = 'consultation'
-
-    channel = str(data.get('channel', 'instagram')).strip()
-    valid_channels = {choice[0] for choice in ConsultationRequest.CHANNEL_CHOICES}
-    if channel not in valid_channels:
+    try:
+        topic = _text_field(data, 'topic', 32) or 'consultation'
+        channel = _text_field(data, 'channel', 20) or 'instagram'
+        name = _text_field(data, 'name', 120, required=True)
+        contact_value = _text_field(data, 'contact_value', 160, required=True)
+        note = _text_field(data, 'note', 1500)
+        context = _text_field(data, 'context', 255)
+    except ValueError as exc:
+        return JsonResponse({'ok': False, 'error': str(exc)}, status=400)
+    if topic not in dict(ConsultationRequest.TOPIC_CHOICES):
+        return JsonResponse({'ok': False, 'error': 'Оберіть коректну тему звернення.'}, status=400)
+    if channel not in dict(ConsultationRequest.CHANNEL_CHOICES):
         return JsonResponse({'ok': False, 'error': 'Оберіть коректний спосіб зв’язку.'}, status=400)
 
-    name = str(data.get('name', '')).strip()[:120]
-    contact_value = str(data.get('contact_value', '')).strip()[:160]
-    note = str(data.get('note', '')).strip()[:1500]
-    context = str(data.get('context', '')).strip()[:255]
-
-    if not name or not contact_value:
-        return JsonResponse(
-            {'ok': False, 'error': 'Будь ласка, вкажіть ім’я та контакт для зворотного зв’язку.'},
-            status=400,
-        )
+    verification = _protected_submission(
+        request, data, ConsultationRequest, 'consult', 6, 'privacy_consent',
+        'Необхідна згода на обробку персональних даних.',
+    )
+    if isinstance(verification, JsonResponse):
+        return verification
+    submission_id, digest = verification
 
     quote = None
     delivery = None
@@ -216,95 +277,84 @@ def api_consult_submit(request):
         except ValueError as exc:
             return JsonResponse({'ok': False, 'error': str(exc)}, status=400)
 
-    req_obj = ConsultationRequest.objects.create(
-        topic=topic,
-        name=name,
-        channel=channel,
-        contact_value=contact_value,
-        note=note,
-        context=context,
-        order_quote=quote,
-        order_delivery=delivery,
-    )
+    req_obj, created = _save_submission(ConsultationRequest, submission_id, digest, {
+        'topic': topic,
+        'name': name,
+        'channel': channel,
+        'contact_value': contact_value,
+        'note': note,
+        'context': context,
+        'customer': request.user if quote is not None and request.user.is_authenticated else None,
+        'order_quote': quote,
+        'order_delivery': delivery,
+        'notification_status': 'pending',
+    })
+    if created:
+        _notify_consultation(req_obj)
+    return _submission_response(req_obj, digest)
 
+
+def _notify_consultation(req_obj):
+    quote = req_obj.order_quote
+    delivery = req_obj.order_delivery
     msg = (
-        f'<b>Новий запит на сайті</b>\n'
+        f'<b>Новий запит №{req_obj.pk} на сайті</b>\n'
         f'Тема: {html.escape(req_obj.get_topic_display())}\n'
-        f'Ім’я: {html.escape(name)}\n'
-        f'Канал: {html.escape(req_obj.get_channel_display())} ({html.escape(contact_value)})\n'
+        f'Ім’я: {html.escape(req_obj.name)}\n'
+        f'Канал: {html.escape(req_obj.get_channel_display())} ({html.escape(req_obj.contact_value)})\n'
     )
-    if context:
-        msg += f'Контекст: {html.escape(context)}\n'
-    if note:
-        msg += f'Коментар: {html.escape(note)}\n'
-    if quote is None:
-        send_manager_notification(msg)
-        return JsonResponse({'ok': True, 'id': req_obj.pk})
-
-    summary = order_summary(quote)
-    if delivery is not None:
-        summary = delivery_summary(delivery) + '\n\n' + summary
-    for line in summary.splitlines():
-        escaped = html.escape(line)
-        if len(msg) + len(escaped) >= 3800:
-            send_manager_notification(msg)
-            msg = f'<b>Розрахунок замовлення №{req_obj.pk}</b>\n'
-        msg += escaped + '\n'
-    send_manager_notification(msg)
-
-    return JsonResponse({'ok': True, 'id': req_obj.pk, 'quote': quote, 'delivery': delivery})
+    if req_obj.context:
+        msg += f'Контекст: {html.escape(req_obj.context)}\n'
+    if req_obj.note:
+        msg += f'Коментар: {html.escape(req_obj.note)}\n'
+    messages = []
+    if quote is not None:
+        summary = order_summary(quote)
+        if delivery is not None:
+            summary = delivery_summary(delivery) + '\n\n' + summary
+        for line in summary.splitlines():
+            escaped = html.escape(line)
+            if len(msg) + len(escaped) >= 3800:
+                messages.append(msg)
+                msg = f'<b>Розрахунок замовлення №{req_obj.pk}</b>\n'
+            msg += escaped + '\n'
+    messages.append(msg)
+    delivered = [send_manager_notification(message) for message in messages]
+    req_obj.notification_status = 'sent' if all(delivered) else 'failed'
+    req_obj.save(update_fields=['notification_status'])
 
 
 @require_POST
+@never_cache
 def api_review_submit(request):
     data = _parse_json_body(request)
     if not isinstance(data, dict):
         return JsonResponse({'ok': False, 'error': 'Некоректний формат запиту.'}, status=400)
-
     if str(data.get('website', '')).strip():
         return JsonResponse({'ok': False, 'error': 'Запит відхилено.'}, status=400)
 
-    if is_rate_limited(request, scope='review', limit=5, window_seconds=600):
-        return JsonResponse(
-            {'ok': False, 'error': 'Занадто багато запитів. Спробуйте пізніше.'},
-            status=429,
-        )
-
-    turnstile_ok, turnstile_err = verify_turnstile(
-        str(data.get('cf_turnstile_response', '')).strip(),
-        remote_ip=get_client_ip(request),
-    )
-    if not turnstile_ok:
-        return JsonResponse({'ok': False, 'error': turnstile_err}, status=400)
-
-    if not data.get('consent'):
-        return JsonResponse(
-            {'ok': False, 'error': 'Необхідна згода на обробку та публікацію відгуку.'},
-            status=400,
-        )
-
-    author = str(data.get('author', '')).strip()[:120]
-    series = str(data.get('series', '')).strip()[:160]
-    text = str(data.get('text', '')).strip()[:2000]
     try:
-        rating = int(data.get('rating', 5))
-    except (TypeError, ValueError):
-        rating = 5
-    rating = max(1, min(5, rating))
+        author = _text_field(data, 'author', 120, required=True)
+        series = _text_field(data, 'series', 160, required=True)
+        text = _text_field(data, 'text', 2000, required=True)
+    except ValueError as exc:
+        return JsonResponse({'ok': False, 'error': str(exc)}, status=400)
+    rating = data.get('rating', 5)
+    if type(rating) is not int or not 1 <= rating <= 5:
+        return JsonResponse({'ok': False, 'error': 'Оберіть оцінку від 1 до 5.'}, status=400)
 
-    if not author or not series or not text:
-        return JsonResponse(
-            {'ok': False, 'error': 'Заповніть ім’я, назву товару/серії та текст відгуку.'},
-            status=400,
-        )
-
-    rev = Review.objects.create(
-        author=author,
-        series=series,
-        rating=rating,
-        text=text,
-        is_published=False,
+    verification = _protected_submission(
+        request, data, Review, 'review', 5, 'consent',
+        'Необхідна згода на обробку та публікацію відгуку.',
     )
+    if isinstance(verification, JsonResponse):
+        return verification
+    submission_id, digest = verification
+    rev, created = _save_submission(Review, submission_id, digest, {
+        'author': author, 'series': series, 'rating': rating, 'text': text, 'is_published': False,
+    })
+    if not created:
+        return _submission_response(rev, digest)
 
     send_manager_notification(
         f'<b>Новий відгук на модерацію</b>\n'
@@ -313,4 +363,4 @@ def api_review_submit(request):
         f'Текст: {html.escape(text[:400])}'
     )
 
-    return JsonResponse({'ok': True, 'id': rev.pk})
+    return _submission_response(rev, digest)

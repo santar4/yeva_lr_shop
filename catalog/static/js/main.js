@@ -96,6 +96,8 @@ const EVA_CONTACTS = {
   }
 };
 
+const privacyPolicyUrl = document.getElementById('footer-privacy-link').getAttribute('href');
+
 const AVAILABILITY_NOTE = 'Наявність уточнюється під час оформлення замовлення';
 const PRICE_PENDING_LABEL = 'Уточнюється';
 
@@ -179,286 +181,13 @@ const DEMO_MEDIA = {
   winterSetsPromo: cldUrl(CLD_ASSETS.superOmegaRoses, 1400)
 };
 
-const PROMO_CAMPAIGNS = [
-  {
-    id: 'new-year',
-    title: 'Новорічні товари',
-    badge: 'Новорічна акція',
-    description: 'Святкові ідеї догляду та сезонні пропозиції з асортименту LR - актуальну наявність і ціни уточнюємо при оформленні.'
-  },
-  {
-    id: 'winter-sets',
-    title: 'Зимові набори догляду',
-    badge: 'Сезонна пропозиція',
-    description: 'Комплексні підбірки засобів для щоденного зимового догляду за шкірою обличчя й тіла.'
-  }
-];
-
-const PROMO_BANNERS = [
-  {
-    id: 'banner-new-year',
-    campaignId: 'new-year',
-    afterSection: 'catalogPreview',
-    enabled: true,
-    tag: 'Новорічна акція',
-    title: 'Святкові пропозиції та подарунки з каталогу LR',
-    subtitle: 'Добірка засобів і наборів до зимових свят. Наявність і вартість уточнюємо під час замовлення.',
-    ctaLabel: 'Перейти до новорічних товарів →',
-    imageUrl: DEMO_MEDIA.newYearPromo
-  },
-  {
-    id: 'banner-winter-sets',
-    campaignId: 'winter-sets',
-    afterSection: 'aboutHome',
-    enabled: true,
-    tag: 'Сезонна добірка',
-    title: 'Зимові набори для обличчя та тіла',
-    subtitle: 'Продумані поєднання засобів для щоденного догляду в холодний сезон.',
-    ctaLabel: 'Дивитися акційні набори →',
-    imageUrl: DEMO_MEDIA.winterSetsPromo
-  }
-];
-
+const PROMO_CAMPAIGNS = [];
+const PROMO_BANNERS = [];
 const CATEGORIES = [
-  { id: 'all', name: 'Увесь каталог', desc: 'Ознайомча структура розділів каталогу продукції LR', accent: 'ivory', imageUrl: DEMO_MEDIA.editorialFlatlay },
-  { id: 'promo', name: 'Акційні товари', desc: 'Сезонні пропозиції та спеціальні акційні підбірки', accent: 'blush', imageUrl: DEMO_MEDIA.newYearPromo },
-  { id: 'aloe-via', name: 'LR Aloe Via - Догляд з Алое Вера', desc: '44 товари: серія Aloe Fermented, обличчя, тіло, волосся, діти, чоловіки, спецдогляд', accent: 'sage', imageUrl: cldUrl(CLD_ASSETS.aloeViaSpecialCare, 1000) },
-  { id: 'zeitgard', name: 'LR Zeitgard - Догляд за обличчям та Anti-Age', desc: '23 товари: Beauty Diamonds, Serox, Powerlift, сироватки, нічні маски', accent: 'blush', imageUrl: cldUrl(CLD_ASSETS.zeitgardRacineQ10, 1000) },
-  { id: 'drinking-gels', name: 'LR Lifetakt - Питні гелі Aloe Vera', desc: 'LR Health Mission: Honey, Peach, Immune Plus, Sivera, Active Freedom', accent: 'sage', imageUrl: cldUrl(CLD_ASSETS.aloeDrinkingGel, 1000) },
-  { id: 'vitamins-5in1', name: 'LR Lifetakt - Вітаміни, мінерали та 5в1', desc: 'ProBalance, Mind Master, Super Omega, Vita Active, Colostrum, 5in1 Beauty Elixir', accent: 'parchment', imageUrl: cldUrl(CLD_ASSETS.superOmegaTulips, 1000) },
-  { id: 'figuactiv', name: 'LR Figuactiv - Програма Body Mission', desc: '13 товарів: коктейлі, супи, ягідний боул, набори на 1 і 3 місяці', accent: 'ivory', imageUrl: cldUrl(CLD_ASSETS.figuActive, 1000) },
-  { id: 'microsilver-sets', name: 'LR Microsilver Plus та сезонні набори', desc: 'Спецдогляд із мікросріблом + лімітовані колекції й акційні набори місяця', accent: 'blush', imageUrl: cldUrl(CLD_ASSETS.aloeViaChristmasBox, 1000) }
+  { id: 'all', name: 'Увесь каталог' }
 ];
-
-const PRODUCTS = [
-  {
-    id: 'lr-aloe-via-special-care',
-    name: 'LR Aloe Via - Набір Aloe Vera Special Care / Fermented',
-    series: 'LR Aloe Via',
-    category: 'aloe-via',
-    categoryLabel: 'LR Aloe Via',
-    purpose: 'Щоденний догляд',
-    promoCampaigns: ['new-year', 'winter-sets'],
-    skinTypes: ['dry', 'sensitive', 'normal', 'combo'],
-    goals: ['hydration', 'soothing'],
-    badge: 'Хіт продажів',
-    imageUrl: cldUrl(CLD_ASSETS.aloeViaSpecialCare, 900),
-    gallery: [cldUrl(CLD_ASSETS.aloeViaSpecialCare, 1100)],
-    sku: '',
-    price: null,
-    volume: '',
-    countryOfOrigin: '',
-    isDemoPlaceholder: true,
-    shortDesc: 'Флагман догляду з алое: Instant Emergency Spray, Protecting Propolis Cream та Moisturising Concentrate Gel із лінійки LR Aloe Via.',
-    description: 'Комплексний набір базового та спеціального догляду з високим вмістом гелю Aloe Vera та ферментованого алое. Точна комплектація, артикул і актуальна ціна уточнюються за каталогом LR в Україні.',
-    specs: [
-      ['Лінійка', 'LR Aloe Via'],
-      ['Категорія', 'Догляд з Алое Вера'],
-      ['Наявність', AVAILABILITY_NOTE]
-    ],
-    ingredients: '',
-    usage: ''
-  },
-  {
-    id: 'lr-zeitgard-face',
-    name: 'LR Zeitgard - Догляд за обличчям (Beauty Diamonds / Serox / Powerlift / Racine Q10)',
-    series: 'LR Zeitgard',
-    category: 'zeitgard',
-    categoryLabel: 'LR Zeitgard',
-    purpose: 'Живлення та догляд',
-    promoCampaigns: ['new-year', 'winter-sets'],
-    skinTypes: ['dry', 'normal', 'combo'],
-    goals: ['antiage', 'cleansing', 'glow', 'hydration'],
-    badge: 'Хіт продажів',
-    imageUrl: cldUrl(CLD_ASSETS.zeitgardRacineQ10, 900),
-    gallery: [cldUrl(CLD_ASSETS.zeitgardRacineQ10, 1100)],
-    sku: '',
-    price: null,
-    volume: '',
-    countryOfOrigin: '',
-    isDemoPlaceholder: true,
-    shortDesc: 'Об’єднана лінійка догляду за обличчям та Anti-Age: Beauty Diamonds, Serox, Powerlift, Racine Q10, сироватки та нічні маски.',
-    description: 'Професійний домашній догляд за шкірою обличчя LR Zeitgard. Допоможу підібрати конкретні засоби серій Beauty Diamonds, Serox, Powerlift або Racine Q10 під ваш тип шкіри.',
-    specs: [
-      ['Лінійка', 'LR Zeitgard'],
-      ['Категорія', 'Догляд за обличчям та Anti-Age'],
-      ['Наявність', AVAILABILITY_NOTE]
-    ],
-    ingredients: '',
-    usage: ''
-  },
-  {
-    id: 'lr-lifetakt-aloe-drinking-gel',
-    name: 'LR Lifetakt - Питний гель Aloe Vera (Immune Plus / Honey / Peach / Sivera / Freedom)',
-    series: 'LR Lifetakt',
-    category: 'drinking-gels',
-    categoryLabel: 'Питні гелі Aloe Vera',
-    purpose: 'Щоденний раціон',
-    promoCampaigns: ['new-year'],
-    skinTypes: ['dry', 'sensitive', 'normal', 'combo', 'oily'],
-    goals: ['balance', 'energy', 'hydration'],
-    badge: 'Хіт продажів',
-    imageUrl: cldUrl(CLD_ASSETS.aloeDrinkingGel, 900),
-    gallery: [cldUrl(CLD_ASSETS.aloeDrinkingGel, 1100)],
-    sku: '',
-    price: null,
-    volume: '',
-    countryOfOrigin: '',
-    isDemoPlaceholder: true,
-    shortDesc: 'Питні гелі Aloe Vera серії LR Health Mission: Immune Plus, Honey, Peach, Sivera та Active Freedom. Не є лікарським засобом.',
-    description: 'Питні гелі LR Lifetakt для щоденного доповнення раціону. Не є лікарським засобом. Доступні смаки та формули уточнюються за актуальним каталогом LR.',
-    specs: [
-      ['Лінійка', 'LR Lifetakt'],
-      ['Категорія', 'Питні гелі Aloe Vera'],
-      ['Примітка', 'Не є лікарським засобом'],
-      ['Наявність', AVAILABILITY_NOTE]
-    ],
-    ingredients: '',
-    usage: ''
-  },
-  {
-    id: 'lr-lifetakt-probalance',
-    name: 'LR Lifetakt - ProBalance (мінеральний комплекс)',
-    series: 'LR Lifetakt',
-    category: 'vitamins-5in1',
-    categoryLabel: 'Вітаміни та мінерали',
-    purpose: 'Щоденний раціон',
-    skinTypes: ['dry', 'sensitive', 'normal', 'combo', 'oily'],
-    goals: ['balance', 'energy'],
-    badge: 'Хіт продажів',
-    imageUrl: cldUrl(CLD_ASSETS.proBalance, 900),
-    gallery: [cldUrl(CLD_ASSETS.proBalance, 1100)],
-    sku: '',
-    price: null,
-    volume: '',
-    countryOfOrigin: '',
-    isDemoPlaceholder: true,
-    shortDesc: 'Мінеральний комплекс із мінералами та мікроелементами для щоденного балансу раціону. Не є лікарським засобом.',
-    description: 'LR Lifetakt ProBalance - дієтична добавка з мінералами та мікроелементами. Не є лікарським засобом. Склад та рекомендації щодо споживання наводяться відповідно до офіційної етикетки LR.',
-    specs: [
-      ['Лінійка', 'LR Lifetakt'],
-      ['Категорія', 'Вітаміни, мінерали та 5в1'],
-      ['Примітка', 'Не є лікарським засобом'],
-      ['Наявність', AVAILABILITY_NOTE]
-    ],
-    ingredients: '',
-    usage: ''
-  },
-  {
-    id: 'lr-lifetakt-mind-master',
-    name: 'LR Lifetakt - Mind Master (Formula Green / Gold)',
-    series: 'LR Lifetakt',
-    category: 'vitamins-5in1',
-    categoryLabel: 'Вітаміни та мінерали',
-    purpose: 'Щоденний раціон',
-    skinTypes: ['dry', 'sensitive', 'normal', 'combo', 'oily'],
-    goals: ['energy', 'balance'],
-    badge: 'Хіт продажів',
-    imageUrl: cldUrl(CLD_ASSETS.mindMasterGold, 900),
-    gallery: [cldUrl(CLD_ASSETS.mindMasterGold, 1100)],
-    sku: '',
-    price: null,
-    volume: '',
-    countryOfOrigin: '',
-    isDemoPlaceholder: true,
-    shortDesc: 'Напій для щоденного раціону Formula Green та Formula Gold із вітамінами й мікроелементами. Не є лікарським засобом.',
-    description: 'LR Lifetakt Mind Master - популярний функціональний напій серії LR Lifetakt у варіантах Formula Green та Formula Gold. Не є лікарським засобом.',
-    specs: [
-      ['Лінійка', 'LR Lifetakt'],
-      ['Категорія', 'Вітаміни, мінерали та 5в1'],
-      ['Примітка', 'Не є лікарським засобом'],
-      ['Наявність', AVAILABILITY_NOTE]
-    ],
-    ingredients: '',
-    usage: ''
-  },
-  {
-    id: 'lr-lifetakt-super-omega',
-    name: 'LR Lifetakt - Super Omega (комплекс Омега-3)',
-    series: 'LR Lifetakt',
-    category: 'vitamins-5in1',
-    categoryLabel: 'Вітаміни та мінерали',
-    purpose: 'Щоденний раціон',
-    promoCampaigns: ['winter-sets'],
-    skinTypes: ['dry', 'sensitive', 'normal', 'combo', 'oily'],
-    goals: ['balance', 'energy'],
-    badge: 'Хіт продажів',
-    imageUrl: cldUrl(CLD_ASSETS.superOmegaTulips, 900),
-    gallery: [cldUrl(CLD_ASSETS.superOmegaTulips, 1100), cldUrl(CLD_ASSETS.superOmegaRoses, 1100)],
-    sku: '',
-    price: null,
-    volume: '',
-    countryOfOrigin: '',
-    isDemoPlaceholder: true,
-    shortDesc: 'Комплекс жирних кислот Омега-3 (EPA та DHA) у капсулах для збалансованого раціону. Не є лікарським засобом.',
-    description: 'LR Lifetakt Super Omega Capsules - комплекс Омега-3 для щоденного доповнення раціону. Не є лікарським засобом. Точний склад та кількість капсул уточнюються за каталогом LR.',
-    specs: [
-      ['Лінійка', 'LR Lifetakt'],
-      ['Категорія', 'Вітаміни, мінерали та 5в1'],
-      ['Примітка', 'Не є лікарським засобом'],
-      ['Наявність', AVAILABILITY_NOTE]
-    ],
-    ingredients: '',
-    usage: ''
-  },
-  {
-    id: 'lr-lifetakt-beauty-elixir',
-    name: 'LR Lifetakt - 5in1 Beauty Elixir (Еліксир краси 5в1)',
-    series: 'LR Lifetakt',
-    category: 'vitamins-5in1',
-    categoryLabel: 'Еліксир краси 5в1',
-    purpose: 'Комплексний догляд',
-    promoCampaigns: ['new-year', 'winter-sets'],
-    skinTypes: ['dry', 'sensitive', 'normal', 'combo', 'oily'],
-    goals: ['glow', 'antiage', 'hydration'],
-    badge: 'Акцент UA',
-    imageUrl: cldUrl(CLD_ASSETS.beautyElixir5in1, 900),
-    gallery: [cldUrl(CLD_ASSETS.beautyElixir5in1, 1100)],
-    sku: '',
-    price: null,
-    volume: '',
-    countryOfOrigin: '',
-    isDemoPlaceholder: true,
-    shortDesc: 'Еліксир краси 5в1 у питних ампулах - окремий флагманський акцент на офіційному сайті LR в Україні. Не є лікарським засобом.',
-    description: 'LR Lifetakt 5in1 Beauty Elixir - зручний формат питних шотів для щоденної б’юті-рутини зсередини. Також у лінійці доступний 5in1 Men’s Shot. Не є лікарським засобом.',
-    specs: [
-      ['Лінійка', 'LR Lifetakt'],
-      ['Категорія', 'Вітаміни, мінерали та 5в1'],
-      ['Примітка', 'Не є лікарським засобом'],
-      ['Наявність', AVAILABILITY_NOTE]
-    ],
-    ingredients: '',
-    usage: ''
-  },
-  {
-    id: 'lr-figuactiv-body-mission',
-    name: 'LR Figuactiv - Body Mission (коктейлі, супи та програма розумного харчування)',
-    series: 'LR Figuactiv',
-    category: 'figuactiv',
-    categoryLabel: 'LR Figuactiv',
-    purpose: 'Щоденний раціон',
-    promoCampaigns: ['winter-sets'],
-    skinTypes: ['dry', 'sensitive', 'normal', 'combo', 'oily'],
-    goals: ['balance', 'energy'],
-    badge: 'Хіт продажів',
-    imageUrl: cldUrl(CLD_ASSETS.figuActive, 900),
-    gallery: [cldUrl(CLD_ASSETS.figuActive, 1100)],
-    sku: '',
-    price: null,
-    volume: '',
-    countryOfOrigin: '',
-    isDemoPlaceholder: true,
-    shortDesc: 'Коктейлі, супи, ягідний боул, пластівці та комплексні набори Body Mission на 1 і 3 місяці.',
-    description: 'LR Figuactiv - програма розумного харчування Body Mission: шейки (Tasty Caramel, Lovely Coffee, Smooth Cocoa, Fruity Strawberry, Soft Vanilla), супи (Yummy Veggie, Sweet Potato), Berry Dream Bowl та Crusty Raspberry Flakes.',
-    specs: [
-      ['Лінійка', 'LR Figuactiv'],
-      ['Категорія', 'Програма Body Mission'],
-      ['Наявність', AVAILABILITY_NOTE]
-    ],
-    ingredients: '',
-    usage: ''
-  }
-];
+const PROMO_CATEGORY = { id: 'promo', name: 'Акційні товари' };
+const PRODUCTS = [];
 
 const DB_DATA = (typeof window !== 'undefined' && window.EVA_CATALOG_DATA) ? window.EVA_CATALOG_DATA : null;
 
@@ -480,9 +209,7 @@ function hydrateCatalogFromDb() {
   }
   if (Array.isArray(DB_DATA.categories)) {
     const hasPromos = DB_DATA.products?.some(product => product.hasPromo);
-    const fixedHeads = CATEGORIES.slice(0, hasPromos ? 2 : 1);
-    CATEGORIES.length = 0;
-    fixedHeads.forEach(c => CATEGORIES.push(c));
+    if (hasPromos) CATEGORIES.push(PROMO_CATEGORY);
     DB_DATA.categories.forEach(c => CATEGORIES.push({
       ...c,
       imageUrl: cldUrl(c.imageUrl, 1000)
@@ -629,11 +356,6 @@ const QUALITY_CERTIFICATES = [
     officialText: 'Незалежний німецький інститут дерматологічних досліджень, який тестує косметичні засоби на сумісність зі шкірою та безпечність. Підтверджує дерматологічний контроль відповідних косметичних лінійок LR Health & Beauty.'
   },
   {
-    slug: 'friend-of-the-sea',
-    code: 'Friend of the Sea',
-    officialText: 'Міжнародний стандарт сертифікації продуктів, що підтримують відповідальне рибальство та збереження морських екосистем. Застосовується до відповідних продуктів LR із морською сировиною (зокрема джерел омега-3 жирних кислот).'
-  },
-  {
     slug: 'zahnmaennchen',
     code: 'Zahnmännchen',
     officialText: 'Офіційний знак міжнародної асоціації Toothfriendly International («Дружній до зубів»). Присвоюється продуктам, які пройшли незалежні випробування та підтверджені як безпечні для зубної емалі.'
@@ -656,13 +378,13 @@ function getCsrfToken() {
 
 const turnstileWidgets = {};
 
-function mountTurnstile(containerId) {
+function mountTurnstile(containerId, attempts = 0) {
   const siteKey = window.EVA_TURNSTILE_SITE_KEY || '';
   if (!siteKey) return;
   const el = document.getElementById(containerId);
   if (!el) return;
   if (typeof window.turnstile === 'undefined') {
-    setTimeout(() => mountTurnstile(containerId), 300);
+    if (attempts < 40) setTimeout(() => mountTurnstile(containerId, attempts + 1), 300);
     return;
   }
   if (turnstileWidgets[containerId] !== undefined) {
@@ -683,6 +405,37 @@ function getTurnstileToken(containerId) {
   }
   const input = document.querySelector(`#${containerId} input[name="cf-turnstile-response"]`);
   return input ? input.value : '';
+}
+
+const pendingFormSubmissions = new Map();
+
+async function submitProtectedForm(containerId, endpoint, fields) {
+  const body = JSON.stringify(fields);
+  let pending = pendingFormSubmissions.get(containerId);
+  if (pending?.body !== body) {
+    pending = { body, key: crypto.randomUUID() };
+    pendingFormSubmissions.set(containerId, pending);
+  }
+  let accepted = false;
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCsrfToken(),
+        'Idempotency-Key': pending.key
+      },
+      body: JSON.stringify({ ...fields, cf_turnstile_response: getTurnstileToken(containerId) })
+    });
+    const result = await response.json();
+    accepted = response.ok && result.ok;
+    if (accepted) pendingFormSubmissions.delete(containerId);
+    return result;
+  } finally {
+    if (!accepted && window.turnstile && turnstileWidgets[containerId] !== undefined) {
+      window.turnstile.reset(turnstileWidgets[containerId]);
+    }
+  }
 }
 
 hydrateCatalogFromDb();
@@ -706,7 +459,6 @@ const state = {
   selectedImageIndex: 0,
   productTab: 'description',
   productQty: 1,
-  accountTab: 'profile',
   activeFaqIndex: 0,
   customPortraitDataUrl: EVA_CONTACTS.portraitUrl || null,
   catalog: {
@@ -720,20 +472,19 @@ const state = {
   cart: [],
   cartQuote: null,
   cartQuoteError: '',
-  wishlist: ['lr-zeitgard-face'],
+  wishlist: [],
   checkout: {
     step: 1,
     contactByChannel: { instagram: '', telegram: '', phone: '' },
     contact: { firstName: '', lastName: '', channel: 'instagram', channelValue: '', email: '' },
     delivery: { city: '', type: 'branch', branch: '', cityRef: '', pointRef: '', manual: false },
     orderCompleted: false,
-    lastOrderId: null
+    lastOrderId: null,
+    hasCustomer: false
   },
   reviews: {
     activeSlide: 0
   },
-  profile: { firstName: '', lastName: '', contact: '', email: '' },
-  orders: [],
   savedAddresses: [],
   quiz: {
     step: 1,
@@ -760,6 +511,8 @@ function getUrlForPage(page, subParam = null) {
       return '/checkout/';
     case 'account':
       return subParam ? `/account/?tab=${encodeURIComponent(subParam)}` : '/account/';
+    case 'wishlist':
+      return '/wishlist/';
     case 'design-system':
       return '/design-system/';
     default:
@@ -1010,14 +763,16 @@ function removeUnavailableProducts(slugs) {
   const removed = new Set(slugs);
   state.cart = state.cart.filter(item => !removed.has(item.productId));
   state.wishlist = state.wishlist.filter(id => !removed.has(id));
-  persistDemoState();
+  persistShoppingState();
   updateHeaderBadges();
   showToast(UNAVAILABLE_PRODUCT_NOTICE);
 }
 
 function loadPersistedState() {
   try {
-    const raw = localStorage.getItem('eva_lr_state_v6') || localStorage.getItem('eva_lr_demo_state_v5');
+    const legacy = ['eva_lr_state_v6', 'eva_lr_demo_state_v5'];
+    const raw = localStorage.getItem('eva_lr_state_v7') || legacy.map(key => localStorage.getItem(key)).find(Boolean);
+    for (const key of [...legacy, 'eva_lr_checkout_draft_v1']) localStorage.removeItem(key);
     if (!raw) return;
     const parsed = JSON.parse(raw);
     const available = new Set(PRODUCTS.map(product => product.id));
@@ -1037,31 +792,16 @@ function loadPersistedState() {
         return false;
       }).map(({ productId, qty }) => ({ productId, qty: Math.min(qty, 999) }));
     }
-    if (parsed.profile && typeof parsed.profile === 'object') {
-      state.profile = { ...state.profile, ...parsed.profile };
-      if (!state.checkout.contact.firstName && state.profile.firstName) state.checkout.contact.firstName = state.profile.firstName;
-      if (!state.checkout.contact.lastName && state.profile.lastName) state.checkout.contact.lastName = state.profile.lastName;
-      if (!state.checkout.contact.channelValue && state.profile.contact) state.checkout.contact.channelValue = state.profile.contact;
-      if (!state.checkout.contact.email && state.profile.email) state.checkout.contact.email = state.profile.email;
-    }
-    if (Array.isArray(parsed.orders)) {
-      state.orders = parsed.orders.slice(0, 30);
-    }
-    if (Array.isArray(parsed.savedAddresses)) {
-      state.savedAddresses = parsed.savedAddresses.slice(0, 10);
-    }
+    persistShoppingState();
     if (DB_DATA?.fromDb && removed.size) removeUnavailableProducts(removed);
   } catch (err) {}
 }
 
-function persistDemoState() {
+function persistShoppingState() {
   try {
-    localStorage.setItem('eva_lr_state_v6', JSON.stringify({
+    localStorage.setItem('eva_lr_state_v7', JSON.stringify({
       wishlist: state.wishlist,
-      cart: state.cart,
-      profile: state.profile,
-      orders: state.orders,
-      savedAddresses: state.savedAddresses
+      cart: state.cart
     }));
   } catch (err) {}
 }
@@ -1137,21 +877,6 @@ function applyContactConfiguration() {
     }
   }
 
-  const sellerMeta = document.getElementById('footer-seller-meta');
-  if (sellerMeta) {
-    const lines = [];
-    if (EVA_CONTACTS.legal.fopRegistrationDetails) {
-      lines.push(`<p>ФОП: ${escapeHtml(EVA_CONTACTS.legal.fopRegistrationDetails)}</p>`);
-    }
-    if (EVA_CONTACTS.channels.email) {
-      lines.push(`<p>Email: <a href="mailto:${escapeHtml(EVA_CONTACTS.channels.email)}" class="underline hover:text-ivory">${escapeHtml(EVA_CONTACTS.channels.email)}</a></p>`);
-    }
-    if (EVA_CONTACTS.channels.phone) {
-      lines.push(`<p>Тел.: <a href="tel:${escapeHtml(EVA_CONTACTS.channels.phone.replace(/[^+\d]/g, ''))}" class="underline hover:text-ivory">${escapeHtml(EVA_CONTACTS.channels.phone)}</a></p>`);
-    }
-    sellerMeta.innerHTML = lines.join('');
-  }
-
   const floatingLinks = document.getElementById('floating-direct-links');
   if (floatingLinks) {
     if (channels.length > 0) {
@@ -1186,79 +911,6 @@ function applyContactConfiguration() {
       modalDirect.classList.add('hidden');
     }
   }
-}
-
-function openLegalModal(docType) {
-  closeAllOverlays();
-  const modal = document.getElementById('legal-modal');
-  const content = document.getElementById('legal-modal-content');
-  const ch = EVA_CONTACTS.channels;
-  const legal = EVA_CONTACTS.legal;
-  const channels = getConfiguredChannels();
-
-  let title = '';
-  let badge = 'Правова інформація';
-  let body = '';
-
-  if (docType === 'seller') {
-    badge = 'Відомості про продавця';
-    title = 'Інформація про продавця';
-    body = `
-      <div class="space-y-3 text-sm text-olive leading-relaxed">
-        <div class="p-4 rounded-2xl surface-card-parchment space-y-2 text-xs sm:text-sm">
-          <p><span class="text-olive">ПІБ:</span> <strong class="text-charcoal">${escapeHtml(legal.entrepreneurName)}</strong></p>
-          <p><span class="text-olive">Статус:</span> <strong class="text-charcoal">${escapeHtml(EVA_CONTACTS.partnerStatus)}</strong></p>
-          ${legal.fopRegistrationDetails ? `<p><span class="text-olive">Реєстраційні реквізити ФОП:</span> <strong class="text-charcoal">${escapeHtml(legal.fopRegistrationDetails)}</strong></p>` : ''}
-          ${legal.fopRegistrationAddress ? `<p><span class="text-olive">Адреса реєстрації:</span> <strong class="text-charcoal">${escapeHtml(legal.fopRegistrationAddress)}</strong></p>` : ''}
-          ${ch.email ? `<p><span class="text-olive">Контактний email:</span> <a href="mailto:${escapeHtml(ch.email)}" class="text-burgundy underline">${escapeHtml(ch.email)}</a></p>` : ''}
-          ${ch.phone ? `<p><span class="text-olive">Контактний телефон:</span> <a href="tel:${escapeHtml(ch.phone.replace(/[^+\d]/g, ''))}" class="text-burgundy underline">${escapeHtml(ch.phone)}</a></p>` : ''}
-        </div>
-        ${channels.length > 0 ? `
-          <div class="pt-1 flex flex-wrap gap-2">
-            ${channels.map(c => `<a href="${escapeHtml(c.href)}" ${c.external ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-3 py-1.5 rounded-lg border border-hairline bg-ivory text-xs text-charcoal hover:border-burgundy transition">${escapeHtml(c.label)}: ${escapeHtml(c.sub)}</a>`).join('')}
-          </div>
-        ` : ''}
-      </div>
-    `;
-  } else if (docType === 'delivery') {
-    badge = 'Оформлення та доставка';
-    title = 'Умови доставки та оплати';
-    body = `
-      <div class="space-y-3 text-sm text-olive leading-relaxed">
-        <p>Наявність продукції, актуальна роздрібна вартість за каталогом LR та зручний спосіб доставки (Нова Пошта або Укрпошта) уточнюються особисто з Євою Таран після отримання запиту на замовлення.</p>
-        <p>Після узгодження деталей Єва оформлює замовлення через офіційний партнерський кабінет LR Health & Beauty в Україні та супроводжує доставку до отримання.</p>
-      </div>
-    `;
-  } else if (docType === 'privacy') {
-    badge = 'Персональні дані';
-    title = 'Політика конфіденційності';
-    body = `
-      <div class="space-y-3 text-sm text-olive leading-relaxed">
-        <p>Контактні дані, залишені у формах консультації, замовлення або відгуків на сайті ${escapeHtml(EVA_CONTACTS.ownerFullName)} (ім’я, обраний канал зв’язку, дані доставки та опис запиту), використовуються виключно для зворотного зв’язку та виконання замовлення Євою Таран.</p>
-        <p>Персональні дані та відповіді у підборі догляду не передаються третім особам і не надсилаються в рекламні сервіси.</p>
-      </div>
-    `;
-  } else {
-    badge = 'Правила сервісу';
-    title = 'Умови користування та продажу';
-    body = `
-      <div class="space-y-3 text-sm text-olive leading-relaxed">
-        <p>Цей сайт є персональним простором ${escapeHtml(EVA_CONTACTS.ownerFullName)} (${escapeHtml(EVA_CONTACTS.partnerStatus)}).</p>
-        <p>Оформлення запиту на замовлення або консультацію не передбачає автоматичного списання коштів чи автоматичної реєстрації партнерів. Остаточні умови замовлення, наявність та спосіб оплати погоджуються особисто.</p>
-      </div>
-    `;
-  }
-
-  content.innerHTML = `
-    <button onclick="closeLegalModal()" aria-label="Закрити" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-11 h-11 flex items-center justify-center rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
-    <span class="inline-block px-2.5 py-1 rounded bg-burgundy-soft text-burgundy text-[11px] font-semibold uppercase tracking-wider">${badge}</span>
-    <h3 class="font-display text-3xl text-charcoal mt-2 mb-4">${title}</h3>
-    ${body}
-    <div class="pt-5 mt-5 border-t border-hairline flex justify-end">
-      <button onclick="closeLegalModal()" class="px-5 py-2.5 rounded-xl border border-charcoal text-xs font-medium text-charcoal hover:bg-charcoal hover:text-ivory transition">Закрити</button>
-    </div>
-  `;
-  modal.classList.add('is-open');
 }
 
 function closeLegalModal() {
@@ -1341,11 +993,11 @@ function handleQuickSearch(query) {
     return;
   }
   container.innerHTML = matches.map(p => `
-    <button onclick="closeSearchOverlay(); openProduct('${p.id}')" class="flex items-center gap-3 p-2.5 rounded-xl surface-card-ivory hover:border-burgundy text-left transition">
+    <button onclick="closeSearchOverlay(); openProduct(${inlineArgument(p.id)})" class="flex items-center gap-3 p-2.5 rounded-xl surface-card-ivory hover:border-burgundy text-left transition">
       <div class="w-11 h-11 rounded-lg placeholder-art shrink-0 overflow-hidden">${getProductVisualHtml(p, true)}</div>
       <div class="min-w-0">
-        <p class="text-xs font-medium text-charcoal truncate">${p.name}</p>
-        <p class="text-[11px] text-olive">${p.categoryLabel} · ${formatProductPrice(p)}</p>
+        <p class="text-xs font-medium text-charcoal truncate">${escapeHtml(p.name)}</p>
+        <p class="text-[11px] text-olive">${escapeHtml(p.categoryLabel)} · ${formatProductPrice(p)}</p>
       </div>
     </button>
   `).join('');
@@ -1353,14 +1005,20 @@ function handleQuickSearch(query) {
 
 function applySearchAndGo(term) {
   closeSearchOverlay();
-  state.catalog.search = term;
-  state.catalog.category = 'all';
-  navigate('catalog');
+  window.location.assign(`/catalog/?q=${encodeURIComponent(term)}`);
 }
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function inlineArgument(value) {
+  return escapeHtml(JSON.stringify(String(value)));
+}
+
+function isWebLink(value) {
+  return /^https?:\/\//i.test(value || '');
 }
 
 let revealObserver = null;
@@ -1546,88 +1204,20 @@ function handleWindowScroll() {
   }
 }
 
-function trackAnalyticsPageView(page, targetUrl) {
-  // Суворе правило приватності: ніколи не передаємо відповіді Care Finder чи дані форм.
-  try {
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', 'page_view', {
-        page_path: targetUrl,
-        page_title: document.title
-      });
-    }
-    if (typeof window.fbq === 'function') {
-      window.fbq('track', 'PageView');
-      if (page === 'product' && state.selectedProductId) {
-        window.fbq('track', 'ViewContent', {
-          content_type: 'product',
-          content_ids: [state.selectedProductId]
-        });
-      }
-    }
-  } catch (err) {}
-}
-
-function navigate(page, subParam = null, pushHistory = true, scrollTop = true) {
-  if (state.currentPage === 'checkout') {
-    captureCheckoutContact();
-    saveCheckoutDraft();
-  }
-  closeAllOverlays();
-  const targetUrl = getUrlForPage(page, subParam);
-
-  // Якщо цільова сторінка має власний бандл JS/CSS (home.js або care_finder.js) і він не завантажений - реальний перехід по URL
-  if (page === 'home' && typeof window.renderHomePage !== 'function') {
-    window.location.href = targetUrl;
-    return;
-  }
-  if (page === 'care-finder' && typeof window.renderCareFinderPage !== 'function') {
-    window.location.href = targetUrl;
-    return;
-  }
-
-  state.currentPage = page;
-  if (page === 'account' && subParam) state.accountTab = subParam;
-  if (page === 'catalog' && subParam) {
-    state.catalog.category = CATEGORIES.some(category => category.id === subParam) ? subParam : 'all';
-  }
-  if (page === 'checkout') {
-    refreshCartQuote();
-    if (state.checkout.orderCompleted) state.checkout.step = 1;
-    state.checkout.orderCompleted = false;
-  }
-
-  syncNavHighlight(page);
-  renderApp();
-
-  if (pushHistory && window.history && typeof window.history.pushState === 'function') {
-    if (window.location.pathname + window.location.search !== targetUrl) {
-      window.history.pushState({ page, subParam, productId: state.selectedProductId }, '', targetUrl);
-    }
-  }
-  trackAnalyticsPageView(page, targetUrl);
-
-  if (scrollTop) {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+function navigate(page, subParam = null) {
+  window.location.assign(getUrlForPage(page, subParam));
 }
 
 function scrollToSection(id) {
   closeAllOverlays();
-  const navKey = id === 'reviews-section' ? 'reviews' : (id === 'footer-contacts' ? 'contacts' : state.currentPage);
-  if (state.currentPage !== 'home' && id !== 'footer-contacts') {
-    if (typeof window.renderHomePage !== 'function') {
-      window.location.href = `/#${encodeURIComponent(id)}`;
-      return;
-    }
-    navigate('home', null, true, false);
-    requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-      syncNavHighlight(navKey);
-    });
-  } else {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-    syncNavHighlight(navKey);
+  const target = document.getElementById(id);
+  if (!target) {
+    window.location.assign(`/#${encodeURIComponent(id)}`);
+    return;
   }
+  target.scrollIntoView({ behavior: 'smooth' });
+  if (id === 'reviews-section') syncNavHighlight('reviews');
+  if (id === 'footer-contacts') syncNavHighlight('contacts');
 }
 
 function openProduct(productId) {
@@ -1645,7 +1235,7 @@ function addToCart(productId, qty = 1, triggerBtn = null) {
   } else {
     state.cart.push({ productId, qty });
   }
-  persistDemoState();
+  persistShoppingState();
   updateHeaderBadges(true);
   refreshCartQuote();
 
@@ -1667,14 +1257,14 @@ function updateCartQty(productId, delta) {
   if (idx === -1) return;
   state.cart[idx].qty = Math.min(999, state.cart[idx].qty + delta);
   if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-  persistDemoState();
+  persistShoppingState();
   updateHeaderBadges();
   refreshCartQuote();
 }
 
 function removeFromCart(productId) {
   state.cart = state.cart.filter(i => i.productId !== productId);
-  persistDemoState();
+  persistShoppingState();
   updateHeaderBadges();
   refreshCartQuote();
 }
@@ -1689,10 +1279,10 @@ function toggleWishlist(productId) {
     state.wishlist.splice(idx, 1);
     showToast('Видалено зі списку обраного');
   }
-  persistDemoState();
+  persistShoppingState();
   updateHeaderBadges();
 
-  if (state.currentPage === 'account' && state.accountTab === 'wishlist') {
+  if (state.currentPage === 'wishlist') {
     renderApp();
     return;
   }
@@ -1849,22 +1439,22 @@ function renderCartDrawer() {
     if (!p) return '';
     return `
       <div class="flex gap-4 p-3.5 rounded-xl surface-card-parchment">
-        <div onclick="closeCartDrawer(); openProduct('${p.id}')" class="w-16 h-20 rounded-lg placeholder-art shrink-0 cursor-pointer overflow-hidden">
+        <div onclick="closeCartDrawer(); openProduct(${inlineArgument(p.id)})" class="w-16 h-20 rounded-lg placeholder-art shrink-0 cursor-pointer overflow-hidden">
           ${getProductVisualHtml(p, true)}
         </div>
         <div class="flex-1 min-w-0 flex flex-col justify-between">
           <div>
             <div class="flex items-start justify-between gap-2">
-              <h4 onclick="closeCartDrawer(); openProduct('${p.id}')" class="text-sm font-medium text-charcoal leading-snug cursor-pointer hover:text-burgundy">${p.name}</h4>
-              <button onclick="removeFromCart('${p.id}')" aria-label="Видалити" class="w-9 h-9 -mr-1.5 -mt-1.5 flex items-center justify-center rounded-lg text-olive hover:text-terracotta hover:bg-sand/50 transition shrink-0">✕</button>
+              <h4 onclick="closeCartDrawer(); openProduct(${inlineArgument(p.id)})" class="text-sm font-medium text-charcoal leading-snug cursor-pointer hover:text-burgundy">${escapeHtml(p.name)}</h4>
+              <button onclick="removeFromCart(${inlineArgument(p.id)})" aria-label="Видалити" class="w-9 h-9 -mr-1.5 -mt-1.5 flex items-center justify-center rounded-lg text-olive hover:text-terracotta hover:bg-sand/50 transition shrink-0">✕</button>
             </div>
             ${renderCartLinePrice(state.cartQuote?.items.find(line => line.productId === item.productId))}
           </div>
           <div class="flex items-center justify-between gap-2 mt-3">
             <div class="inline-flex items-center border border-hairline rounded-lg bg-ivory">
-              <button onclick="updateCartQty('${p.id}', -1)" aria-label="Зменшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-l-lg">−</button>
+              <button onclick="updateCartQty(${inlineArgument(p.id)}, -1)" aria-label="Зменшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-l-lg">−</button>
               <span class="w-8 text-center text-xs font-medium tabular-nums">${item.qty}</span>
-              <button onclick="updateCartQty('${p.id}', 1)" aria-label="Збільшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-r-lg">+</button>
+              <button onclick="updateCartQty(${inlineArgument(p.id)}, 1)" aria-label="Збільшити кількість" class="w-10 h-10 flex items-center justify-center text-charcoal hover:bg-sand/60 rounded-r-lg">+</button>
             </div>
             <span class="text-[10px] text-olive">${formatProductSku(p)}</span>
           </div>
@@ -1948,6 +1538,7 @@ async function submitConsultForm(e) {
   const privacyInput = document.getElementById('consult-privacy');
   const serverErr = document.getElementById('err-consult-server');
   const submitBtn = document.getElementById('consult-submit-btn');
+  if (submitBtn?.disabled) return;
 
   let valid = true;
   if (!nameInput.value.trim()) {
@@ -1981,26 +1572,17 @@ async function submitConsultForm(e) {
   if (submitBtn) submitBtn.disabled = true;
 
   try {
-    const resp = await fetch('/api/consult/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCsrfToken()
-      },
-      body: JSON.stringify({
-        topic: typeSelect ? typeSelect.value : 'consultation',
-        name: nameInput.value.trim(),
-        channel,
-        contact_value: channelInput.value.trim(),
-        note: noteInput ? noteInput.value.trim() : '',
-        context: contextInput ? contextInput.value.trim() : '',
-        privacy_consent: true,
-        website: honeypotInput ? honeypotInput.value : '',
-        cf_turnstile_response: getTurnstileToken('consult-turnstile')
-      })
+    const res = await submitProtectedForm('consult-turnstile', '/api/consult/', {
+      topic: typeSelect ? typeSelect.value : 'consultation',
+      name: nameInput.value.trim(),
+      channel,
+      contact_value: channelInput.value.trim(),
+      note: noteInput ? noteInput.value.trim() : '',
+      context: contextInput ? contextInput.value.trim() : '',
+      privacy_consent: true,
+      website: honeypotInput ? honeypotInput.value : ''
     });
-    const res = await resp.json();
-    if (!resp.ok || !res.ok) {
+    if (!res.ok) {
       if (serverErr) {
         serverErr.textContent = res.error || 'Не вдалося надіслати запит. Спробуйте ще раз.';
         serverErr.classList.remove('hidden');
@@ -2040,19 +1622,19 @@ function openQuickView(productId) {
       </div>
       <div class="sm:col-span-7 space-y-4">
         <div class="text-xs text-olive">
-          <span class="text-burgundy font-semibold uppercase tracking-wider">${p.categoryLabel}</span> · <span>${formatProductSku(p)}</span>
+          <span class="text-burgundy font-semibold uppercase tracking-wider">${escapeHtml(p.categoryLabel)}</span> · <span>${formatProductSku(p)}</span>
         </div>
-        <h3 class="font-display text-3xl text-charcoal leading-tight">${p.name}</h3>
-        <p class="text-sm text-olive leading-relaxed">${p.shortDesc}</p>
+        <h3 class="font-display text-3xl text-charcoal leading-tight">${escapeHtml(p.name)}</h3>
+        <p class="text-sm text-olive leading-relaxed">${escapeHtml(p.shortDesc)}</p>
         <div class="p-3.5 rounded-xl bg-parchment/80 border border-hairline space-y-1">
           <p class="text-sm font-semibold text-charcoal">${formatProductPrice(p)}</p>
           <p class="text-[11px] text-olive">${AVAILABILITY_NOTE}</p>
         </div>
         <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
-          <button onclick="addToCart('${p.id}', 1, this)" class="flex-1 py-3.5 px-5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
+          <button onclick="addToCart(${inlineArgument(p.id)}, 1, this)" class="flex-1 py-3.5 px-5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
             Додати до кошика
           </button>
-          <button onclick="closeQuickView(); openProduct('${p.id}')" class="py-3.5 px-5 rounded-xl border border-charcoal text-charcoal text-xs font-medium hover:bg-sand transition">
+          <button onclick="closeQuickView(); openProduct(${inlineArgument(p.id)})" class="py-3.5 px-5 rounded-xl border border-charcoal text-charcoal text-xs font-medium hover:bg-sand transition">
             Детальніше
           </button>
         </div>
@@ -2069,11 +1651,7 @@ function closeQuickView() {
 }
 
 function openPromoCatalog(campaignId = 'all') {
-  state.catalog.category = 'promo';
-  state.catalog.promoCampaign = campaignId || 'all';
-  state.catalog.search = '';
-  state.catalog.purpose = 'all';
-  navigate('catalog', 'promo');
+  window.location.assign(`/catalog/?category=promo&campaign=${encodeURIComponent(campaignId)}`);
 }
 
 function renderPromoBannersAfter(sectionId) {
@@ -2084,10 +1662,10 @@ function renderPromoBannersAfter(sectionId) {
       <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
         <div
           data-reveal
-          onclick="openPromoCatalog('${escapeHtml(b.campaignId)}')"
+          onclick="openPromoCatalog(${inlineArgument(b.campaignId)})"
           role="button"
           tabindex="0"
-          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPromoCatalog('${escapeHtml(b.campaignId)}');}"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPromoCatalog(${inlineArgument(b.campaignId)});}"
           class="group relative cursor-pointer rounded-md overflow-hidden border border-white/20 min-h-[152px] sm:min-h-[172px] flex items-center hover:border-champagne transition"
         >
           <img
@@ -2125,22 +1703,22 @@ function renderProductCard(product, mode = 'grid') {
   if (mode === 'list') {
     return `
       <article data-reveal class="group py-4 border-b border-charcoal/15 flex flex-col sm:flex-row gap-4 sm:gap-6 items-start sm:items-center">
-        <div onclick="openProduct('${product.id}')" class="w-full sm:w-32 h-32 rounded-[4px] bg-[#E8E1D5] shrink-0 cursor-pointer relative overflow-hidden">
+        <div onclick="openProduct(${inlineArgument(product.id)})" class="w-full sm:w-32 h-32 rounded-[4px] bg-[#E8E1D5] shrink-0 cursor-pointer relative overflow-hidden">
           ${getProductVisualHtml(product)}
           ${hasPromo ? `<span class="absolute top-2 left-2 z-10 px-2 py-0.5 bg-burgundy text-ivory text-[9px] uppercase tracking-[0.14em] font-bold">Акція</span>` : ''}
         </div>
         <div class="flex-1 min-w-0 space-y-1">
-          <p class="text-[10px] uppercase tracking-[0.14em] text-olive font-bold">${product.categoryLabel}${product.volume ? ` · ${escapeHtml(product.volume)}` : ''}</p>
-          <h3 onclick="openProduct('${product.id}')" class="font-display text-lg sm:text-xl text-charcoal cursor-pointer group-hover:text-burgundy transition">${product.name}</h3>
-          <p class="text-xs text-olive line-clamp-2 leading-relaxed max-w-2xl">${product.shortDesc}</p>
+          <p class="text-[10px] uppercase tracking-[0.14em] text-olive font-bold">${escapeHtml(product.categoryLabel)}${product.volume ? ` · ${escapeHtml(product.volume)}` : ''}</p>
+          <h3 onclick="openProduct(${inlineArgument(product.id)})" class="font-display text-lg sm:text-xl text-charcoal cursor-pointer group-hover:text-burgundy transition">${escapeHtml(product.name)}</h3>
+          <p class="text-xs text-olive line-clamp-2 leading-relaxed max-w-2xl">${escapeHtml(product.shortDesc)}</p>
         </div>
         <div class="w-full sm:w-56 shrink-0 flex sm:flex-col items-center sm:items-end justify-between gap-2.5">
           <div class="text-left sm:text-right text-sm">
             ${formatProductPrice(product)}
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="openQuickView('${product.id}')" class="px-3 py-2 rounded-[5px] border border-charcoal/25 text-[11px] font-bold text-charcoal hover:border-charcoal transition">Огляд</button>
-            <button onclick="addToCart('${product.id}', 1, this)" class="px-4 py-2 rounded-[5px] bg-burgundy text-ivory text-[11px] font-bold hover:bg-burgundy-hover transition">Додати до кошика</button>
+            <button onclick="openQuickView(${inlineArgument(product.id)})" class="px-3 py-2 rounded-[5px] border border-charcoal/25 text-[11px] font-bold text-charcoal hover:border-charcoal transition">Огляд</button>
+            <button onclick="addToCart(${inlineArgument(product.id)}, 1, this)" class="px-4 py-2 rounded-[5px] bg-burgundy text-ivory text-[11px] font-bold hover:bg-burgundy-hover transition">Додати до кошика</button>
           </div>
         </div>
       </article>
@@ -2151,7 +1729,7 @@ function renderProductCard(product, mode = 'grid') {
     <article data-reveal class="group flex flex-col justify-between">
       <div>
         <div class="relative rounded-[4px] bg-[#E8E1D5] overflow-hidden" style="aspect-ratio: 4 / 4.6;" ${product.videoUrl ? 'onmouseenter="playCardVideo(this)" onmouseleave="stopCardVideo(this)"' : ''}>
-          <div onclick="openProduct('${product.id}')" class="w-full h-full cursor-pointer relative">
+          <div onclick="openProduct(${inlineArgument(product.id)})" class="w-full h-full cursor-pointer relative">
             ${getProductVisualHtml(product)}
             ${product.videoUrl ? `
               <video
@@ -2182,28 +1760,28 @@ function renderProductCard(product, mode = 'grid') {
             </span>
           ` : ''}
 
-          <button data-wishlist-btn="${product.id}" onclick="toggleWishlist('${product.id}')" aria-label="Додати в обране" class="absolute top-2 right-2 z-10 w-10 h-10 sm:w-9 sm:h-9 rounded-[4px] bg-ivory/85 backdrop-blur-sm flex items-center justify-center transition ${isSaved ? 'text-burgundy opacity-100' : 'text-charcoal opacity-85 group-hover:opacity-100 hover:text-burgundy'}">
+          <button data-wishlist-btn="${escapeHtml(product.id)}" onclick="toggleWishlist(${inlineArgument(product.id)})" aria-label="Додати в обране" class="absolute top-2 right-2 z-10 w-10 h-10 sm:w-9 sm:h-9 rounded-[4px] bg-ivory/85 backdrop-blur-sm flex items-center justify-center transition ${isSaved ? 'text-burgundy opacity-100' : 'text-charcoal opacity-85 group-hover:opacity-100 hover:text-burgundy'}">
             <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
             </svg>
           </button>
 
-          <button onclick="openQuickView('${product.id}')" class="hidden sm:block opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity duration-200 absolute bottom-2 inset-x-2 z-10 py-2 px-2 rounded-[4px] bg-ivory/95 text-[11px] font-bold text-charcoal hover:bg-ivory">
+          <button onclick="openQuickView(${inlineArgument(product.id)})" class="hidden sm:block opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity duration-200 absolute bottom-2 inset-x-2 z-10 py-2 px-2 rounded-[4px] bg-ivory/95 text-[11px] font-bold text-charcoal hover:bg-ivory">
             Швидкий огляд
           </button>
         </div>
 
         <div class="pt-2.5 sm:pt-3 space-y-1">
-          <p class="text-[10px] uppercase tracking-[0.12em] text-olive font-bold truncate">${product.categoryLabel}${product.volume ? ` · ${escapeHtml(product.volume)}` : ''}</p>
-          <h3 onclick="openProduct('${product.id}')" class="font-sans font-bold text-[13px] sm:text-sm leading-snug text-charcoal cursor-pointer group-hover:text-burgundy transition line-clamp-2">
-            ${product.name}
+          <p class="text-[10px] uppercase tracking-[0.12em] text-olive font-bold truncate">${escapeHtml(product.categoryLabel)}${product.volume ? ` · ${escapeHtml(product.volume)}` : ''}</p>
+          <h3 onclick="openProduct(${inlineArgument(product.id)})" class="font-sans font-bold text-[13px] sm:text-sm leading-snug text-charcoal cursor-pointer group-hover:text-burgundy transition line-clamp-2">
+            ${escapeHtml(product.name)}
           </h3>
         </div>
       </div>
 
       <div class="pt-2.5 mt-2.5 border-t border-charcoal/12 space-y-2">
         <div class="text-xs sm:text-sm leading-tight">${formatProductPrice(product)}</div>
-        <button onclick="addToCart('${product.id}', 1, this)" class="w-full min-h-[44px] py-2.5 px-2.5 sm:px-3 rounded-[5px] bg-burgundy text-ivory text-[11px] sm:text-xs font-bold hover:bg-burgundy-hover transition">
+        <button onclick="addToCart(${inlineArgument(product.id)}, 1, this)" class="w-full min-h-[44px] py-2.5 px-2.5 sm:px-3 rounded-[5px] bg-burgundy text-ivory text-[11px] sm:text-xs font-bold hover:bg-burgundy-hover transition">
           Додати до кошика
         </button>
       </div>
@@ -2241,7 +1819,7 @@ function openArticleModal(articleId) {
   if (!modal || !content) return;
 
   const heroImage = article.coverImageUrl || article.imageUrl || '';
-  const bodyHtml = article.bodyHtml || String(article.body || '')
+  const bodyHtml = String(article.body || '')
     .split(/\n{2,}/)
     .map(p => p.trim())
     .filter(Boolean)
@@ -2283,7 +1861,7 @@ function openArticleModal(articleId) {
           <p class="text-[11px] uppercase tracking-[0.14em] text-olive font-semibold">Пов’язані товари</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             ${relatedList.map(prod => `
-              <button type="button" onclick="closeArticleModal(); openProduct('${escapeHtml(prod.id)}');" class="flex items-center gap-3 p-2.5 rounded-xl bg-parchment/55 border border-hairline hover:border-burgundy/40 text-left transition group">
+              <button type="button" onclick="closeArticleModal(); openProduct(${inlineArgument(prod.id)});" class="flex items-center gap-3 p-2.5 rounded-xl bg-parchment/55 border border-hairline hover:border-burgundy/40 text-left transition group">
                 ${prod.imageUrl ? `
                   <img src="${escapeHtml(cldUrl(prod.imageUrl, 200))}" alt="${escapeHtml(prod.name)}" class="w-14 h-14 rounded-lg object-cover bg-[#E8E1D5] shrink-0" />
                 ` : ''}
@@ -2394,6 +1972,8 @@ function openAddReviewModal() {
           <span>Надаю згоду на обробку персональних даних і публікацію відгуку після перевірки модератором *</span>
         </label>
 
+        <a href="${escapeHtml(privacyPolicyUrl)}" target="_blank" rel="noopener" class="text-xs text-burgundy underline">Політика конфіденційності (у новій вкладці)</a>
+
         <div id="review-turnstile" class="cf-turnstile-slot"></div>
         <p id="rev-error-msg" class="hidden text-xs text-terracotta">Заповніть обов’язкові поля та підтвердіть згоду.</p>
 
@@ -2439,6 +2019,7 @@ async function submitNewReviewDemo(e) {
   const honeypot = document.getElementById('rev-website')?.value || '';
   const err = document.getElementById('rev-error-msg');
   const btn = document.getElementById('rev-submit-btn');
+  if (btn?.disabled) return;
 
   if (!author || !product || !text || !consent) {
     err.textContent = 'Заповніть обов’язкові поля та підтвердіть згоду.';
@@ -2449,24 +2030,15 @@ async function submitNewReviewDemo(e) {
   if (btn) btn.disabled = true;
 
   try {
-    const resp = await fetch('/api/reviews/submit/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCsrfToken()
-      },
-      body: JSON.stringify({
-        author,
-        series: product,
-        rating: parseInt(rating, 10) || 5,
-        text,
-        consent: true,
-        website: honeypot,
-        cf_turnstile_response: getTurnstileToken('review-turnstile')
-      })
+    const res = await submitProtectedForm('review-turnstile', '/api/reviews/submit/', {
+      author,
+      series: product,
+      rating: parseInt(rating, 10) || 5,
+      text,
+      consent: true,
+      website: honeypot
     });
-    const res = await resp.json();
-    if (!resp.ok || !res.ok) {
+    if (!res.ok) {
       err.textContent = res.error || 'Не вдалося надіслати відгук.';
       err.classList.remove('hidden');
       return;
@@ -2485,6 +2057,12 @@ async function submitNewReviewDemo(e) {
 function closeReviewModal() {
   document.getElementById('review-modal').classList.remove('is-open');
   unlockPageScroll();
+}
+
+function getCategoryCount(category) {
+  if (category === 'all') return PRODUCTS.length;
+  if (category === 'promo') return PRODUCTS.filter(p => p.hasPromo).length;
+  return PRODUCTS.filter(p => p.category === category).length;
 }
 
 function getFilteredCatalogState() {
@@ -2523,15 +2101,15 @@ function renderCatalogHeaderInner({ filtered, activeCatObj, activePromoObj, cate
       <button onclick="navigate('home')" class="hover:text-charcoal">Головна</button>
       <span>/</span>
       <button onclick="setCatalogFilter('category', 'all')" class="hover:text-charcoal ${category === 'all' ? 'text-charcoal font-bold' : ''}">Каталог</button>
-      ${category !== 'all' ? `<span>/</span><span class="text-burgundy font-bold">${activeCatObj.name}</span>` : ''}
-      ${activePromoObj ? `<span>/</span><span class="text-charcoal font-bold">${activePromoObj.title}</span>` : ''}
+      ${category !== 'all' ? `<span>/</span><span class="text-burgundy font-bold">${escapeHtml(activeCatObj.name)}</span>` : ''}
+      ${activePromoObj ? `<span>/</span><span class="text-charcoal font-bold">${escapeHtml(activePromoObj.title)}</span>` : ''}
     </div>
 
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
       <div>
-        <h1 class="font-display text-3xl sm:text-4xl text-charcoal">${activePromoObj ? activePromoObj.title : activeCatObj.name}</h1>
+        <h1 class="font-display text-3xl sm:text-4xl text-charcoal">${escapeHtml(activePromoObj ? activePromoObj.title : activeCatObj.name)}</h1>
         <p class="text-xs sm:text-sm text-olive mt-1.5 max-w-2xl">
-          ${activePromoObj ? activePromoObj.description : 'Пошук, фільтрація за призначенням та акційні підбірки продукції LR.'}
+          ${escapeHtml(activePromoObj?.description || 'Пошук, фільтрація за призначенням та акційні підбірки продукції LR.')}
         </p>
       </div>
       <div class="text-xs text-olive shrink-0">
@@ -2551,12 +2129,12 @@ function renderCatalogPromoBarInner({ category, promoCampaign, activePromoObj })
           Усі акційні товари
         </button>
         ${PROMO_CAMPAIGNS.map(camp => `
-          <button onclick="setCatalogFilter('promoCampaign', '${camp.id}')" class="px-3 py-1.5 rounded-[4px] text-xs font-bold transition ${promoCampaign === camp.id ? 'bg-burgundy text-ivory' : 'bg-paper-ivory text-charcoal border border-charcoal/15 hover:border-burgundy'}">
-            ${camp.title}
+          <button onclick="setCatalogFilter('promoCampaign', ${inlineArgument(camp.id)})" class="px-3 py-1.5 rounded-[4px] text-xs font-bold transition ${promoCampaign === camp.id ? 'bg-burgundy text-ivory' : 'bg-paper-ivory text-charcoal border border-charcoal/15 hover:border-burgundy'}">
+            ${escapeHtml(camp.title)}
           </button>
         `).join('')}
       </div>
-      <button onclick="openConsultModal({ type: 'selection', context: 'Запит щодо акції: ${escapeHtml(activePromoObj ? activePromoObj.title : 'Акційні товари')}' })" class="text-xs font-bold text-burgundy underline underline-offset-4 hover:text-charcoal transition">
+      <button onclick="openConsultModal({ type: 'selection', context: ${inlineArgument(`Запит щодо акції: ${activePromoObj?.title || 'Акційні товари'}`)} })" class="text-xs font-bold text-burgundy underline underline-offset-4 hover:text-charcoal transition">
         Уточнити деталі акції у Єви →
       </button>
     </div>
@@ -2722,8 +2300,8 @@ function renderCatalogPage() {
 
         <div id="catalog-category-bar" class="-mx-4 px-4 sm:mx-0 sm:px-0 pb-4 border-b border-charcoal/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
           ${CATEGORIES.map(c => `
-            <button data-cat-btn="${c.id}" onclick="setCatalogCategory('${c.id}')" class="min-h-[44px] px-3.5 py-2 rounded-[4px] text-xs font-bold whitespace-nowrap transition shrink-0 ${category === c.id ? 'bg-burgundy text-ivory hover:bg-burgundy-hover' : 'bg-paper-sand text-charcoal hover:bg-burgundy-soft hover:text-burgundy'}">
-              ${c.name}
+            <button data-cat-btn="${escapeHtml(c.id)}" onclick="setCatalogCategory(${inlineArgument(c.id)})" class="min-h-[44px] px-3.5 py-2 rounded-[4px] text-xs font-bold whitespace-nowrap transition shrink-0 ${category === c.id ? 'bg-burgundy text-ivory hover:bg-burgundy-hover' : 'bg-paper-sand text-charcoal hover:bg-burgundy-soft hover:text-burgundy'}">
+              ${escapeHtml(c.name)} (${getCategoryCount(c.id)})
             </button>
           `).join('')}
         </div>
@@ -2750,7 +2328,7 @@ function renderCatalogPage() {
           <div class="md:col-span-3">
             <select id="catalog-purpose-select" onchange="setCatalogFilter('purpose', this.value)" class="w-full min-h-[44px] px-3 py-2.5 rounded-[4px] bg-ivory border border-charcoal/20 text-base sm:text-sm text-charcoal focus:outline-none focus:border-burgundy">
               <option value="all" ${purpose === 'all' ? 'selected' : ''}>Призначення: Усі</option>
-              ${purposes.filter(p => p !== 'all').map(p => `<option value="${p}" ${purpose === p ? 'selected' : ''}>${p}</option>`).join('')}
+              ${purposes.filter(p => p !== 'all').map(p => `<option value="${escapeHtml(p)}" ${purpose === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('')}
             </select>
           </div>
 
@@ -2787,10 +2365,7 @@ function renderCatalogPage() {
 }
 
 function navigateToQualitySection() {
-  navigate('about');
-  setTimeout(() => {
-    document.getElementById('lr-quality-section')?.scrollIntoView({ behavior: 'smooth' });
-  }, 120);
+  window.location.assign('/about/#lr-quality-section');
 }
 
 function setCatalogCategory(catId) {
@@ -2834,7 +2409,7 @@ function renderProductPage() {
   const tabs = [
     ...((product.description || product.warnings || product.isSupplement) ? [{ id: 'description', label: 'Опис' }] : []),
     { id: 'specs', label: 'Характеристики' },
-    ...((product.ingredients || product.allergens) ? [{ id: 'ingredients', label: 'Склад' }] : []),
+    ...((product.ingredients || product.ingredientsNeedVerification || product.allergens) ? [{ id: 'ingredients', label: 'Склад' }] : []),
     ...((product.usage || product.dailyDose) ? [{ id: 'usage', label: 'Спосіб застосування' }] : []),
     { id: 'reviews', label: 'Відгуки' }
   ];
@@ -2852,7 +2427,7 @@ function renderProductPage() {
           <span>/</span>
           <button onclick="navigate('catalog')" class="hover:text-charcoal">Каталог</button>
           <span>/</span>
-          <span class="text-charcoal font-medium">${product.name}</span>
+          <span class="text-charcoal font-medium">${escapeHtml(product.name)}</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
@@ -2866,7 +2441,7 @@ function renderProductPage() {
                     ${getProductVisualHtml(product, false, activeImg)}
                   </div>
                   <div class="absolute top-4 inset-x-4 flex justify-between items-center pointer-events-none">
-                    ${product.badge ? `<span class="px-3 py-1 rounded-[4px] bg-ivory/95 text-xs font-medium text-charcoal border border-hairline">${product.badge}</span>` : '<span></span>'}
+                    ${product.badge ? `<span class="px-3 py-1 rounded-[4px] bg-ivory/95 text-xs font-medium text-charcoal border border-hairline">${escapeHtml(product.badge)}</span>` : '<span></span>'}
                     ${product.volume ? `<span class="px-2.5 py-1 rounded-[4px] bg-ivory/90 text-xs text-olive">${escapeHtml(product.volume)}</span>` : '<span></span>'}
                   </div>
                 </div>
@@ -2892,11 +2467,11 @@ function renderProductPage() {
           <div class="lg:col-span-6 space-y-6">
             <div class="space-y-2">
               <div class="flex items-center gap-3 text-xs text-olive">
-                <span class="uppercase tracking-wider text-burgundy font-semibold">${product.series}</span>
+                <span class="uppercase tracking-wider text-burgundy font-semibold">${escapeHtml(product.series)}</span>
                 <span>·</span>
                 <span>${formatProductSku(product)}</span>
               </div>
-              <h1 class="font-display text-2xl sm:text-4xl lg:text-[42px] leading-tight text-charcoal">${product.name}</h1>
+              <h1 class="font-display text-2xl sm:text-4xl lg:text-[42px] leading-tight text-charcoal">${escapeHtml(product.name)}</h1>
             </div>
 
             <div class="p-5 rounded-2xl surface-card-parchment flex flex-wrap items-center justify-between gap-4">
@@ -2919,11 +2494,11 @@ function renderProductPage() {
                 <button onclick="changeProductQty(1)" class="w-10 h-12 text-lg text-charcoal hover:text-burgundy">+</button>
               </div>
 
-              <button onclick="addToCart('${product.id}', state.productQty, this)" class="flex-1 py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
+              <button onclick="addToCart(${inlineArgument(product.id)}, state.productQty, this)" class="flex-1 py-3.5 px-6 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
                 Додати до кошика
               </button>
 
-              <button data-wishlist-btn="${product.id}" onclick="toggleWishlist('${product.id}')" aria-label="В обране" class="p-3.5 rounded-xl border border-hairline bg-ivory hover:border-burgundy transition flex items-center justify-center ${isSaved ? 'text-burgundy bg-burgundy-soft' : 'text-charcoal'}">
+              <button data-wishlist-btn="${escapeHtml(product.id)}" onclick="toggleWishlist(${inlineArgument(product.id)})" aria-label="В обране" class="p-3.5 rounded-xl border border-hairline bg-ivory hover:border-burgundy transition flex items-center justify-center ${isSaved ? 'text-burgundy bg-burgundy-soft' : 'text-charcoal'}">
                 ♥
               </button>
             </div>
@@ -2932,7 +2507,7 @@ function renderProductPage() {
               <p class="text-xs text-charcoal leading-relaxed">
                 Потрібна порада Єви, чи підійде цей товар саме вашим потребам?
               </p>
-              <button onclick="openConsultModal({ type: 'product', context: 'Товар: ${escapeHtml(product.name)}' })" class="text-xs font-semibold text-burgundy underline underline-offset-4 shrink-0 hover:text-charcoal">
+              <button onclick="openConsultModal({ type: 'product', context: ${inlineArgument(`Товар: ${product.name}`)} })" class="text-xs font-semibold text-burgundy underline underline-offset-4 shrink-0 hover:text-charcoal">
                 Запитати Єву про товар →
               </button>
             </div>
@@ -2994,7 +2569,7 @@ function renderProductTabContent(product, tabId) {
   if (tabId === 'ingredients') {
     return `
       <div class="space-y-3">
-        ${product.ingredients ? `<div class="p-4 rounded-xl surface-card-parchment text-sm text-olive leading-relaxed">${escapeHtml(product.ingredients)}</div>` : ''}
+        ${product.ingredients ? `<div class="p-4 rounded-xl surface-card-parchment text-sm text-olive leading-relaxed">${escapeHtml(product.ingredients)}</div>` : (product.ingredientsNeedVerification ? '<p>Склад потрібно перевірити за етикеткою.</p>' : '')}
         ${product.allergens ? `<div class="p-4 rounded-xl surface-card-blush text-xs sm:text-sm text-charcoal leading-relaxed"><strong>Алергени:</strong> ${escapeHtml(product.allergens)}</div>` : ''}
       </div>
     `;
@@ -3083,9 +2658,9 @@ function renderCheckoutPage() {
           </div>
           ${state.checkout.orderQuote ? `<div class="p-5 rounded-xl surface-card-parchment text-left">${renderCheckoutCartSummary(state.checkout.orderQuote)}</div>` : ''}
           <div class="pt-4 flex flex-wrap justify-center gap-3">
-            <button onclick="navigate('account', 'orders')" class="min-h-[44px] px-6 py-3 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
-              Мої замовлення
-            </button>
+            ${state.checkout.hasCustomer ? `
+              <a href="/account/?tab=orders" class="min-h-[44px] px-6 py-3 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">Мої замовлення</a>
+            ` : ''}
             <button onclick="navigate('catalog')" class="min-h-[44px] px-6 py-3 rounded-xl border border-charcoal text-charcoal text-sm font-medium hover:bg-sand transition">
               Повернутися до каталогу
             </button>
@@ -3230,6 +2805,7 @@ function renderCheckoutPage() {
                     <input id="chk-privacy" type="checkbox" class="mt-0.5 rounded border-hairline accent-[#7F3D42]" />
                     <span>Погоджуюся на обробку персональних даних для оформлення та супроводу замовлення *</span>
                   </label>
+                  <a href="${escapeHtml(privacyPolicyUrl)}" target="_blank" rel="noopener" class="text-xs text-burgundy underline">Політика конфіденційності (у новій вкладці)</a>
                   <p id="err-chk-privacy" class="hidden text-xs text-terracotta mt-1">Необхідна згода на обробку персональних даних</p>
                 </div>
                 <div id="checkout-turnstile" class="cf-turnstile-slot"></div>
@@ -3261,7 +2837,6 @@ function applySavedAddress(idx) {
   state.checkout.delivery = {
     ...delivery, city: addr.city, branch: addr.branch, cityRef: '', pointRef: '', manual: true,
   };
-  saveCheckoutDraft();
   renderApp();
 }
 
@@ -3279,12 +2854,10 @@ function changeCheckoutChannel(ch) {
   input.value = contact.channelValue;
   input.classList.remove('input-error');
   document.getElementById('err-chk-channel-value').classList.add('hidden');
-  saveCheckoutDraft();
 }
 
 function setCheckoutStep(num) {
   state.checkout.step = num;
-  saveCheckoutDraft();
   renderApp();
 }
 
@@ -3332,6 +2905,7 @@ async function finalizeOrder(e) {
   const privacyErr = document.getElementById('err-chk-privacy');
   const serverErr = document.getElementById('err-chk-server');
   const submitBtn = document.getElementById('chk-submit-btn');
+  if (submitBtn?.disabled) return;
   const honeypot = document.getElementById('chk-website')?.value || '';
 
   if (!privacy || !privacy.checked) {
@@ -3345,28 +2919,19 @@ async function finalizeOrder(e) {
   const { contact, delivery } = state.checkout;
 
   try {
-    const resp = await fetch('/api/consult/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCsrfToken()
-      },
-      body: JSON.stringify({
-        topic: 'order',
-        items: state.cart,
-        name: `${contact.firstName} ${contact.lastName}`.trim(),
-        channel: contact.channel,
-        contact_value: contact.channelValue,
-        context: 'Замовлення з кошика',
-        delivery,
-        note: `Email: ${contact.email}`,
-        privacy_consent: true,
-        website: honeypot,
-        cf_turnstile_response: getTurnstileToken('checkout-turnstile')
-      })
+    const res = await submitProtectedForm('checkout-turnstile', '/api/consult/', {
+      topic: 'order',
+      items: state.cart,
+      name: `${contact.firstName} ${contact.lastName}`.trim(),
+      channel: contact.channel,
+      contact_value: contact.channelValue,
+      context: 'Замовлення з кошика',
+      delivery,
+      note: `Email: ${contact.email}`,
+      privacy_consent: true,
+      website: honeypot
     });
-    const res = await resp.json();
-    if (!resp.ok || !res.ok) {
+    if (!res.ok) {
       if (Array.isArray(res.unavailable) && res.unavailable.length) {
         removeUnavailableProducts(res.unavailable);
         refreshCartQuote();
@@ -3378,20 +2943,12 @@ async function finalizeOrder(e) {
       return;
     }
 
-    state.orders.unshift({
-      id: res.id || Date.now(),
-      date: new Date().toLocaleDateString('uk-UA'),
-      items: res.quote.items.map(item => `${item.name} × ${item.qty} шт.`),
-      delivery: checkoutDeliveryLabel(res.delivery || delivery),
-      channel: CHANNEL_LABELS[contact.channel] || contact.channel
-    });
     state.cart = [];
     state.checkout.orderCompleted = true;
-    clearCheckoutDraft();
     state.checkout.orderQuote = res.quote;
     refreshCartQuote();
     state.checkout.lastOrderId = res.id || null;
-    persistDemoState();
+    persistShoppingState();
     updateHeaderBadges();
     renderApp();
     showToast('Запит на замовлення надіслано Єві');
@@ -3466,7 +3023,7 @@ function renderAboutPage() {
             ${QUALITY_CERTIFICATES.map(cert => `
               <button
                 type="button"
-                onclick="openQualityCertModal('${escapeHtml(cert.slug)}')"
+                onclick="openQualityCertModal(${inlineArgument(cert.slug)})"
                 class="group text-left p-5 rounded-[6px] border border-charcoal/15 bg-ivory/85 text-charcoal hover:border-burgundy hover:bg-burgundy-soft/45 transition flex flex-col justify-between gap-3 min-h-[144px]"
               >
                 <div class="flex items-center justify-between gap-2">
@@ -3555,7 +3112,7 @@ function openQualityCertModal(slug) {
       </p>
     </div>
     <div class="pt-5 mt-5 border-t border-hairline flex flex-wrap items-center justify-end gap-2.5">
-      <button onclick="closeLegalModal(); openConsultModal({ type: 'consultation', context: 'Питання щодо перевірки якості LR: ${escapeHtml(active.code)}' })" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-semibold hover:bg-burgundy-hover transition">
+      <button onclick="closeLegalModal(); openConsultModal({ type: 'consultation', context: ${inlineArgument(`Питання щодо перевірки якості LR: ${active.code}`)} })" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-semibold hover:bg-burgundy-hover transition">
         Запитати Єву
       </button>
       <button onclick="closeLegalModal()" class="min-h-[44px] px-5 py-2.5 rounded-xl border border-charcoal text-xs font-medium text-charcoal hover:bg-charcoal hover:text-ivory transition">
@@ -3587,7 +3144,7 @@ function renderPartnerCountryCardInner() {
           <p class="font-display text-3xl sm:text-4xl text-burgundy mt-1 tabular-nums">${escapeHtml(c.minOrder)}</p>
           <p class="text-xs text-olive mt-1.5">Актуальні умови уточнюйте перед замовленням.</p>
         </div>
-        <button type="button" onclick="openConsultModal({ type: 'partnership', context: 'Умови старту LR - ${escapeHtml(c.name)} (${escapeHtml(c.minOrder)})' })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition">
+        <button type="button" onclick="openConsultModal({ type: 'partnership', context: ${inlineArgument(`Умови старту LR - ${c.name} (${c.minOrder})`)} })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition">
           Уточнити старт для ${escapeHtml(c.name)} →
         </button>
       </div>
@@ -3604,7 +3161,7 @@ function renderPartnerCountryCardInner() {
         <p class="font-display text-2xl sm:text-3xl text-charcoal mt-1">Умови уточнюйте у Єви</p>
         <p class="text-xs text-olive mt-1.5">Актуальні умови уточнюйте перед замовленням.</p>
       </div>
-      <button type="button" onclick="openConsultModal({ type: 'partnership', context: 'Умови старту LR - ${escapeHtml(c.name)}' })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition">
+      <button type="button" onclick="openConsultModal({ type: 'partnership', context: ${inlineArgument(`Умови старту LR - ${c.name}`)} })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition">
         Запитати умови для ${escapeHtml(c.name)} →
       </button>
     </div>
@@ -3622,7 +3179,7 @@ function renderPartnerCountriesChipsInner() {
     return `
       <button
         type="button"
-        onclick="selectPartnerCountry('${escapeHtml(c.name)}')"
+        onclick="selectPartnerCountry(${inlineArgument(c.name)})"
         class="min-h-[40px] px-3 py-1.5 rounded-[4px] border text-xs font-semibold flex items-center justify-between gap-2 transition text-left ${isSel ? 'bg-burgundy text-ivory border-burgundy' : 'bg-ivory/90 text-charcoal border-charcoal/15 hover:border-burgundy hover:text-burgundy'}"
       >
         <span class="truncate">${escapeHtml(c.flag)} ${escapeHtml(c.name)}</span>
@@ -3793,7 +3350,7 @@ function renderPartnershipPage() {
               <h2 class="font-display text-3xl sm:text-4xl text-charcoal">Стартові набори та власний вибір</h2>
               <p class="text-xs sm:text-sm text-olive">Оберіть власне поєднання продуктів або готовий стартовий набір і обговоріть деталі з Євою.</p>
             </div>
-            <button type="button" onclick="openConsultModal({ type: 'partnership', context: 'Стартовий набір: Власний набір (від ${escapeHtml(ukraineMinOrder)})' })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition shrink-0">
+            <button type="button" onclick="openConsultModal({ type: 'partnership', context: ${inlineArgument(`Стартовий набір: Власний набір (від ${ukraineMinOrder})`)} })" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-[5px] bg-burgundy text-ivory text-xs font-bold hover:bg-burgundy-hover transition shrink-0">
               Обговорити свій старт
             </button>
           </div>
@@ -3840,7 +3397,7 @@ function renderPartnershipPage() {
                   </div>
                 </div>
                 <div class="p-5 pt-0">
-                  <button type="button" onclick="openConsultModal({ type: 'partnership', context: 'Стартовий набір: ${escapeHtml(s.title)}' })" class="w-full min-h-[44px] py-2.5 px-4 rounded-[5px] border border-burgundy text-burgundy text-xs font-bold hover:bg-burgundy hover:text-ivory transition">
+                  <button type="button" onclick="openConsultModal({ type: 'partnership', context: ${inlineArgument(`Стартовий набір: ${s.title}`)} })" class="w-full min-h-[44px] py-2.5 px-4 rounded-[5px] border border-burgundy text-burgundy text-xs font-bold hover:bg-burgundy hover:text-ivory transition">
                     Обговорити набір з Євою
                   </button>
                 </div>
@@ -3991,6 +3548,7 @@ function renderPartnershipPage() {
                   <input id="part-privacy" type="checkbox" class="mt-0.5 rounded border-hairline accent-[#8C4F52]" />
                   <span>Погоджуюся на обробку персональних даних для зворотного зв’язку від Єви *</span>
                 </label>
+                <a href="${escapeHtml(privacyPolicyUrl)}" target="_blank" rel="noopener" class="text-xs text-burgundy underline">Політика конфіденційності (у новій вкладці)</a>
                 <p id="err-part-privacy" class="hidden text-xs text-terracotta mt-1">Необхідна згода на обробку персональних даних</p>
               </div>
 
@@ -4036,6 +3594,7 @@ async function submitPartnerForm(e) {
   const honeypotInput = document.getElementById('part-website');
   const serverErr = document.getElementById('err-part-server');
   const submitBtn = document.getElementById('part-submit-btn');
+  if (submitBtn?.disabled) return;
 
   const fields = [
     ['part-name', document.getElementById('part-name')],
@@ -4066,26 +3625,17 @@ async function submitPartnerForm(e) {
   if (submitBtn) submitBtn.disabled = true;
 
   try {
-    const resp = await fetch('/api/consult/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCsrfToken()
-      },
-      body: JSON.stringify({
-        topic: 'partnership',
-        name: document.getElementById('part-name').value.trim(),
-        channel,
-        contact_value: channelInput.value.trim(),
-        note: document.getElementById('part-reason').value.trim(),
-        context: 'Сторінка Партнерство',
-        privacy_consent: true,
-        website: honeypotInput ? honeypotInput.value : '',
-        cf_turnstile_response: getTurnstileToken('partner-turnstile')
-      })
+    const res = await submitProtectedForm('partner-turnstile', '/api/consult/', {
+      topic: 'partnership',
+      name: document.getElementById('part-name').value.trim(),
+      channel,
+      contact_value: channelInput.value.trim(),
+      note: document.getElementById('part-reason').value.trim(),
+      context: 'Сторінка Партнерство',
+      privacy_consent: true,
+      website: honeypotInput ? honeypotInput.value : ''
     });
-    const res = await resp.json();
-    if (!resp.ok || !res.ok) {
+    if (!res.ok) {
       if (serverErr) {
         serverErr.textContent = res.error || 'Не вдалося надіслати запит.';
         serverErr.classList.remove('hidden');
@@ -4110,187 +3660,21 @@ async function submitPartnerForm(e) {
   }
 }
 
-function renderAccountPage() {
-  const tab = state.accountTab;
-  const savedProducts = PRODUCTS.filter(p => state.wishlist.includes(p.id));
-  const prof = state.profile || { firstName: '', lastName: '', contact: '', email: '' };
-
+function renderWishlistPage() {
+  const savedProducts = PRODUCTS.filter(product => state.wishlist.includes(product.id));
   return `
-    <div class="page-view bg-paper-ivory min-h-[75vh]">
-      <div class="max-w-[1160px] mx-auto px-4 sm:px-8 pb-16 pt-6">
-        <div class="pb-6 border-b border-charcoal/12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <p class="editorial-kicker text-burgundy">Ваш простір</p>
-            <h1 class="font-display text-3xl sm:text-4xl text-charcoal mt-1">Особистий кабінет</h1>
+    <section class="page-view bg-paper-ivory min-h-[75vh]">
+      <div class="max-w-[1160px] mx-auto px-4 sm:px-8 pt-6 pb-16 space-y-5">
+        <h1 class="font-display text-3xl sm:text-4xl text-charcoal">Обрані товари</h1>
+        ${savedProducts.length ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${savedProducts.map(product => renderProductCard(product, 'grid')).join('')}
           </div>
-          <button onclick="openConsultModal({ type: 'consultation', context: 'Звернення з особистого кабінету' })" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition self-start sm:self-auto">
-            Зв’язатися з Євою
-          </button>
-        </div>
-
-        <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div class="lg:col-span-3 -mx-4 px-4 sm:mx-0 sm:px-0 flex lg:flex-col gap-2 overflow-x-auto no-scrollbar pb-2 lg:pb-0">
-            ${[
-              ['profile', 'Особисті дані'],
-              ['orders', `Історія замовлень (${state.orders.length})`],
-              ['addresses', `Збережені адреси (${state.savedAddresses.length})`],
-              ['wishlist', `Обране (${state.wishlist.length})`]
-            ].map(([id, label]) => `
-              <button onclick="setAccountTab('${id}')" class="min-h-[44px] px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-medium whitespace-nowrap transition shrink-0 ${tab === id ? 'bg-burgundy text-ivory' : 'surface-card-ivory text-charcoal hover:border-burgundy'}">
-                ${label}
-              </button>
-            `).join('')}
-          </div>
-
-          <div class="lg:col-span-9 surface-card-ivory rounded-xl p-6 sm:p-8">
-            ${tab === 'profile' ? `
-              <form onsubmit="saveAccountProfile(event)" class="space-y-5 max-w-lg">
-                <div class="space-y-1">
-                  <h2 class="font-display text-2xl text-charcoal">Особисті дані</h2>
-                  <p class="text-xs text-olive">Збережіть контакти на цьому пристрої, щоб вони автоматично підставлялися при оформленні замовлення.</p>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <label for="acc-fname" class="block text-xs text-olive mb-1">Ім’я</label>
-                    <input id="acc-fname" type="text" value="${escapeHtml(prof.firstName)}" placeholder="Ваше ім’я" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
-                  </div>
-                  <div>
-                    <label for="acc-lname" class="block text-xs text-olive mb-1">Прізвище</label>
-                    <input id="acc-lname" type="text" value="${escapeHtml(prof.lastName)}" placeholder="Ваше прізвище" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
-                  </div>
-                  <div>
-                    <label for="acc-contact" class="block text-xs text-olive mb-1">Зручний месенджер або телефон</label>
-                    <input id="acc-contact" type="text" value="${escapeHtml(prof.contact)}" placeholder="@username або +380..." class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
-                  </div>
-                  <div>
-                    <label for="acc-email" class="block text-xs text-olive mb-1">Email</label>
-                    <input id="acc-email" type="email" value="${escapeHtml(prof.email)}" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
-                  </div>
-                </div>
-                <button type="submit" class="min-h-[44px] px-6 py-3 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
-                  Зберегти дані
-                </button>
-              </form>
-            ` : ''}
-
-            ${tab === 'orders' ? `
-              <div class="space-y-5">
-                <h2 class="font-display text-2xl text-charcoal">Історія замовлень</h2>
-                ${state.orders.length === 0 ? `
-                  <div class="p-6 rounded-xl surface-card-parchment space-y-3">
-                    <p class="text-sm font-medium text-charcoal">У вас ще немає оформлених замовлень</p>
-                    <p class="text-xs text-olive leading-relaxed">
-                      Оберіть потрібні засоби у каталозі та надішліть запит - після цього замовлення з’явиться тут.
-                    </p>
-                    <button onclick="navigate('catalog')" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
-                      Перейти до каталогу
-                    </button>
-                  </div>
-                ` : `
-                  <div class="space-y-3">
-                    ${state.orders.map(o => `
-                      <div class="p-4 rounded-xl surface-card-parchment border border-hairline space-y-2 text-xs">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                          <span class="font-bold text-charcoal">Замовлення #${escapeHtml(o.id)} · ${escapeHtml(o.date)}</span>
-                          <span class="px-2.5 py-0.5 rounded-full bg-sage text-forest font-semibold">Надіслано Єві</span>
-                        </div>
-                        <ul class="list-disc pl-4 text-olive space-y-0.5">
-                          ${(o.items || []).map(it => `<li>${escapeHtml(it)}</li>`).join('')}
-                        </ul>
-                        <p class="text-olive">Доставка: <strong class="text-charcoal">${escapeHtml(o.delivery)}</strong></p>
-                      </div>
-                    `).join('')}
-                  </div>
-                `}
-              </div>
-            ` : ''}
-
-            ${tab === 'addresses' ? `
-              <div class="space-y-5 max-w-lg">
-                <h2 class="font-display text-2xl text-charcoal">Збережені адреси доставки</h2>
-                <form onsubmit="addSavedAddress(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input id="addr-city" type="text" placeholder="Місто (напр. Київ)" class="px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
-                  <input id="addr-branch" type="text" placeholder="Відділення або поштомат" class="px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
-                  <button type="submit" class="sm:col-span-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
-                    + Додати адресу
-                  </button>
-                </form>
-                ${state.savedAddresses.length === 0 ? `
-                  <p class="text-xs text-olive">Збережених адрес поки немає. Додайте відділення вище для швидшого оформлення замовлень.</p>
-                ` : `
-                  <div class="space-y-2.5">
-                    ${state.savedAddresses.map((a, idx) => `
-                      <div class="p-3.5 rounded-xl surface-card-parchment border border-hairline flex items-center justify-between gap-3 text-xs">
-                        <div>
-                          <p class="font-semibold text-charcoal">${escapeHtml(a.city)}</p>
-                          <p class="text-olive">${escapeHtml(a.branch)}</p>
-                        </div>
-                        <button type="button" onclick="removeSavedAddress(${idx})" aria-label="Видалити адресу" class="w-9 h-9 rounded-lg flex items-center justify-center text-olive hover:text-terracotta hover:bg-sand/50 transition">✕</button>
-                      </div>
-                    `).join('')}
-                  </div>
-                `}
-              </div>
-            ` : ''}
-
-            ${tab === 'wishlist' ? `
-              <div class="space-y-5">
-                <h2 class="font-display text-2xl text-charcoal">Обрані товари</h2>
-                ${savedProducts.length === 0 ? `
-                  <p class="text-sm text-olive">Список обраного порожній.</p>
-                ` : `
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    ${savedProducts.map(p => renderProductCard(p, 'grid')).join('')}
-                  </div>
-                `}
-              </div>
-            ` : ''}
-          </div>
-        </div>
+        ` : '<p class="text-sm text-olive">Список обраного порожній.</p>'}
+        <a href="/catalog/" class="text-burgundy underline">Перейти до каталогу</a>
       </div>
-    </div>
+    </section>
   `;
-}
-
-function saveAccountProfile(e) {
-  e.preventDefault();
-  state.profile = {
-    firstName: (document.getElementById('acc-fname')?.value || '').trim(),
-    lastName: (document.getElementById('acc-lname')?.value || '').trim(),
-    contact: (document.getElementById('acc-contact')?.value || '').trim(),
-    email: (document.getElementById('acc-email')?.value || '').trim()
-  };
-  if (state.profile.firstName) state.checkout.contact.firstName = state.profile.firstName;
-  if (state.profile.lastName) state.checkout.contact.lastName = state.profile.lastName;
-  if (state.profile.contact) state.checkout.contact.channelValue = state.profile.contact;
-  if (state.profile.email) state.checkout.contact.email = state.profile.email;
-  persistDemoState();
-  showToast('Особисті дані збережено');
-}
-
-function addSavedAddress(e) {
-  e.preventDefault();
-  const city = (document.getElementById('addr-city')?.value || '').trim();
-  const branch = (document.getElementById('addr-branch')?.value || '').trim();
-  if (!city || !branch) {
-    showToast('Вкажіть місто та відділення доставки');
-    return;
-  }
-  state.savedAddresses.push({ city, branch });
-  persistDemoState();
-  renderApp();
-  showToast('Адресу доставки збережено');
-}
-
-function removeSavedAddress(idx) {
-  state.savedAddresses.splice(idx, 1);
-  persistDemoState();
-  renderApp();
-}
-
-function setAccountTab(tab) {
-  state.accountTab = tab;
-  renderApp();
 }
 
 function renderDesignSystemPage() {
@@ -4325,7 +3709,7 @@ function renderDesignSystemPage() {
                 <div class="h-20 p-3 flex items-end" style="background-color: ${c.hex}">
                   <span class="text-xs font-mono ${c.darkText ? 'text-charcoal' : 'text-ivory'}">${c.hex}</span>
                 </div>
-                <div class="p-3 surface-card-ivory text-xs font-medium text-charcoal">${c.name}</div>
+                <div class="p-3 surface-card-ivory text-xs font-medium text-charcoal">${escapeHtml(c.name)}</div>
               </div>
             `).join('')}
           </div>
@@ -4378,7 +3762,9 @@ function renderApp() {
       mountTurnstile('partner-turnstile');
       break;
     case 'account':
-      root.innerHTML = renderAccountPage();
+      return;
+    case 'wishlist':
+      root.innerHTML = renderWishlistPage();
       break;
     case 'design-system':
       root.innerHTML = renderDesignSystemPage();
@@ -4395,29 +3781,28 @@ function renderApp() {
   updateHeaderTheme();
 }
 
+const INTERACTIVE_PAGES = new Set([
+  'home', 'catalog', 'product', 'checkout', 'care-finder', 'about',
+  'partnership', 'wishlist', 'design-system'
+]);
+
 function applyInitialRoute() {
   const initial = window.EVA_INITIAL_ROUTE || {};
-  if (initial.page) {
-    state.currentPage = initial.page;
-  }
-  if (initial.productId) {
-    state.selectedProductId = initial.productId;
-  }
-  if (initial.category) {
-    state.catalog.category = CATEGORIES.some(category => category.id === initial.category) ? initial.category : 'all';
-  }
-  if (initial.tab) {
-    state.accountTab = initial.tab;
+  state.currentPage = initial.page;
+  if (initial.productId) state.selectedProductId = initial.productId;
+  if (initial.page === 'catalog') {
+    const query = new URLSearchParams(window.location.search);
+    const { catalog } = state;
+    catalog.category = CATEGORIES.some(c => c.id === initial.category) ? initial.category : 'all';
+    catalog.search = (query.get('q') || '').slice(0, 150);
+    catalog.purpose = query.get('purpose') || 'all';
+    catalog.sort = query.get('sort') || 'popular';
+    const campaign = query.get('campaign');
+    catalog.promoCampaign = PROMO_CAMPAIGNS.some(c => c.id === campaign) ? campaign : 'all';
+    catalog.page = Math.max(1, Number.parseInt(query.get('page'), 10) || 1);
   }
   syncNavHighlight(state.currentPage);
 }
-
-window.addEventListener('popstate', (event) => {
-  if (event.state && event.state.page) {
-    if (event.state.productId) state.selectedProductId = event.state.productId;
-    navigate(event.state.page, event.state.subParam || null, false);
-  }
-});
 
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && state.cart.length) refreshCartQuote();
@@ -4430,26 +3815,17 @@ window.addEventListener('DOMContentLoaded', () => {
   applyContactConfiguration();
   updateHeaderBadges();
 
-  const root = document.getElementById('app-root');
-  const hasServerRenderedError = root && root.innerHTML.trim().length > 0;
-  if (!hasServerRenderedError) {
-    applyInitialRoute();
+  applyInitialRoute();
+  if (INTERACTIVE_PAGES.has(state.currentPage)) {
     renderApp();
     if (state.currentPage === 'checkout') refreshCartQuote();
-    if (window.location.hash && window.location.hash.length > 1) {
-      const targetId = decodeURIComponent(window.location.hash.slice(1));
-      setTimeout(() => {
-        const targetEl = document.getElementById(targetId);
-        if (targetEl) {
-          targetEl.scrollIntoView({ behavior: 'smooth' });
-          if (targetId === 'reviews-section') syncNavHighlight('reviews');
-          if (targetId === 'footer-contacts') syncNavHighlight('contacts');
-        }
-      }, 120);
-    }
   } else {
     updateHeaderTheme();
   }
+  const targetId = window.location.hash.slice(1);
+  const target = targetId && document.getElementById(targetId);
+  if (target) requestAnimationFrame(() => target.scrollIntoView());
+
 
   window.addEventListener('scroll', handleWindowScroll, { passive: true });
 

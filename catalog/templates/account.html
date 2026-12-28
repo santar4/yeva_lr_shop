@@ -1,3 +1,88 @@
 {% extends 'base.html' %}
 
-{% block title %}Особистий кабінет - Єва{% endblock %}
+{% block content %}
+<section class="page-view bg-paper-ivory min-h-[75vh]">
+  <div class="max-w-[1160px] mx-auto px-4 sm:px-8 pt-6 pb-16">
+    <div class="pb-6 border-b border-charcoal/12 flex flex-wrap items-center justify-between gap-4">
+      <h1 class="font-display text-3xl sm:text-4xl text-charcoal">Особистий кабінет</h1>
+      {% if user.is_authenticated %}
+        <form action="{% url 'account_logout' %}" method="post">
+          {% csrf_token %}
+          <button type="submit" class="min-h-[44px] px-5 py-2.5 rounded-xl border border-hairline text-charcoal">Вийти</button>
+        </form>
+      {% endif %}
+    </div>
+    {% if not user.is_authenticated %}
+      <form method="post" class="surface-card-ivory rounded-xl p-6 mt-8 max-w-lg space-y-4">
+        {% csrf_token %}
+        <h2 class="font-display text-2xl text-charcoal">Вхід</h2>
+        {% if login_error %}<p role="alert" class="text-terracotta">{{ login_error }}</p>{% endif %}
+        {{ login_form.non_field_errors }}
+        <label for="{{ login_form.username.id_for_label }}" class="block">Ім’я користувача</label>
+        {{ login_form.username }}
+        {{ login_form.username.errors }}
+        <label for="{{ login_form.password.id_for_label }}" class="block">Пароль</label>
+        {{ login_form.password }}
+        {{ login_form.password.errors }}
+        <button type="submit" class="block min-h-[44px] px-6 py-3 rounded-xl bg-burgundy text-ivory">Увійти</button>
+      </form>
+    {% else %}
+      <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <nav aria-label="Розділи кабінету" class="lg:col-span-3 flex lg:flex-col flex-wrap gap-2">
+          <a href="{% url 'account' %}" class="min-h-[44px] px-4 py-3 rounded-xl surface-card-ivory text-sm text-charcoal"{% if tab == 'profile' %} aria-current="page"{% endif %}>Особисті дані</a>
+          <a href="{% url 'account' %}?tab=orders" class="min-h-[44px] px-4 py-3 rounded-xl surface-card-ivory text-sm text-charcoal"{% if tab == 'orders' %} aria-current="page"{% endif %}>Історія замовлень</a>
+          <a href="{% url 'account' %}?tab=addresses" class="min-h-[44px] px-4 py-3 rounded-xl surface-card-ivory text-sm text-charcoal"{% if tab == 'addresses' %} aria-current="page"{% endif %}>Адреси доставки</a>
+          <a href="{% url 'wishlist' %}" class="min-h-[44px] px-4 py-3 rounded-xl surface-card-ivory text-sm text-charcoal">Обране</a>
+        </nav>
+        <div class="lg:col-span-9 surface-card-ivory rounded-xl p-6 sm:p-8 space-y-5">
+          {% if tab == 'profile' %}
+            <h2 class="font-display text-2xl text-charcoal">Особисті дані</h2>
+            {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+            <form method="post" class="max-w-lg space-y-4">
+              {% csrf_token %}
+              {{ profile_form.as_div }}
+              <p class="text-sm"><a href="{% url 'legal_privacy' %}" class="text-burgundy underline">Політика конфіденційності</a></p>
+              <button type="submit" class="min-h-[44px] px-6 py-3 rounded-xl bg-burgundy text-ivory">Зберегти дані</button>
+            </form>
+          {% elif tab == 'orders' %}
+            <h2 class="font-display text-2xl text-charcoal">Історія замовлень</h2>
+            {% for order in orders %}
+              <article class="p-4 rounded-xl surface-card-parchment border border-hairline space-y-2 text-sm">
+                <h3 class="font-semibold text-charcoal">Замовлення №{{ order.pk }} · {{ order.created_at|date:"d.m.Y" }}</h3>
+                <p class="text-olive">{% if order.is_processed %}Опрацьовано{% else %}Очікує підтвердження{% endif %}</p>
+                <ul class="list-disc pl-4">
+                  {% for item in order.order_quote.items %}
+                    <li>{{ item.name }} × {{ item.qty }} шт.{% if item.subtotal %} · {{ item.subtotal }}{% endif %}</li>
+                  {% endfor %}
+                </ul>
+                {% if order.order_delivery %}
+                  <p>Доставка: {{ order.order_delivery.city }}, {{ order.order_delivery.branch }}</p>
+                {% endif %}
+              </article>
+            {% empty %}
+              <p>У вас ще немає оформлених замовлень.</p>
+              <a href="{% url 'catalog' %}" class="text-burgundy underline">Перейти до каталогу</a>
+            {% endfor %}
+          {% else %}
+            <h2 class="font-display text-2xl text-charcoal">Адреси доставки</h2>
+            <form action="{% url 'account' %}?tab=addresses" method="post" class="max-w-lg space-y-4">
+              {% csrf_token %}
+              {{ address_form.as_div }}
+              <button type="submit" class="min-h-[44px] px-6 py-3 rounded-xl bg-burgundy text-ivory">Додати адресу</button>
+            </form>
+            {% for address in addresses %}
+              <form action="{% url 'account' %}?tab=addresses" method="post" class="p-4 rounded-xl surface-card-parchment flex flex-wrap items-center justify-between gap-3">
+                {% csrf_token %}
+                <p>{{ address.city }} · {{ address.branch }}</p>
+                <button type="submit" name="delete" value="{{ address.pk }}" class="min-h-[44px] px-3 text-burgundy underline">Видалити</button>
+              </form>
+            {% empty %}
+              <p>Збережених адрес поки немає.</p>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
