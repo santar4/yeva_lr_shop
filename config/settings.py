@@ -203,6 +203,16 @@ if not DEBUG:
 
 SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000/')
 
+# Публічні реквізити продавця, підтверджені власницею сайту.
+SELLER = {
+    'name': os.environ.get('SELLER_NAME', '').strip(),
+    'registration': os.environ.get('SELLER_REGISTRATION', '').strip(),
+    'address': os.environ.get('SELLER_ADDRESS', '').strip(),
+    'email': os.environ.get('SELLER_EMAIL', '').strip(),
+    'phone': os.environ.get('SELLER_PHONE', '').strip(),
+}
+
+
 # Усі фото та відео зберігаються в Cloudinary
 CLOUDINARY_CLOUD_NAME = os.environ.get('CLOUDINARY_CLOUD_NAME', '').strip()
 CLOUDINARY_API_KEY = os.environ.get('CLOUDINARY_API_KEY', '').strip()

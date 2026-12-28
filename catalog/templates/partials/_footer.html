@@ -31,29 +31,35 @@
           </div>
         </div>
         <p class="text-sm text-ivory/75 leading-relaxed">
-          Ви знаходитесь на інтернет-сторінці незалежного партнера LR (дистриб’ютора, індивідуального підприємця) {{ OWNER_FULL_NAME }}. Це не офіційний вебсайт компанії LR Health & Beauty Systems GmbH.
+          Це персональний сайт {{ OWNER_FULL_NAME }}, незалежної партнерки LR. Офіційний сайт LR Health &amp; Beauty Systems GmbH працює окремо.
         </p>
-        <div id="footer-seller-meta" class="text-xs text-ivory/70 space-y-1 pt-1"></div>
+        {% if SELLER.email or SELLER.phone %}
+        <div class="text-xs text-ivory/70 space-y-1 pt-1">
+          {% if SELLER.email %}<p><a href="mailto:{{ SELLER.email }}" class="underline hover:text-ivory">{{ SELLER.email }}</a></p>{% endif %}
+          {% if SELLER.phone %}<p>{{ SELLER.phone }}</p>{% endif %}
+        </div>
+        {% endif %}
       </div>
 
       <div class="lg:col-span-2 space-y-3">
         <h4 class="text-xs uppercase tracking-[0.14em] font-semibold text-champagne">Навігація</h4>
         <ul class="space-y-1 text-sm text-ivory/75">
-          <li><button onclick="navigate('catalog')" class="py-1.5 inline-block hover:text-ivory transition">Каталог продукції</button></li>
-          <li><button onclick="navigate('care-finder')" class="py-1.5 inline-block hover:text-ivory transition">Підбір догляду</button></li>
-          <li><button onclick="navigate('about')" class="py-1.5 inline-block hover:text-ivory transition">Про мене</button></li>
-          <li><button onclick="navigate('partnership')" class="py-1.5 inline-block hover:text-ivory transition">Партнерство</button></li>
-          <li><button onclick="navigate('account', 'profile')" class="py-1.5 inline-block hover:text-ivory transition">Особистий кабінет</button></li>
+          <li><a href="{% url 'catalog' %}" class="py-1.5 inline-block hover:text-ivory transition">Каталог продукції</a></li>
+          <li><a href="{% url 'care_finder' %}" class="py-1.5 inline-block hover:text-ivory transition">Підбір догляду</a></li>
+          <li><a href="{% url 'about' %}" class="py-1.5 inline-block hover:text-ivory transition">Про мене</a></li>
+          <li><a href="{% url 'partnership' %}" class="py-1.5 inline-block hover:text-ivory transition">Партнерство</a></li>
+          <li><a href="{% url 'account' %}" class="py-1.5 inline-block hover:text-ivory transition">Особистий кабінет</a></li>
         </ul>
       </div>
 
       <div class="lg:col-span-3 space-y-3">
         <h4 class="text-xs uppercase tracking-[0.14em] font-semibold text-champagne">Інформація та правові умови</h4>
         <ul class="space-y-1 text-sm text-ivory/75">
-          <li><button onclick="openLegalModal('seller')" class="py-1.5 inline-block hover:text-ivory transition text-left">Інформація про продавця</button></li>
-          <li><button onclick="openLegalModal('delivery')" class="py-1.5 inline-block hover:text-ivory transition text-left">Умови доставки та оплати</button></li>
-          <li><button onclick="openLegalModal('privacy')" class="py-1.5 inline-block hover:text-ivory transition text-left">Політика конфіденційності</button></li>
-          <li><button onclick="openLegalModal('terms')" class="py-1.5 inline-block hover:text-ivory transition text-left">Умови користування та продажу</button></li>
+          <li><a href="{% url 'legal_seller' %}" class="py-1.5 inline-block hover:text-ivory transition text-left">Інформація про продавця</a></li>
+          <li><a href="{% url 'legal_delivery' %}" class="py-1.5 inline-block hover:text-ivory transition text-left">Умови доставки та оплати</a></li>
+          <li><a href="{% url 'legal_returns' %}" class="py-1.5 inline-block hover:text-ivory transition text-left">Повернення та обмін</a></li>
+          <li><a href="{% url 'legal_privacy' %}" class="py-1.5 inline-block hover:text-ivory transition text-left">Політика конфіденційності</a></li>
+          <li><a href="{% url 'legal_terms' %}" class="py-1.5 inline-block hover:text-ivory transition text-left">Умови користування та продажу</a></li>
           <li><button onclick="openConsultModal({ type: 'selection', context: 'Запит на консультацію з футера сайту' })" class="py-1.5 inline-block text-champagne underline underline-offset-4 hover:text-ivory transition text-left">Особиста консультація Єви</button></li>
         </ul>
       </div>
@@ -75,7 +81,7 @@
 
     <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ivory/70">
       <p>© 2026 {{ OWNER_FULL_NAME }} · {{ PARTNER_STATUS }}.</p>
-      <button onclick="openLegalModal('privacy')" class="text-ivory/70 hover:text-champagne underline underline-offset-4 transition">Політика конфіденційності</button>
+      <a id="footer-privacy-link" href="{% url 'legal_privacy' %}" class="text-ivory/70 hover:text-champagne underline underline-offset-4 transition">Політика конфіденційності</a>
     </div>
   </div>
 </footer>

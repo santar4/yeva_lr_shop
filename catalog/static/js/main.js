@@ -96,6 +96,8 @@ const EVA_CONTACTS = {
   }
 };
 
+const privacyPolicyUrl = document.getElementById('footer-privacy-link').getAttribute('href');
+
 const AVAILABILITY_NOTE = 'Наявність уточнюється під час оформлення замовлення';
 const PRICE_PENDING_LABEL = 'Уточнюється';
 
@@ -1137,21 +1139,6 @@ function applyContactConfiguration() {
     }
   }
 
-  const sellerMeta = document.getElementById('footer-seller-meta');
-  if (sellerMeta) {
-    const lines = [];
-    if (EVA_CONTACTS.legal.fopRegistrationDetails) {
-      lines.push(`<p>ФОП: ${escapeHtml(EVA_CONTACTS.legal.fopRegistrationDetails)}</p>`);
-    }
-    if (EVA_CONTACTS.channels.email) {
-      lines.push(`<p>Email: <a href="mailto:${escapeHtml(EVA_CONTACTS.channels.email)}" class="underline hover:text-ivory">${escapeHtml(EVA_CONTACTS.channels.email)}</a></p>`);
-    }
-    if (EVA_CONTACTS.channels.phone) {
-      lines.push(`<p>Тел.: <a href="tel:${escapeHtml(EVA_CONTACTS.channels.phone.replace(/[^+\d]/g, ''))}" class="underline hover:text-ivory">${escapeHtml(EVA_CONTACTS.channels.phone)}</a></p>`);
-    }
-    sellerMeta.innerHTML = lines.join('');
-  }
-
   const floatingLinks = document.getElementById('floating-direct-links');
   if (floatingLinks) {
     if (channels.length > 0) {
@@ -1186,79 +1173,6 @@ function applyContactConfiguration() {
       modalDirect.classList.add('hidden');
     }
   }
-}
-
-function openLegalModal(docType) {
-  closeAllOverlays();
-  const modal = document.getElementById('legal-modal');
-  const content = document.getElementById('legal-modal-content');
-  const ch = EVA_CONTACTS.channels;
-  const legal = EVA_CONTACTS.legal;
-  const channels = getConfiguredChannels();
-
-  let title = '';
-  let badge = 'Правова інформація';
-  let body = '';
-
-  if (docType === 'seller') {
-    badge = 'Відомості про продавця';
-    title = 'Інформація про продавця';
-    body = `
-      <div class="space-y-3 text-sm text-olive leading-relaxed">
-        <div class="p-4 rounded-2xl surface-card-parchment space-y-2 text-xs sm:text-sm">
-          <p><span class="text-olive">ПІБ:</span> <strong class="text-charcoal">${escapeHtml(legal.entrepreneurName)}</strong></p>
-          <p><span class="text-olive">Статус:</span> <strong class="text-charcoal">${escapeHtml(EVA_CONTACTS.partnerStatus)}</strong></p>
-          ${legal.fopRegistrationDetails ? `<p><span class="text-olive">Реєстраційні реквізити ФОП:</span> <strong class="text-charcoal">${escapeHtml(legal.fopRegistrationDetails)}</strong></p>` : ''}
-          ${legal.fopRegistrationAddress ? `<p><span class="text-olive">Адреса реєстрації:</span> <strong class="text-charcoal">${escapeHtml(legal.fopRegistrationAddress)}</strong></p>` : ''}
-          ${ch.email ? `<p><span class="text-olive">Контактний email:</span> <a href="mailto:${escapeHtml(ch.email)}" class="text-burgundy underline">${escapeHtml(ch.email)}</a></p>` : ''}
-          ${ch.phone ? `<p><span class="text-olive">Контактний телефон:</span> <a href="tel:${escapeHtml(ch.phone.replace(/[^+\d]/g, ''))}" class="text-burgundy underline">${escapeHtml(ch.phone)}</a></p>` : ''}
-        </div>
-        ${channels.length > 0 ? `
-          <div class="pt-1 flex flex-wrap gap-2">
-            ${channels.map(c => `<a href="${escapeHtml(c.href)}" ${c.external ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-3 py-1.5 rounded-lg border border-hairline bg-ivory text-xs text-charcoal hover:border-burgundy transition">${escapeHtml(c.label)}: ${escapeHtml(c.sub)}</a>`).join('')}
-          </div>
-        ` : ''}
-      </div>
-    `;
-  } else if (docType === 'delivery') {
-    badge = 'Оформлення та доставка';
-    title = 'Умови доставки та оплати';
-    body = `
-      <div class="space-y-3 text-sm text-olive leading-relaxed">
-        <p>Наявність продукції, актуальна роздрібна вартість за каталогом LR та зручний спосіб доставки (Нова Пошта або Укрпошта) уточнюються особисто з Євою Таран після отримання запиту на замовлення.</p>
-        <p>Після узгодження деталей Єва оформлює замовлення через офіційний партнерський кабінет LR Health & Beauty в Україні та супроводжує доставку до отримання.</p>
-      </div>
-    `;
-  } else if (docType === 'privacy') {
-    badge = 'Персональні дані';
-    title = 'Політика конфіденційності';
-    body = `
-      <div class="space-y-3 text-sm text-olive leading-relaxed">
-        <p>Контактні дані, залишені у формах консультації, замовлення або відгуків на сайті ${escapeHtml(EVA_CONTACTS.ownerFullName)} (ім’я, обраний канал зв’язку, дані доставки та опис запиту), використовуються виключно для зворотного зв’язку та виконання замовлення Євою Таран.</p>
-        <p>Персональні дані та відповіді у підборі догляду не передаються третім особам і не надсилаються в рекламні сервіси.</p>
-      </div>
-    `;
-  } else {
-    badge = 'Правила сервісу';
-    title = 'Умови користування та продажу';
-    body = `
-      <div class="space-y-3 text-sm text-olive leading-relaxed">
-        <p>Цей сайт є персональним простором ${escapeHtml(EVA_CONTACTS.ownerFullName)} (${escapeHtml(EVA_CONTACTS.partnerStatus)}).</p>
-        <p>Оформлення запиту на замовлення або консультацію не передбачає автоматичного списання коштів чи автоматичної реєстрації партнерів. Остаточні умови замовлення, наявність та спосіб оплати погоджуються особисто.</p>
-      </div>
-    `;
-  }
-
-  content.innerHTML = `
-    <button onclick="closeLegalModal()" aria-label="Закрити" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-11 h-11 flex items-center justify-center rounded-lg text-olive hover:text-charcoal hover:bg-sand/60 transition">✕</button>
-    <span class="inline-block px-2.5 py-1 rounded bg-burgundy-soft text-burgundy text-[11px] font-semibold uppercase tracking-wider">${badge}</span>
-    <h3 class="font-display text-3xl text-charcoal mt-2 mb-4">${title}</h3>
-    ${body}
-    <div class="pt-5 mt-5 border-t border-hairline flex justify-end">
-      <button onclick="closeLegalModal()" class="px-5 py-2.5 rounded-xl border border-charcoal text-xs font-medium text-charcoal hover:bg-charcoal hover:text-ivory transition">Закрити</button>
-    </div>
-  `;
-  modal.classList.add('is-open');
 }
 
 function closeLegalModal() {
@@ -2402,6 +2316,8 @@ function openAddReviewModal() {
           <span>Надаю згоду на обробку персональних даних і публікацію відгуку після перевірки модератором *</span>
         </label>
 
+        <a href="${escapeHtml(privacyPolicyUrl)}" target="_blank" rel="noopener" class="text-xs text-burgundy underline">Політика конфіденційності (у новій вкладці)</a>
+
         <div id="review-turnstile" class="cf-turnstile-slot"></div>
         <p id="rev-error-msg" class="hidden text-xs text-terracotta">Заповніть обов’язкові поля та підтвердіть згоду.</p>
 
@@ -3238,6 +3154,7 @@ function renderCheckoutPage() {
                     <input id="chk-privacy" type="checkbox" class="mt-0.5 rounded border-hairline accent-[#7F3D42]" />
                     <span>Погоджуюся на обробку персональних даних для оформлення та супроводу замовлення *</span>
                   </label>
+                  <a href="${escapeHtml(privacyPolicyUrl)}" target="_blank" rel="noopener" class="text-xs text-burgundy underline">Політика конфіденційності (у новій вкладці)</a>
                   <p id="err-chk-privacy" class="hidden text-xs text-terracotta mt-1">Необхідна згода на обробку персональних даних</p>
                 </div>
                 <div id="checkout-turnstile" class="cf-turnstile-slot"></div>
@@ -3999,6 +3916,7 @@ function renderPartnershipPage() {
                   <input id="part-privacy" type="checkbox" class="mt-0.5 rounded border-hairline accent-[#8C4F52]" />
                   <span>Погоджуюся на обробку персональних даних для зворотного зв’язку від Єви *</span>
                 </label>
+                <a href="${escapeHtml(privacyPolicyUrl)}" target="_blank" rel="noopener" class="text-xs text-burgundy underline">Політика конфіденційності (у новій вкладці)</a>
                 <p id="err-part-privacy" class="hidden text-xs text-terracotta mt-1">Необхідна згода на обробку персональних даних</p>
               </div>
 

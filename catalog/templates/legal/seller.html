@@ -1,0 +1,13 @@
+<p>Сайт веде {{ OWNER_FULL_NAME }}, {{ PARTNER_STATUS|lower }}. Це персональний сайт незалежної партнерки. Офіційний сайт LR Health &amp; Beauty Systems GmbH працює окремо.</p>
+{% if SELLER.name or SELLER.registration or SELLER.address or SELLER.email or SELLER.phone %}
+<dl class="space-y-2">
+  {% if SELLER.name %}<div><dt class="font-semibold">Продавець</dt><dd>{{ SELLER.name }}</dd></div>{% endif %}
+  {% if SELLER.registration %}<div><dt class="font-semibold">Реєстраційні реквізити</dt><dd>{{ SELLER.registration }}</dd></div>{% endif %}
+  {% if SELLER.address %}<div><dt class="font-semibold">Місцезнаходження</dt><dd>{{ SELLER.address }}</dd></div>{% endif %}
+  {% if SELLER.email %}<div><dt class="font-semibold">Електронна пошта для звернень</dt><dd><a href="mailto:{{ SELLER.email }}" class="text-burgundy underline">{{ SELLER.email }}</a></dd></div>{% endif %}
+  {% if SELLER.phone %}<div><dt class="font-semibold">Телефон</dt><dd>{{ SELLER.phone }}</dd></div>{% endif %}
+</dl>
+{% endif %}
+{% if not SELLER.name or not SELLER.registration or not SELLER.address or not SELLER.email %}
+<p>Повні реквізити продавця та контакт для письмових звернень мають бути доступні до підтвердження замовлення. Уточніть їх, перш ніж погоджувати замовлення або оплату.</p>
+{% endif %}

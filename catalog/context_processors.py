@@ -46,6 +46,7 @@ def site_context(request):
         'GA4_MEASUREMENT_ID': getattr(settings, 'GA4_MEASUREMENT_ID', ''),
         'META_PIXEL_ID': getattr(settings, 'META_PIXEL_ID', ''),
         'SITE_SETTINGS': site_settings,
+        'SELLER': settings.SELLER,
         'FOOTER_BG_URL': footer_bg_url,
         'cloudinary_overrides': overrides,
         'catalog_payload': catalog_payload,
