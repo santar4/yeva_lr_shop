@@ -206,7 +206,8 @@ class SeoAndAnalyticsTests(TestCase):
         self.assertNotIn('connect.facebook.net/en_US/fbevents.js', html_text)
 
     @override_settings(GA4_MEASUREMENT_ID='G-TEST123456', META_PIXEL_ID='1234567890')
-    def test_analytics_rendered_when_configured(self):
+    def test_analytics_rendered_when_configured_and_allowed(self):
+        self.client.post(reverse('analytics_preference'), {'analytics': 'allow'})
         html_text = self.client.get(reverse('home')).content.decode('utf-8')
         self.assertIn('G-TEST123456', html_text)
         self.assertIn('anonymize_ip: true', html_text)
