@@ -1,7 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Інтерактивний підбір догляду - Єва{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/care_finder.css' %}" />
@@ -10,4 +9,12 @@
 {% block extra_js %}
 <script src="{% static 'js/care_finder_tree.js' %}"></script>
 <script src="{% static 'js/care_finder.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<section class="page-view max-w-4xl mx-auto px-4 sm:px-8 py-12 space-y-4">
+  <h1 class="font-display text-3xl sm:text-5xl text-charcoal">Підбір продукції LR</h1>
+  <p>Підбір має рекомендаційний характер. Він містить чотири кроки, а наступне запитання залежить від попередньої відповіді.</p>
+  <p>Для інтерактивного підбору увімкніть JavaScript. Переглянути товари можна в <a class="underline text-burgundy" href="{% url 'catalog' %}">каталозі LR</a>.</p>
+</section>
 {% endblock %}

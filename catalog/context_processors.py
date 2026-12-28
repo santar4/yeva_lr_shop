@@ -3,6 +3,7 @@ from django.db import OperationalError, ProgrammingError
 
 from .models import SiteSettings
 from .services.catalog_data import build_catalog_payload
+from .storefront import build_storefront_context
 
 
 def _field_url(field):
@@ -63,6 +64,7 @@ def site_context(request):
         'FOOTER_BG_URL': footer_bg_url,
         'cloudinary_overrides': overrides,
         'catalog_payload': catalog_payload,
+        **build_storefront_context(request, catalog_payload),
         'OWNER_SHORT_NAME': site_settings.owner_short_name if site_settings else 'Єва Таран',
         'OWNER_FULL_NAME': site_settings.owner_full_name if site_settings else 'Єва Віталіївна Таран',
         'PARTNER_STATUS': (

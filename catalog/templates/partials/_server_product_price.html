@@ -1,0 +1,5 @@
+<p class="text-sm font-semibold text-charcoal">
+  {% if product.oldPrice %}<del class="text-olive font-normal">{{ product.oldPrice }}</del>{% endif %}
+  {{ product.price|default:"Ціна уточнюється" }}
+  {% if product.promoEndsAt %}<span class="text-xs text-olive">Акція до {{ product.promoEndsAt }}</span>{% endif %}
+</p>

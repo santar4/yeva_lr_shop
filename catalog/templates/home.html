@@ -1,7 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Єва - незалежна партнерка LR Health & Beauty в Україні{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/home.css' %}" />
@@ -9,4 +8,80 @@
 
 {% block extra_js %}
 <script src="{% static 'js/home.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-view max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-8 space-y-12">
+  <section class="glass-card rounded-md p-5 sm:p-9 space-y-4 bg-paper-sand">
+    <p class="editorial-kicker text-burgundy">Єва · Незалежна партнерка LR Health &amp; Beauty в Україні</p>
+    <h1 class="font-display text-3xl sm:text-5xl text-charcoal">Догляд LR з <em class="text-burgundy">особистим підбором</em></h1>
+    <p class="max-w-xl text-charcoal">Допомагаю обрати засоби LR під ваші щоденні потреби, проводжу особисті консультації, приймаю замовлення та розповідаю про партнерську модель.</p>
+    <nav aria-label="Розділи магазину" class="flex flex-wrap gap-4 text-burgundy font-semibold">
+      <a class="underline" href="{% url 'catalog' %}">Каталог продукції</a>
+      <a class="underline" href="{% url 'care_finder' %}">Підбір догляду</a>
+      <a class="underline" href="{% url 'partnership' %}">Партнерство з LR</a>
+    </nav>
+  </section>
+  {% if featured_products %}
+  <section class="space-y-4">
+    <h2 class="font-display text-3xl text-charcoal">Продукція LR Health &amp; Beauty</h2>
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
+      {% for product in featured_products %}{% include 'partials/_server_product_card.html' %}{% endfor %}
+    </div>
+    <a class="underline text-burgundy" href="{% url 'catalog' %}">Перейти до каталогу</a>
+  </section>
+  {% endif %}
+  {% if store_categories %}
+  <section class="space-y-4">
+    <h2 class="font-display text-3xl text-charcoal">Категорії догляду та здоров’я</h2>
+    <div class="grid sm:grid-cols-2 gap-3">
+      {% for category in store_categories %}
+      <a class="block bg-paper-sand p-4 rounded text-charcoal" href="{% url 'catalog' %}?category={{ category.id|urlencode }}">
+        <h3 class="font-semibold">{{ category.name }}</h3>
+        {% if category.desc %}<p class="text-sm text-olive">{{ category.desc }}</p>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  <section class="space-y-3">
+    <h2 class="font-display text-3xl text-charcoal">Мене звати Єва. Я допомагаю обрати догляд без зайвих покупок.</h2>
+    <p>Я незалежна партнерка LR Health &amp; Beauty в Україні. Допомагаю з особистим підбором, супроводом замовлень і вибором зручного каналу зв’язку.</p>
+    <a class="underline text-burgundy" href="{% url 'about' %}">Детальніше про мене</a>
+  </section>
+  <section id="reviews-section" class="space-y-3">
+    <h2 class="font-display text-3xl text-charcoal">Відгуки про консультації та догляд</h2>
+    {% for review in catalog_payload.reviews %}
+      <figure class="p-4 rounded bg-paper-sand">
+        <blockquote>{{ review.text }}</blockquote>
+        <figcaption class="text-sm text-olive">{{ review.author }}{% if review.series %} · {{ review.series }}{% endif %}</figcaption>
+      </figure>
+    {% empty %}
+      <p class="text-olive">Опублікованих відгуків клієнтів поки немає.</p>
+    {% endfor %}
+  </section>
+  <section class="space-y-3">
+    <h2 class="font-display text-3xl text-charcoal">Партнерство з LR Health &amp; Beauty</h2>
+    <p>Дізнайтеся, як влаштована партнерська діяльність, навчання та підтримка.</p>
+    <a class="underline text-burgundy" href="{% url 'partnership' %}">Дізнатися про партнерство</a>
+  </section>
+  {% if catalog_payload.articles %}
+  <section class="space-y-3">
+    <h2 class="font-display text-3xl text-charcoal">Огляди та щоденні звички</h2>
+    {% for article in catalog_payload.articles %}
+      <details class="p-4 rounded bg-paper-sand">
+        <summary class="font-semibold">{{ article.title }}</summary>
+        {{ article.body|linebreaks }}
+      </details>
+    {% endfor %}
+  </section>
+  {% endif %}
+  <section class="space-y-3">
+    <h2 class="font-display text-3xl text-charcoal">Часті запитання</h2>
+    <details><summary class="font-semibold">Хто веде цей сайт і як відбувається підбір?</summary><p>Єва Таран, незалежна партнерка LR Health &amp; Beauty, особисто допомагає підібрати продукти LR.</p></details>
+    <details><summary class="font-semibold">Як найзручніше зв’язатися для консультації?</summary><p>Скористайтеся доступним каналом зв’язку в <a href="#footer-contacts" class="underline">контактах</a>.</p></details>
+    <details><summary class="font-semibold">Як перевіряється наявність і ціна продукції?</summary><p>Наявність і актуальна роздрібна вартість уточнюються під час оформлення замовлення.</p></details>
+    <details><summary class="font-semibold">Чи реєструє форма на сторінці «Партнерство» автоматично?</summary><p>Форма надсилає запит на особисту розмову з Євою. Реєстрація в LR відбувається окремо.</p></details>
+  </section>
+</div>
 {% endblock %}

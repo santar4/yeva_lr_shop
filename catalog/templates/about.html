@@ -1,3 +1,29 @@
 {% extends 'base.html' %}
 
-{% block title %}Про мене - Єва{% endblock %}
+{% load cloudinary_extras %}
+{% block content %}
+<article class="page-view max-w-[1160px] mx-auto px-4 sm:px-8 py-10 space-y-8">
+  <section class="glass-section-panel p-6 sm:p-10 space-y-5">
+    <p class="editorial-kicker text-burgundy">Єва · Незалежна партнерка LR Health &amp; Beauty в Україні</p>
+    <h1 class="font-display text-3xl sm:text-5xl text-charcoal">Особистий підбір догляду без зайвого тиску</h1>
+    {% if cloudinary_overrides.aboutPortrait %}
+    <img src="{{ cloudinary_overrides.aboutPortrait|cld:640 }}" alt="{{ OWNER_SHORT_NAME }}" width="640" height="640" class="w-full max-w-xs rounded" />
+    {% endif %}
+    <p>Мене звати Єва. Я незалежна партнерка LR Health &amp; Beauty в Україні за договором співпраці. Із продукцією LR я знайома ще з дитинства, і саме з цього досвіду виріс мій персональний онлайн-простір.</p>
+    <p>Тут я представляю продукцію LR, допомагаю клієнтам із вибором, проводжу особисті консультації, приймаю замовлення та розповідаю про партнерську модель LR.</p>
+    <a class="underline text-burgundy" href="{% url 'partnership' %}">Дізнатися про партнерство</a>
+  </section>
+  <section id="lr-quality-section" class="glass-section-panel p-6 sm:p-10 space-y-4">
+    <h2 class="font-display text-2xl sm:text-3xl">Якість продукції LR, підтверджена незалежними перевірками</h2>
+    <p>Окремі продукти та виробничі процеси LR проходять незалежні перевірки. Перелік залежить від конкретного товару.</p>
+    {% for certificate in catalog_payload.certificates %}
+    <details><summary class="font-semibold">{{ certificate.code }}</summary><p>{{ certificate.officialText }}</p></details>
+    {% endfor %}
+  </section>
+  <section class="glass-section-panel p-6 sm:p-10 space-y-3">
+    <h2 class="font-display text-2xl sm:text-3xl">Інформація про власницю простору</h2>
+    <p>{{ OWNER_FULL_NAME }} · {{ PARTNER_STATUS }}</p>
+    <a class="underline text-burgundy" href="#footer-contacts">Контакти Єви</a>
+  </section>
+</article>
+{% endblock %}

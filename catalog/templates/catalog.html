@@ -1,3 +1,48 @@
 {% extends 'base.html' %}
 
-{% block title %}Каталог продукції LR - Єва{% endblock %}
+{% block content %}
+<section class="page-view max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-10 space-y-5">
+  <h1 class="font-display text-3xl sm:text-4xl text-charcoal">{{ catalog_selection.name|default:"Каталог продукції LR" }}</h1>
+  <p class="text-sm text-olive">Пошук, фільтрація за призначенням та акційні підбірки продукції LR.</p>
+  <nav aria-label="Категорії каталогу" class="flex flex-wrap gap-2">
+    {% for option in catalog_options %}
+    <a class="px-3 py-2 rounded bg-paper-sand text-sm" href="{% url 'catalog' %}{% if option.id != 'all' %}?category={{ option.id|urlencode }}{% endif %}"{% if option.id == catalog_selection.id %} aria-current="page"{% endif %}>{{ option.name }} ({{ option.count }})</a>
+    {% endfor %}
+  </nav>
+  <form action="{% url 'catalog' %}" method="get" class="flex flex-wrap items-end gap-3">
+    <input name="category" type="hidden" value="{{ catalog_selection.id }}">
+    <label class="grid gap-1 text-sm">Пошук за назвою, серією або артикулом
+      <input type="search" name="q" maxlength="150" value="{{ catalog_q }}" class="p-2 rounded border border-hairline">
+    </label>
+    <label class="grid gap-1 text-sm">Призначення
+      <select name="purpose" class="p-2 rounded border border-hairline">
+        <option value="all">Усі</option>
+        {% for purpose in catalog_purposes %}<option{% if purpose == catalog_purpose %} selected{% endif %}>{{ purpose }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="grid gap-1 text-sm">Сортування
+      <select name="sort" class="p-2 rounded border border-hairline">
+        <option value="popular">За популярністю</option>
+        <option value="new"{% if catalog_sort == 'new' %} selected{% endif %}>Спочатку новинки</option>
+        <option value="name-asc"{% if catalog_sort == 'name-asc' %} selected{% endif %}>За назвою (А–Я)</option>
+      </select>
+    </label>
+    <button class="px-4 py-2 rounded bg-burgundy text-ivory">Застосувати</button>
+  </form>
+  {% if catalog_page.object_list %}
+  <p class="text-sm text-olive">Показано {{ catalog_page.start_index }}–{{ catalog_page.end_index }} із {{ catalog_page.paginator.count }} товарів</p>
+  <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5" id="server-catalog-products">
+    {% for product in catalog_page %}{% include 'partials/_server_product_card.html' %}{% endfor %}
+  </div>
+  {% if catalog_page.has_other_pages %}
+  <nav aria-label="Сторінки каталогу" class="flex flex-wrap items-center gap-4 text-sm">
+    {% if catalog_page.has_previous %}<a class="underline" href="?{% if catalog_query %}{{ catalog_query }}&amp;{% endif %}page={{ catalog_page.previous_page_number }}">Попередня</a>{% endif %}
+    <span>Сторінка {{ catalog_page.number }} з {{ catalog_page.paginator.num_pages }}</span>
+    {% if catalog_page.has_next %}<a class="underline" href="?{% if catalog_query %}{{ catalog_query }}&amp;{% endif %}page={{ catalog_page.next_page_number }}">Наступна</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <p class="text-olive">Товарів за цими параметрами не знайдено.</p>
+  {% endif %}
+</section>
+{% endblock %}

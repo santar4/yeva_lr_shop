@@ -402,6 +402,11 @@ function getTurnstileToken(containerId) {
   const widgetId = turnstileWidgets[containerId];
   if (widgetId !== undefined && typeof window.turnstile !== 'undefined') {
     return window.turnstile.getResponse(widgetId) || '';
+  }
+  const input = document.querySelector(`#${containerId} input[name="cf-turnstile-response"]`);
+  return input ? input.value : '';
+}
+
 const pendingFormSubmissions = new Map();
 
 async function submitProtectedForm(containerId, endpoint, fields) {
@@ -431,11 +436,6 @@ async function submitProtectedForm(containerId, endpoint, fields) {
       window.turnstile.reset(turnstileWidgets[containerId]);
     }
   }
-}
-
-  }
-  const input = document.querySelector(`#${containerId} input[name="cf-turnstile-response"]`);
-  return input ? input.value : '';
 }
 
 hydrateCatalogFromDb();
@@ -1005,9 +1005,7 @@ function handleQuickSearch(query) {
 
 function applySearchAndGo(term) {
   closeSearchOverlay();
-  state.catalog.search = term;
-  state.catalog.category = 'all';
-  navigate('catalog');
+  window.location.assign(`/catalog/?q=${encodeURIComponent(term)}`);
 }
 
 function escapeHtml(str) {
@@ -1206,90 +1204,20 @@ function handleWindowScroll() {
   }
 }
 
-function trackAnalyticsPageView(page, targetUrl) {
-  // Суворе правило приватності: ніколи не передаємо відповіді Care Finder чи дані форм.
-  try {
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', 'page_view', {
-        page_path: targetUrl,
-        page_title: document.title
-      });
-    }
-    if (typeof window.fbq === 'function') {
-      window.fbq('track', 'PageView');
-      if (page === 'product' && state.selectedProductId) {
-        window.fbq('track', 'ViewContent', {
-          content_type: 'product',
-          content_ids: [state.selectedProductId]
-        });
-      }
-    }
-  } catch (err) {}
-}
-
-function navigate(page, subParam = null, pushHistory = true, scrollTop = true) {
-  if (state.currentPage === 'checkout') {
-    captureCheckoutContact();
-  }
-  closeAllOverlays();
-  const targetUrl = getUrlForPage(page, subParam);
-  if (page === 'account' || (page === 'checkout' && state.currentPage !== 'checkout')) {
-    window.location.assign(targetUrl);
-    return;
-  }
-
-  // Якщо цільова сторінка має власний бандл JS/CSS (home.js або care_finder.js) і він не завантажений - реальний перехід по URL
-  if (page === 'home' && typeof window.renderHomePage !== 'function') {
-    window.location.href = targetUrl;
-    return;
-  }
-  if (page === 'care-finder' && typeof window.renderCareFinderPage !== 'function') {
-    window.location.href = targetUrl;
-    return;
-  }
-
-  state.currentPage = page;
-  if (page === 'catalog' && subParam) {
-    state.catalog.category = CATEGORIES.some(category => category.id === subParam) ? subParam : 'all';
-  }
-  if (page === 'checkout') {
-    refreshCartQuote();
-    if (state.checkout.orderCompleted) state.checkout.step = 1;
-    state.checkout.orderCompleted = false;
-  }
-
-  syncNavHighlight(page);
-  renderApp();
-
-  if (pushHistory && window.history && typeof window.history.pushState === 'function') {
-    if (window.location.pathname + window.location.search !== targetUrl) {
-      window.history.pushState({ page, subParam, productId: state.selectedProductId }, '', targetUrl);
-    }
-  }
-  trackAnalyticsPageView(page, targetUrl);
-
-  if (scrollTop) {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+function navigate(page, subParam = null) {
+  window.location.assign(getUrlForPage(page, subParam));
 }
 
 function scrollToSection(id) {
   closeAllOverlays();
-  const navKey = id === 'reviews-section' ? 'reviews' : (id === 'footer-contacts' ? 'contacts' : state.currentPage);
-  if (state.currentPage !== 'home' && id !== 'footer-contacts') {
-    if (typeof window.renderHomePage !== 'function') {
-      window.location.href = `/#${encodeURIComponent(id)}`;
-      return;
-    }
-    navigate('home', null, true, false);
-    requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-      syncNavHighlight(navKey);
-    });
-  } else {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-    syncNavHighlight(navKey);
+  const target = document.getElementById(id);
+  if (!target) {
+    window.location.assign(`/#${encodeURIComponent(id)}`);
+    return;
   }
+  target.scrollIntoView({ behavior: 'smooth' });
+  if (id === 'reviews-section') syncNavHighlight('reviews');
+  if (id === 'footer-contacts') syncNavHighlight('contacts');
 }
 
 function openProduct(productId) {
@@ -1533,7 +1461,6 @@ function renderCartDrawer() {
         </div>
       </div>
     `;
-  if (submitBtn?.disabled) return;
   }).join('');
 }
 
@@ -1611,6 +1538,7 @@ async function submitConsultForm(e) {
   const privacyInput = document.getElementById('consult-privacy');
   const serverErr = document.getElementById('err-consult-server');
   const submitBtn = document.getElementById('consult-submit-btn');
+  if (submitBtn?.disabled) return;
 
   let valid = true;
   if (!nameInput.value.trim()) {
@@ -1723,11 +1651,7 @@ function closeQuickView() {
 }
 
 function openPromoCatalog(campaignId = 'all') {
-  state.catalog.category = 'promo';
-  state.catalog.promoCampaign = campaignId || 'all';
-  state.catalog.search = '';
-  state.catalog.purpose = 'all';
-  navigate('catalog', 'promo');
+  window.location.assign(`/catalog/?category=promo&campaign=${encodeURIComponent(campaignId)}`);
 }
 
 function renderPromoBannersAfter(sectionId) {
@@ -2014,7 +1938,6 @@ function openAddReviewModal() {
       <h3 class="font-display text-2xl sm:text-3xl text-charcoal mt-2 pr-8">Залишити відгук про продукцію</h3>
       <p class="text-xs text-olive mt-1">Усі відгуки проходять попередню адміністративну модерацію перед публікацією.</p>
 
-  if (btn?.disabled) return;
       <form onsubmit="submitNewReviewDemo(event)" novalidate class="mt-5 space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -2096,6 +2019,7 @@ async function submitNewReviewDemo(e) {
   const honeypot = document.getElementById('rev-website')?.value || '';
   const err = document.getElementById('rev-error-msg');
   const btn = document.getElementById('rev-submit-btn');
+  if (btn?.disabled) return;
 
   if (!author || !product || !text || !consent) {
     err.textContent = 'Заповніть обов’язкові поля та підтвердіть згоду.';
@@ -2133,6 +2057,12 @@ async function submitNewReviewDemo(e) {
 function closeReviewModal() {
   document.getElementById('review-modal').classList.remove('is-open');
   unlockPageScroll();
+}
+
+function getCategoryCount(category) {
+  if (category === 'all') return PRODUCTS.length;
+  if (category === 'promo') return PRODUCTS.filter(p => p.hasPromo).length;
+  return PRODUCTS.filter(p => p.category === category).length;
 }
 
 function getFilteredCatalogState() {
@@ -2371,7 +2301,7 @@ function renderCatalogPage() {
         <div id="catalog-category-bar" class="-mx-4 px-4 sm:mx-0 sm:px-0 pb-4 border-b border-charcoal/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
           ${CATEGORIES.map(c => `
             <button data-cat-btn="${escapeHtml(c.id)}" onclick="setCatalogCategory(${inlineArgument(c.id)})" class="min-h-[44px] px-3.5 py-2 rounded-[4px] text-xs font-bold whitespace-nowrap transition shrink-0 ${category === c.id ? 'bg-burgundy text-ivory hover:bg-burgundy-hover' : 'bg-paper-sand text-charcoal hover:bg-burgundy-soft hover:text-burgundy'}">
-              ${escapeHtml(c.name)}
+              ${escapeHtml(c.name)} (${getCategoryCount(c.id)})
             </button>
           `).join('')}
         </div>
@@ -2435,10 +2365,7 @@ function renderCatalogPage() {
 }
 
 function navigateToQualitySection() {
-  navigate('about');
-  setTimeout(() => {
-    document.getElementById('lr-quality-section')?.scrollIntoView({ behavior: 'smooth' });
-  }, 120);
+  window.location.assign('/about/#lr-quality-section');
 }
 
 function setCatalogCategory(catId) {
@@ -2900,7 +2827,6 @@ function renderCheckoutPage() {
         </div>
       </div>
     </div>
-  if (submitBtn?.disabled) return;
   `;
 }
 
@@ -2979,6 +2905,7 @@ async function finalizeOrder(e) {
   const privacyErr = document.getElementById('err-chk-privacy');
   const serverErr = document.getElementById('err-chk-server');
   const submitBtn = document.getElementById('chk-submit-btn');
+  if (submitBtn?.disabled) return;
   const honeypot = document.getElementById('chk-website')?.value || '';
 
   if (!privacy || !privacy.checked) {
@@ -3589,7 +3516,6 @@ function renderPartnershipPage() {
                   </label>
                 </div>
               </div>
-  if (submitBtn?.disabled) return;
 
               <div id="part-field-instagram">
                 <label for="part-instagram" class="block text-xs font-medium text-charcoal mb-1.5">Ваш нік в Instagram *</label>
@@ -3668,6 +3594,7 @@ async function submitPartnerForm(e) {
   const honeypotInput = document.getElementById('part-website');
   const serverErr = document.getElementById('err-part-server');
   const submitBtn = document.getElementById('part-submit-btn');
+  if (submitBtn?.disabled) return;
 
   const fields = [
     ['part-name', document.getElementById('part-name')],
@@ -3854,26 +3781,28 @@ function renderApp() {
   updateHeaderTheme();
 }
 
+const INTERACTIVE_PAGES = new Set([
+  'home', 'catalog', 'product', 'checkout', 'care-finder', 'about',
+  'partnership', 'wishlist', 'design-system'
+]);
+
 function applyInitialRoute() {
   const initial = window.EVA_INITIAL_ROUTE || {};
-  if (initial.page) {
-    state.currentPage = initial.page;
-  }
-  if (initial.productId) {
-    state.selectedProductId = initial.productId;
-  }
-  if (initial.category) {
-    state.catalog.category = CATEGORIES.some(category => category.id === initial.category) ? initial.category : 'all';
+  state.currentPage = initial.page;
+  if (initial.productId) state.selectedProductId = initial.productId;
+  if (initial.page === 'catalog') {
+    const query = new URLSearchParams(window.location.search);
+    const { catalog } = state;
+    catalog.category = CATEGORIES.some(c => c.id === initial.category) ? initial.category : 'all';
+    catalog.search = (query.get('q') || '').slice(0, 150);
+    catalog.purpose = query.get('purpose') || 'all';
+    catalog.sort = query.get('sort') || 'popular';
+    const campaign = query.get('campaign');
+    catalog.promoCampaign = PROMO_CAMPAIGNS.some(c => c.id === campaign) ? campaign : 'all';
+    catalog.page = Math.max(1, Number.parseInt(query.get('page'), 10) || 1);
   }
   syncNavHighlight(state.currentPage);
 }
-
-window.addEventListener('popstate', (event) => {
-  if (event.state && event.state.page) {
-    if (event.state.productId) state.selectedProductId = event.state.productId;
-    navigate(event.state.page, event.state.subParam || null, false);
-  }
-});
 
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && state.cart.length) refreshCartQuote();
@@ -3886,26 +3815,17 @@ window.addEventListener('DOMContentLoaded', () => {
   applyContactConfiguration();
   updateHeaderBadges();
 
-  const root = document.getElementById('app-root');
-  const hasServerRenderedError = root && root.innerHTML.trim().length > 0;
-  if (!hasServerRenderedError) {
-    applyInitialRoute();
+  applyInitialRoute();
+  if (INTERACTIVE_PAGES.has(state.currentPage)) {
     renderApp();
     if (state.currentPage === 'checkout') refreshCartQuote();
-    if (window.location.hash && window.location.hash.length > 1) {
-      const targetId = decodeURIComponent(window.location.hash.slice(1));
-      setTimeout(() => {
-        const targetEl = document.getElementById(targetId);
-        if (targetEl) {
-          targetEl.scrollIntoView({ behavior: 'smooth' });
-          if (targetId === 'reviews-section') syncNavHighlight('reviews');
-          if (targetId === 'footer-contacts') syncNavHighlight('contacts');
-        }
-      }, 120);
-    }
   } else {
     updateHeaderTheme();
   }
+  const targetId = window.location.hash.slice(1);
+  const target = targetId && document.getElementById(targetId);
+  if (target) requestAnimationFrame(() => target.scrollIntoView());
+
 
   window.addEventListener('scroll', handleWindowScroll, { passive: true });
 

@@ -75,7 +75,7 @@
   {{ catalog_payload|json_script:"catalog-data" }}
   <script>
     window.EVA_INITIAL_ROUTE = {
-      page: "{{ initial_page|default:'home'|escapejs }}",
+      page: "{{ initial_page|default:''|escapejs }}",
       productId: "{{ selected_product_id|default:''|escapejs }}",
       category: "{{ initial_category|default:''|escapejs }}",
       tab: "{{ initial_tab|default:''|escapejs }}"
