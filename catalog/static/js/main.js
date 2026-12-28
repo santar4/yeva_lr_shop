@@ -853,7 +853,7 @@ function getProductVisualHtml(product, compact = false, customImageUrl = null) {
         decoding="async"
         onload="this.classList.add('is-loaded')"
         onerror="handleMediaFallback(this)"
-        class="media-fade w-full h-full ${customImageUrl ? 'object-contain' : 'object-cover'}"
+        class="media-fade w-full h-full object-cover"
       />
       ${fallbackSvg}
     `;
@@ -2750,7 +2750,7 @@ function renderProductPage() {
               const gallery = (product.gallery && product.gallery.length > 0) ? product.gallery : (product.imageUrl ? [product.imageUrl] : []);
               const activeImg = gallery[state.selectedImageIndex] || product.imageUrl || '';
               return `
-                <div class="relative aspect-[4/4.3] rounded-md placeholder-art border border-hairline overflow-hidden">
+                <div class="relative aspect-[4/4.3] rounded-md placeholder-art overflow-hidden">
                   <div id="product-main-image" class="w-full h-full">
                     ${getProductVisualHtml(product, false, activeImg)}
                   </div>
