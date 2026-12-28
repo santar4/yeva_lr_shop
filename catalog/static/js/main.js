@@ -2430,13 +2430,13 @@ function renderProductPage() {
           <span class="text-charcoal font-medium">${escapeHtml(product.name)}</span>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-          <div class="lg:col-span-6 space-y-4">
-            ${(() => {
-              const gallery = (product.gallery && product.gallery.length > 0) ? product.gallery : (product.imageUrl ? [product.imageUrl] : []);
-              const activeImg = gallery[state.selectedImageIndex] || product.imageUrl || '';
-              return `
-                <div class="relative aspect-[4/4.3] rounded-md placeholder-art overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          ${(() => {
+            const gallery = (product.gallery && product.gallery.length > 0) ? product.gallery : (product.imageUrl ? [product.imageUrl] : []);
+            const activeImg = gallery[state.selectedImageIndex] || product.imageUrl || '';
+            return `
+              <div class="lg:col-span-6 space-y-4 product-gallery-sticky${gallery.length > 1 ? ' has-thumbs' : ''}">
+                <div class="product-main-visual relative aspect-[4/4.3] rounded-md placeholder-art overflow-hidden">
                   <div id="product-main-image" class="w-full h-full">
                     ${getProductVisualHtml(product, false, activeImg)}
                   </div>
@@ -2460,9 +2460,9 @@ function renderProductPage() {
                     `).join('')}
                   </div>
                 ` : ''}
-              `;
-            })()}
-          </div>
+              </div>
+            `;
+          })()}
 
           <div class="lg:col-span-6 space-y-6">
             <div class="space-y-2">
