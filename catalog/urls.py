@@ -1,7 +1,7 @@
 from django.contrib.sitemaps.views import sitemap
 from django.urls import path
 
-from . import views
+from . import account_views, views
 from .seo import robots_txt
 from .sitemaps import sitemaps
 
@@ -13,7 +13,9 @@ urlpatterns = [
     path('about/', views.about, name='about'),
     path('partnership/', views.partnership, name='partnership'),
     path('checkout/', views.checkout, name='checkout'),
-    path('account/', views.account, name='account'),
+    path('account/', account_views.account, name='account'),
+    path('account/logout/', account_views.account_logout, name='account_logout'),
+    path('wishlist/', account_views.wishlist, name='wishlist'),
     path('design-system/', views.design_system, name='design_system'),
     # API форм (CSRF + Turnstile + антиспам)
     path('api/np/cities/', views.np_cities, name='np_cities'),

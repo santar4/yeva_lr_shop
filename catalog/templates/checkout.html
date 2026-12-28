@@ -1,3 +1,13 @@
 {% extends 'base.html' %}
 
-{% block title %}Оформлення замовлення - Єва{% endblock %}
+{% block content %}
+<section class="page-view section-photo-bg scrim-light min-h-[70vh] py-20 px-4">
+  <div class="relative z-10 max-w-xl mx-auto glass-card rounded-xl p-8 sm:p-12 text-center space-y-4">
+    <h1 class="font-display text-3xl text-charcoal">Оформлення замовлення</h1>
+    <p class="text-sm text-olive">Єва підтвердить наявність товарів, вартість і спосіб оплати.</p>
+    <noscript><p>Увімкніть JavaScript, щоб відкрити кошик і надіслати замовлення.</p></noscript>
+    <a href="{% url 'catalog' %}" class="text-burgundy underline">Перейти до каталогу</a>
+  </div>
+</section>
+{% if checkout_customer %}{{ checkout_customer|json_script:"checkout-customer" }}{% endif %}
+{% endblock %}

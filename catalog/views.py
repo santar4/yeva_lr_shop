@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import ConsultationRequest, Product, Review
+from .models import ConsultationRequest, CustomerAddress, Product, Review
 from .seo import build_seo_context
 from .services import novaposhta
 from .services.delivery import delivery_summary, parse_delivery
@@ -65,12 +65,16 @@ def partnership(request):
     return _render_page(request, 'partnership.html', 'partnership')
 
 
+@never_cache
 def checkout(request):
-    return _render_page(request, 'checkout.html', 'checkout')
-
-
-def account(request):
-    return _render_page(request, 'account.html', 'account')
+    user = request.user
+    checkout_customer = None
+    if user.is_authenticated:
+        checkout_customer = {
+            'firstName': user.first_name, 'lastName': user.last_name, 'email': user.email,
+            'addresses': list(CustomerAddress.objects.filter(user=user).values('city', 'branch')[:10]),
+        }
+    return _render_page(request, 'checkout.html', 'checkout', {'checkout_customer': checkout_customer})
 
 
 def design_system(request):
@@ -223,6 +227,7 @@ def api_consult_submit(request):
         contact_value=contact_value,
         note=note,
         context=context,
+        customer=request.user if quote is not None and request.user.is_authenticated else None,
         order_quote=quote,
         order_delivery=delivery,
     )

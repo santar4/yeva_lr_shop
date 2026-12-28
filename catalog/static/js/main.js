@@ -708,7 +708,6 @@ const state = {
   selectedImageIndex: 0,
   productTab: 'description',
   productQty: 1,
-  accountTab: 'profile',
   activeFaqIndex: 0,
   customPortraitDataUrl: EVA_CONTACTS.portraitUrl || null,
   catalog: {
@@ -722,20 +721,19 @@ const state = {
   cart: [],
   cartQuote: null,
   cartQuoteError: '',
-  wishlist: ['lr-zeitgard-face'],
+  wishlist: [],
   checkout: {
     step: 1,
     contactByChannel: { instagram: '', telegram: '', phone: '' },
     contact: { firstName: '', lastName: '', channel: 'instagram', channelValue: '', email: '' },
     delivery: { city: '', type: 'branch', branch: '', cityRef: '', pointRef: '', manual: false },
     orderCompleted: false,
-    lastOrderId: null
+    lastOrderId: null,
+    hasCustomer: false
   },
   reviews: {
     activeSlide: 0
   },
-  profile: { firstName: '', lastName: '', contact: '', email: '' },
-  orders: [],
   savedAddresses: [],
   quiz: {
     step: 1,
@@ -762,6 +760,8 @@ function getUrlForPage(page, subParam = null) {
       return '/checkout/';
     case 'account':
       return subParam ? `/account/?tab=${encodeURIComponent(subParam)}` : '/account/';
+    case 'wishlist':
+      return '/wishlist/';
     case 'design-system':
       return '/design-system/';
     default:
@@ -1012,14 +1012,16 @@ function removeUnavailableProducts(slugs) {
   const removed = new Set(slugs);
   state.cart = state.cart.filter(item => !removed.has(item.productId));
   state.wishlist = state.wishlist.filter(id => !removed.has(id));
-  persistDemoState();
+  persistShoppingState();
   updateHeaderBadges();
   showToast(UNAVAILABLE_PRODUCT_NOTICE);
 }
 
 function loadPersistedState() {
   try {
-    const raw = localStorage.getItem('eva_lr_state_v6') || localStorage.getItem('eva_lr_demo_state_v5');
+    const legacy = ['eva_lr_state_v6', 'eva_lr_demo_state_v5'];
+    const raw = localStorage.getItem('eva_lr_state_v7') || legacy.map(key => localStorage.getItem(key)).find(Boolean);
+    for (const key of [...legacy, 'eva_lr_checkout_draft_v1']) localStorage.removeItem(key);
     if (!raw) return;
     const parsed = JSON.parse(raw);
     const available = new Set(PRODUCTS.map(product => product.id));
@@ -1039,31 +1041,16 @@ function loadPersistedState() {
         return false;
       }).map(({ productId, qty }) => ({ productId, qty: Math.min(qty, 999) }));
     }
-    if (parsed.profile && typeof parsed.profile === 'object') {
-      state.profile = { ...state.profile, ...parsed.profile };
-      if (!state.checkout.contact.firstName && state.profile.firstName) state.checkout.contact.firstName = state.profile.firstName;
-      if (!state.checkout.contact.lastName && state.profile.lastName) state.checkout.contact.lastName = state.profile.lastName;
-      if (!state.checkout.contact.channelValue && state.profile.contact) state.checkout.contact.channelValue = state.profile.contact;
-      if (!state.checkout.contact.email && state.profile.email) state.checkout.contact.email = state.profile.email;
-    }
-    if (Array.isArray(parsed.orders)) {
-      state.orders = parsed.orders.slice(0, 30);
-    }
-    if (Array.isArray(parsed.savedAddresses)) {
-      state.savedAddresses = parsed.savedAddresses.slice(0, 10);
-    }
+    persistShoppingState();
     if (DB_DATA?.fromDb && removed.size) removeUnavailableProducts(removed);
   } catch (err) {}
 }
 
-function persistDemoState() {
+function persistShoppingState() {
   try {
-    localStorage.setItem('eva_lr_state_v6', JSON.stringify({
+    localStorage.setItem('eva_lr_state_v7', JSON.stringify({
       wishlist: state.wishlist,
-      cart: state.cart,
-      profile: state.profile,
-      orders: state.orders,
-      savedAddresses: state.savedAddresses
+      cart: state.cart
     }));
   } catch (err) {}
 }
@@ -1492,10 +1479,13 @@ function trackAnalyticsPageView(page, targetUrl) {
 function navigate(page, subParam = null, pushHistory = true, scrollTop = true) {
   if (state.currentPage === 'checkout') {
     captureCheckoutContact();
-    saveCheckoutDraft();
   }
   closeAllOverlays();
   const targetUrl = getUrlForPage(page, subParam);
+  if (page === 'account' || (page === 'checkout' && state.currentPage !== 'checkout')) {
+    window.location.assign(targetUrl);
+    return;
+  }
 
   // Якщо цільова сторінка має власний бандл JS/CSS (home.js або care_finder.js) і він не завантажений - реальний перехід по URL
   if (page === 'home' && typeof window.renderHomePage !== 'function') {
@@ -1508,7 +1498,6 @@ function navigate(page, subParam = null, pushHistory = true, scrollTop = true) {
   }
 
   state.currentPage = page;
-  if (page === 'account' && subParam) state.accountTab = subParam;
   if (page === 'catalog' && subParam) {
     state.catalog.category = CATEGORIES.some(category => category.id === subParam) ? subParam : 'all';
   }
@@ -1567,7 +1556,7 @@ function addToCart(productId, qty = 1, triggerBtn = null) {
   } else {
     state.cart.push({ productId, qty });
   }
-  persistDemoState();
+  persistShoppingState();
   updateHeaderBadges(true);
   refreshCartQuote();
 
@@ -1589,14 +1578,14 @@ function updateCartQty(productId, delta) {
   if (idx === -1) return;
   state.cart[idx].qty = Math.min(999, state.cart[idx].qty + delta);
   if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-  persistDemoState();
+  persistShoppingState();
   updateHeaderBadges();
   refreshCartQuote();
 }
 
 function removeFromCart(productId) {
   state.cart = state.cart.filter(i => i.productId !== productId);
-  persistDemoState();
+  persistShoppingState();
   updateHeaderBadges();
   refreshCartQuote();
 }
@@ -1611,10 +1600,10 @@ function toggleWishlist(productId) {
     state.wishlist.splice(idx, 1);
     showToast('Видалено зі списку обраного');
   }
-  persistDemoState();
+  persistShoppingState();
   updateHeaderBadges();
 
-  if (state.currentPage === 'account' && state.accountTab === 'wishlist') {
+  if (state.currentPage === 'wishlist') {
     renderApp();
     return;
   }
@@ -3007,9 +2996,9 @@ function renderCheckoutPage() {
           </div>
           ${state.checkout.orderQuote ? `<div class="p-5 rounded-xl surface-card-parchment text-left">${renderCheckoutCartSummary(state.checkout.orderQuote)}</div>` : ''}
           <div class="pt-4 flex flex-wrap justify-center gap-3">
-            <button onclick="navigate('account', 'orders')" class="min-h-[44px] px-6 py-3 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">
-              Мої замовлення
-            </button>
+            ${state.checkout.hasCustomer ? `
+              <a href="/account/?tab=orders" class="min-h-[44px] px-6 py-3 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundy-hover transition">Мої замовлення</a>
+            ` : ''}
             <button onclick="navigate('catalog')" class="min-h-[44px] px-6 py-3 rounded-xl border border-charcoal text-charcoal text-sm font-medium hover:bg-sand transition">
               Повернутися до каталогу
             </button>
@@ -3186,7 +3175,6 @@ function applySavedAddress(idx) {
   state.checkout.delivery = {
     ...delivery, city: addr.city, branch: addr.branch, cityRef: '', pointRef: '', manual: true,
   };
-  saveCheckoutDraft();
   renderApp();
 }
 
@@ -3204,12 +3192,10 @@ function changeCheckoutChannel(ch) {
   input.value = contact.channelValue;
   input.classList.remove('input-error');
   document.getElementById('err-chk-channel-value').classList.add('hidden');
-  saveCheckoutDraft();
 }
 
 function setCheckoutStep(num) {
   state.checkout.step = num;
-  saveCheckoutDraft();
   renderApp();
 }
 
@@ -3303,20 +3289,12 @@ async function finalizeOrder(e) {
       return;
     }
 
-    state.orders.unshift({
-      id: res.id || Date.now(),
-      date: new Date().toLocaleDateString('uk-UA'),
-      items: res.quote.items.map(item => `${item.name} × ${item.qty} шт.`),
-      delivery: checkoutDeliveryLabel(res.delivery || delivery),
-      channel: CHANNEL_LABELS[contact.channel] || contact.channel
-    });
     state.cart = [];
     state.checkout.orderCompleted = true;
-    clearCheckoutDraft();
     state.checkout.orderQuote = res.quote;
     refreshCartQuote();
     state.checkout.lastOrderId = res.id || null;
-    persistDemoState();
+    persistShoppingState();
     updateHeaderBadges();
     renderApp();
     showToast('Запит на замовлення надіслано Єві');
@@ -4036,187 +4014,21 @@ async function submitPartnerForm(e) {
   }
 }
 
-function renderAccountPage() {
-  const tab = state.accountTab;
-  const savedProducts = PRODUCTS.filter(p => state.wishlist.includes(p.id));
-  const prof = state.profile || { firstName: '', lastName: '', contact: '', email: '' };
-
+function renderWishlistPage() {
+  const savedProducts = PRODUCTS.filter(product => state.wishlist.includes(product.id));
   return `
-    <div class="page-view bg-paper-ivory min-h-[75vh]">
-      <div class="max-w-[1160px] mx-auto px-4 sm:px-8 pb-16 pt-6">
-        <div class="pb-6 border-b border-charcoal/12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <p class="editorial-kicker text-burgundy">Ваш простір</p>
-            <h1 class="font-display text-3xl sm:text-4xl text-charcoal mt-1">Особистий кабінет</h1>
+    <section class="page-view bg-paper-ivory min-h-[75vh]">
+      <div class="max-w-[1160px] mx-auto px-4 sm:px-8 pt-6 pb-16 space-y-5">
+        <h1 class="font-display text-3xl sm:text-4xl text-charcoal">Обрані товари</h1>
+        ${savedProducts.length ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${savedProducts.map(product => renderProductCard(product, 'grid')).join('')}
           </div>
-          <button onclick="openConsultModal({ type: 'consultation', context: 'Звернення з особистого кабінету' })" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition self-start sm:self-auto">
-            Зв’язатися з Євою
-          </button>
-        </div>
-
-        <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div class="lg:col-span-3 -mx-4 px-4 sm:mx-0 sm:px-0 flex lg:flex-col gap-2 overflow-x-auto no-scrollbar pb-2 lg:pb-0">
-            ${[
-              ['profile', 'Особисті дані'],
-              ['orders', `Історія замовлень (${state.orders.length})`],
-              ['addresses', `Збережені адреси (${state.savedAddresses.length})`],
-              ['wishlist', `Обране (${state.wishlist.length})`]
-            ].map(([id, label]) => `
-              <button onclick="setAccountTab('${id}')" class="min-h-[44px] px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-medium whitespace-nowrap transition shrink-0 ${tab === id ? 'bg-burgundy text-ivory' : 'surface-card-ivory text-charcoal hover:border-burgundy'}">
-                ${label}
-              </button>
-            `).join('')}
-          </div>
-
-          <div class="lg:col-span-9 surface-card-ivory rounded-xl p-6 sm:p-8">
-            ${tab === 'profile' ? `
-              <form onsubmit="saveAccountProfile(event)" class="space-y-5 max-w-lg">
-                <div class="space-y-1">
-                  <h2 class="font-display text-2xl text-charcoal">Особисті дані</h2>
-                  <p class="text-xs text-olive">Збережіть контакти на цьому пристрої, щоб вони автоматично підставлялися при оформленні замовлення.</p>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <label for="acc-fname" class="block text-xs text-olive mb-1">Ім’я</label>
-                    <input id="acc-fname" type="text" value="${escapeHtml(prof.firstName)}" placeholder="Ваше ім’я" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
-                  </div>
-                  <div>
-                    <label for="acc-lname" class="block text-xs text-olive mb-1">Прізвище</label>
-                    <input id="acc-lname" type="text" value="${escapeHtml(prof.lastName)}" placeholder="Ваше прізвище" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
-                  </div>
-                  <div>
-                    <label for="acc-contact" class="block text-xs text-olive mb-1">Зручний месенджер або телефон</label>
-                    <input id="acc-contact" type="text" value="${escapeHtml(prof.contact)}" placeholder="@username або +380..." class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
-                  </div>
-                  <div>
-                    <label for="acc-email" class="block text-xs text-olive mb-1">Email</label>
-                    <input id="acc-email" type="email" value="${escapeHtml(prof.email)}" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
-                  </div>
-                </div>
-                <button type="submit" class="min-h-[44px] px-6 py-3 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
-                  Зберегти дані
-                </button>
-              </form>
-            ` : ''}
-
-            ${tab === 'orders' ? `
-              <div class="space-y-5">
-                <h2 class="font-display text-2xl text-charcoal">Історія замовлень</h2>
-                ${state.orders.length === 0 ? `
-                  <div class="p-6 rounded-xl surface-card-parchment space-y-3">
-                    <p class="text-sm font-medium text-charcoal">У вас ще немає оформлених замовлень</p>
-                    <p class="text-xs text-olive leading-relaxed">
-                      Оберіть потрібні засоби у каталозі та надішліть запит - після цього замовлення з’явиться тут.
-                    </p>
-                    <button onclick="navigate('catalog')" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
-                      Перейти до каталогу
-                    </button>
-                  </div>
-                ` : `
-                  <div class="space-y-3">
-                    ${state.orders.map(o => `
-                      <div class="p-4 rounded-xl surface-card-parchment border border-hairline space-y-2 text-xs">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                          <span class="font-bold text-charcoal">Замовлення #${escapeHtml(o.id)} · ${escapeHtml(o.date)}</span>
-                          <span class="px-2.5 py-0.5 rounded-full bg-sage text-forest font-semibold">Надіслано Єві</span>
-                        </div>
-                        <ul class="list-disc pl-4 text-olive space-y-0.5">
-                          ${(o.items || []).map(it => `<li>${escapeHtml(it)}</li>`).join('')}
-                        </ul>
-                        <p class="text-olive">Доставка: <strong class="text-charcoal">${escapeHtml(o.delivery)}</strong></p>
-                      </div>
-                    `).join('')}
-                  </div>
-                `}
-              </div>
-            ` : ''}
-
-            ${tab === 'addresses' ? `
-              <div class="space-y-5 max-w-lg">
-                <h2 class="font-display text-2xl text-charcoal">Збережені адреси доставки</h2>
-                <form onsubmit="addSavedAddress(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input id="addr-city" type="text" placeholder="Місто (напр. Київ)" class="px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
-                  <input id="addr-branch" type="text" placeholder="Відділення або поштомат" class="px-3.5 py-2.5 rounded-xl bg-parchment/45 border border-hairline text-base sm:text-sm" />
-                  <button type="submit" class="sm:col-span-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
-                    + Додати адресу
-                  </button>
-                </form>
-                ${state.savedAddresses.length === 0 ? `
-                  <p class="text-xs text-olive">Збережених адрес поки немає. Додайте відділення вище для швидшого оформлення замовлень.</p>
-                ` : `
-                  <div class="space-y-2.5">
-                    ${state.savedAddresses.map((a, idx) => `
-                      <div class="p-3.5 rounded-xl surface-card-parchment border border-hairline flex items-center justify-between gap-3 text-xs">
-                        <div>
-                          <p class="font-semibold text-charcoal">${escapeHtml(a.city)}</p>
-                          <p class="text-olive">${escapeHtml(a.branch)}</p>
-                        </div>
-                        <button type="button" onclick="removeSavedAddress(${idx})" aria-label="Видалити адресу" class="w-9 h-9 rounded-lg flex items-center justify-center text-olive hover:text-terracotta hover:bg-sand/50 transition">✕</button>
-                      </div>
-                    `).join('')}
-                  </div>
-                `}
-              </div>
-            ` : ''}
-
-            ${tab === 'wishlist' ? `
-              <div class="space-y-5">
-                <h2 class="font-display text-2xl text-charcoal">Обрані товари</h2>
-                ${savedProducts.length === 0 ? `
-                  <p class="text-sm text-olive">Список обраного порожній.</p>
-                ` : `
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    ${savedProducts.map(p => renderProductCard(p, 'grid')).join('')}
-                  </div>
-                `}
-              </div>
-            ` : ''}
-          </div>
-        </div>
+        ` : '<p class="text-sm text-olive">Список обраного порожній.</p>'}
+        <a href="/catalog/" class="text-burgundy underline">Перейти до каталогу</a>
       </div>
-    </div>
+    </section>
   `;
-}
-
-function saveAccountProfile(e) {
-  e.preventDefault();
-  state.profile = {
-    firstName: (document.getElementById('acc-fname')?.value || '').trim(),
-    lastName: (document.getElementById('acc-lname')?.value || '').trim(),
-    contact: (document.getElementById('acc-contact')?.value || '').trim(),
-    email: (document.getElementById('acc-email')?.value || '').trim()
-  };
-  if (state.profile.firstName) state.checkout.contact.firstName = state.profile.firstName;
-  if (state.profile.lastName) state.checkout.contact.lastName = state.profile.lastName;
-  if (state.profile.contact) state.checkout.contact.channelValue = state.profile.contact;
-  if (state.profile.email) state.checkout.contact.email = state.profile.email;
-  persistDemoState();
-  showToast('Особисті дані збережено');
-}
-
-function addSavedAddress(e) {
-  e.preventDefault();
-  const city = (document.getElementById('addr-city')?.value || '').trim();
-  const branch = (document.getElementById('addr-branch')?.value || '').trim();
-  if (!city || !branch) {
-    showToast('Вкажіть місто та відділення доставки');
-    return;
-  }
-  state.savedAddresses.push({ city, branch });
-  persistDemoState();
-  renderApp();
-  showToast('Адресу доставки збережено');
-}
-
-function removeSavedAddress(idx) {
-  state.savedAddresses.splice(idx, 1);
-  persistDemoState();
-  renderApp();
-}
-
-function setAccountTab(tab) {
-  state.accountTab = tab;
-  renderApp();
 }
 
 function renderDesignSystemPage() {
@@ -4304,7 +4116,9 @@ function renderApp() {
       mountTurnstile('partner-turnstile');
       break;
     case 'account':
-      root.innerHTML = renderAccountPage();
+      return;
+    case 'wishlist':
+      root.innerHTML = renderWishlistPage();
       break;
     case 'design-system':
       root.innerHTML = renderDesignSystemPage();
@@ -4331,9 +4145,6 @@ function applyInitialRoute() {
   }
   if (initial.category) {
     state.catalog.category = CATEGORIES.some(category => category.id === initial.category) ? initial.category : 'all';
-  }
-  if (initial.tab) {
-    state.accountTab = initial.tab;
   }
   syncNavHighlight(state.currentPage);
 }
