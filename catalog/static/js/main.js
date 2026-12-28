@@ -2522,6 +2522,67 @@ function renderCatalogPromoBarInner({ category, promoCampaign, activePromoObj })
   `;
 }
 
+const CATALOG_PAGE_SIZE = 24;
+
+function renderCatalogPagination(totalItems, currentPage, totalPages) {
+  if (totalPages <= 1) return '';
+  const start = (currentPage - 1) * CATALOG_PAGE_SIZE + 1;
+  const end = Math.min(currentPage * CATALOG_PAGE_SIZE, totalItems);
+
+  const pages = [];
+  for (let p = 1; p <= totalPages; p++) {
+    if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+      pages.push(p);
+    } else if (pages[pages.length - 1] !== '...') {
+      pages.push('...');
+    }
+  }
+
+  return `
+    <nav aria-label="Навігація сторінками каталогу" class="mt-10 pt-6 border-t border-charcoal/12 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-xs text-olive">Показано ${start}-${end} із ${totalItems} товарів</p>
+      <div class="flex flex-wrap items-center justify-center gap-1.5">
+        <button
+          type="button"
+          onclick="setCatalogPage(${currentPage - 1})"
+          ${currentPage <= 1 ? 'disabled' : ''}
+          aria-label="Попередня сторінка"
+          class="min-w-[44px] min-h-[44px] px-3 rounded-[4px] border border-charcoal/15 bg-ivory text-xs font-bold text-charcoal transition ${currentPage <= 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-burgundy hover:text-burgundy'}"
+        >←</button>
+        ${pages.map(p => p === '...'
+          ? `<span class="px-2 text-xs text-olive select-none">…</span>`
+          : `<button
+              type="button"
+              onclick="setCatalogPage(${p})"
+              aria-current="${p === currentPage ? 'page' : 'false'}"
+              class="min-w-[44px] min-h-[44px] px-3 rounded-[4px] text-xs font-bold transition ${p === currentPage ? 'bg-burgundy text-ivory' : 'bg-paper-sand text-charcoal hover:bg-burgundy-soft hover:text-burgundy'}"
+            >${p}</button>`
+        ).join('')}
+        <button
+          type="button"
+          onclick="setCatalogPage(${currentPage + 1})"
+          ${currentPage >= totalPages ? 'disabled' : ''}
+          aria-label="Наступна сторінка"
+          class="min-w-[44px] min-h-[44px] px-3 rounded-[4px] border border-charcoal/15 bg-ivory text-xs font-bold text-charcoal transition ${currentPage >= totalPages ? 'opacity-40 cursor-not-allowed' : 'hover:border-burgundy hover:text-burgundy'}"
+        >→</button>
+      </div>
+    </nav>
+  `;
+}
+
+function setCatalogPage(pageNum) {
+  const data = getFilteredCatalogState();
+  const totalPages = Math.max(1, Math.ceil(data.filtered.length / CATALOG_PAGE_SIZE));
+  const next = Math.min(Math.max(1, Number(pageNum) || 1), totalPages);
+  if (next === (state.catalog.page || 1)) return;
+  state.catalog.page = next;
+  updateCatalogInPlace();
+  const anchor = document.getElementById('catalog-category-bar') || document.getElementById('catalog-header-meta');
+  if (anchor) {
+    anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 function renderCatalogResultsInner({ filtered, viewMode }) {
   if (filtered.length === 0) {
     return `
@@ -2541,10 +2602,16 @@ function renderCatalogResultsInner({ filtered, viewMode }) {
       </div>
     `;
   }
+  const totalPages = Math.max(1, Math.ceil(filtered.length / CATALOG_PAGE_SIZE));
+  const currentPage = Math.min(Math.max(1, state.catalog.page || 1), totalPages);
+  state.catalog.page = currentPage;
+  const pageItems = filtered.slice((currentPage - 1) * CATALOG_PAGE_SIZE, currentPage * CATALOG_PAGE_SIZE);
+
   return `
     <div class="${viewMode === 'grid' ? 'grid grid-cols-2 lg:grid-cols-4 gap-x-3.5 sm:gap-x-5 gap-y-6 sm:gap-y-8' : 'border-t border-charcoal/15'}">
-      ${filtered.map(p => renderProductCard(p, viewMode)).join('')}
+      ${pageItems.map(p => renderProductCard(p, viewMode)).join('')}
     </div>
+    ${renderCatalogPagination(filtered.length, currentPage, totalPages)}
   `;
 }
 
@@ -2688,11 +2755,13 @@ function navigateToQualitySection() {
 function setCatalogCategory(catId) {
   state.catalog.category = catId;
   if (catId !== 'promo') state.catalog.promoCampaign = 'all';
+  state.catalog.page = 1;
   updateCatalogInPlace();
 }
 
 function setCatalogFilter(key, val) {
   state.catalog[key] = val;
+  if (key !== 'viewMode') state.catalog.page = 1;
   updateCatalogInPlace();
 }
 
@@ -2701,6 +2770,7 @@ function resetCatalogFilters() {
   state.catalog.category = 'all';
   state.catalog.promoCampaign = 'all';
   state.catalog.purpose = 'all';
+  state.catalog.page = 1;
   const searchInput = document.getElementById('catalog-search-input');
   const purposeSelect = document.getElementById('catalog-purpose-select');
   if (searchInput) searchInput.value = '';
