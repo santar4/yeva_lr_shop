@@ -98,7 +98,6 @@ const EVA_CONTACTS = {
 
 const privacyPolicyUrl = document.getElementById('footer-privacy-link').getAttribute('href');
 
-const AVAILABILITY_NOTE = 'Наявність уточнюється під час оформлення замовлення';
 const PRICE_PENDING_LABEL = 'Уточнюється';
 
 const CLIENT_REVIEWS = [
@@ -1741,7 +1740,6 @@ function openQuickView(productId) {
         <p class="text-sm text-olive leading-relaxed">${escapeHtml(p.shortDesc)}</p>
         <div class="p-3.5 rounded-xl bg-parchment/80 border border-hairline space-y-1">
           <p class="text-sm font-semibold text-charcoal">${formatProductPrice(p)}</p>
-          <p class="text-[11px] text-olive">${AVAILABILITY_NOTE}</p>
         </div>
         <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
           <button onclick="addToCart(${inlineArgument(p.id)}, 1, this)" class="flex-1 py-3.5 px-5 rounded-xl bg-burgundy text-ivory text-xs font-medium hover:bg-burgundy-hover transition">
@@ -2593,9 +2591,6 @@ function renderProductPage() {
                 <p class="text-lg sm:text-xl font-semibold text-charcoal mt-0.5">${formatProductPrice(product)}</p>
                 ${product.promoGift ? `<p class="mt-2 text-sm text-charcoal"><strong>Подарунок:</strong> ${escapeHtml(product.promoGift)}</p>` : ''}
               </div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sand text-charcoal text-xs font-medium">
-                ${AVAILABILITY_NOTE}
-              </span>
             </div>
 
             <p class="text-sm sm:text-base text-olive leading-relaxed">${escapeHtml(product.shortDesc)}</p>
