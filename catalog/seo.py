@@ -9,7 +9,7 @@ from .services.pricing import product_price
 from .templatetags.cloudinary_extras import cld
 
 DEFAULT_OG_IMAGE = cld(
-    'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/backgrounds/hero-botanical-aloe.webp',
+    'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/backgrounds/hero-botanical-aloe.webp',
     1200,
 )
 

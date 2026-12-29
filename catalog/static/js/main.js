@@ -10,7 +10,7 @@ function cldUrl(url, width = 900, mode = 'default') {
   const normalized = String(url).replace(/^http:\/\//i, 'https://');
   const marker = '/upload/';
   if (!normalized.includes(marker)) return normalized;
-  const cleanUrl = normalized.replace(/\/upload\/(?:[a-z]{1,3}_[^/]+)(?:,[a-z]{1,3}_[^/]+)*\//, marker);
+  const cleanUrl = normalized.replace(/\/upload\/(?:(?!eva_)[a-z]{1,3}_[^/]+)(?:,[a-z]{1,3}_[^/]+)*\//, marker);
   let transform = `f_auto,q_auto:good,c_limit,w_${width}`;
   if (mode === 'bg') {
     transform = `f_auto,q_auto:eco,c_limit,w_${width}`;
@@ -32,7 +32,7 @@ function cldVideoUrl(url, width = 640) {
   const normalized = String(url).replace(/^http:\/\//i, 'https://');
   const marker = '/upload/';
   if (!normalized.includes(marker)) return normalized;
-  const cleanUrl = normalized.replace(/\/upload\/(?:[a-z]{1,3}_[^/]+)(?:,[a-z]{1,3}_[^/]+)*\//, marker);
+  const cleanUrl = normalized.replace(/\/upload\/(?:(?!eva_)[a-z]{1,3}_[^/]+)(?:,[a-z]{1,3}_[^/]+)*\//, marker);
   return cleanUrl.replace(marker, `${marker}f_auto,q_auto:good,ac_none,c_limit,w_${width}/`);
 }
 
@@ -57,20 +57,20 @@ function stopCardVideo(container) {
 }
 
 const CLD_ASSETS = {
-  evaHero: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/brand/eva-portrait-hero.webp',
-  evaAbout: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/brand/eva-portrait-about.webp',
-  heroAloeBg: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/backgrounds/hero-botanical-aloe.webp',
-  businessMeeting: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/backgrounds/lr-business-meeting.webp',
-  mindMasterGold: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/backgrounds/lr-mind-master-gold.webp',
-  superOmegaTulips: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/backgrounds/lr-super-omega-tulips.webp',
-  aloeDrinkingGel: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/backgrounds/lr-aloe-vera-drinking-gel.webp',
-  aloeViaSpecialCare: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-aloe-via-special-care.webp',
-  aloeViaChristmasBox: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-aloe-via-christmas-box.webp',
-  zeitgardRacineQ10: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-zeitgard-racine-q10.webp',
-  beautyElixir5in1: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-5in1-beauty-elixir.webp',
-  figuActive: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-figu-active.webp',
-  proBalance: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-lifetakt-pro-balance.webp',
-  superOmegaRoses: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-super-omega-roses.webp'
+  evaHero: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/brand/eva-portrait-hero.webp',
+  evaAbout: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/brand/eva-portrait-about.webp',
+  heroAloeBg: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/backgrounds/hero-botanical-aloe.webp',
+  businessMeeting: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/backgrounds/lr-business-meeting.webp',
+  mindMasterGold: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/backgrounds/lr-mind-master-gold.webp',
+  superOmegaTulips: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/backgrounds/lr-super-omega-tulips.webp',
+  aloeDrinkingGel: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/backgrounds/lr-aloe-vera-drinking-gel.webp',
+  aloeViaSpecialCare: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/products/lr-aloe-via-special-care.webp',
+  aloeViaChristmasBox: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/products/lr-aloe-via-christmas-box.webp',
+  zeitgardRacineQ10: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/products/lr-zeitgard-racine-q10.webp',
+  beautyElixir5in1: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/products/lr-5in1-beauty-elixir.webp',
+  figuActive: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/products/lr-figu-active.webp',
+  proBalance: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/products/lr-lifetakt-pro-balance.webp',
+  superOmegaRoses: 'https://res.cloudinary.com/zuwcpcd7/image/upload/v1/eva_lr_shop/products/lr-super-omega-roses.webp'
 };
 
 const EVA_CONTACTS = {
