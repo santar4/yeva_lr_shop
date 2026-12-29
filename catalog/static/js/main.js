@@ -27,13 +27,13 @@ function cldSrcset(url, widths = [400, 700, 1000], mode = 'default') {
   return widths.map(w => `${cldUrl(url, w, mode)} ${w}w`).join(', ');
 }
 
-function cldVideoUrl(url, width = 480) {
+function cldVideoUrl(url, width = 640) {
   if (!url) return '';
   const normalized = String(url).replace(/^http:\/\//i, 'https://');
   const marker = '/upload/';
   if (!normalized.includes(marker)) return normalized;
   const cleanUrl = normalized.replace(/\/upload\/(?:[a-z]{1,3}_[^/]+)(?:,[a-z]{1,3}_[^/]+)*\//, marker);
-  return cleanUrl.replace(marker, `${marker}f_auto,q_auto:eco,ac_none,c_limit,w_${width}/`);
+  return cleanUrl.replace(marker, `${marker}f_auto,q_auto:good,ac_none,c_limit,w_${width}/`);
 }
 
 function playCardVideo(container) {
@@ -219,7 +219,7 @@ function hydrateCatalogFromDb() {
     DB_DATA.products.forEach(p => PRODUCTS.push({
       ...p,
       imageUrl: cldUrl(p.imageUrl, 900),
-      videoUrl: p.videoUrl ? cldVideoUrl(p.videoUrl, 480) : '',
+      videoUrl: p.videoUrl ? cldVideoUrl(p.videoUrl, 640) : '',
       gallery: (Array.isArray(p.gallery) ? p.gallery : []).map(u => cldUrl(u, 1100))
     }));
   }
