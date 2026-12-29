@@ -57,20 +57,20 @@ function stopCardVideo(container) {
 }
 
 const CLD_ASSETS = {
-  evaHero: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703796/eva_lr_shop/brand/eva-portrait-hero.webp',
-  evaAbout: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703797/eva_lr_shop/brand/eva-portrait-about.webp',
-  heroAloeBg: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703798/eva_lr_shop/backgrounds/hero-botanical-aloe.webp',
-  businessMeeting: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703799/eva_lr_shop/backgrounds/lr-business-meeting.webp',
-  mindMasterGold: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703800/eva_lr_shop/backgrounds/lr-mind-master-gold.webp',
-  superOmegaTulips: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703800/eva_lr_shop/backgrounds/lr-super-omega-tulips.webp',
-  aloeDrinkingGel: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703801/eva_lr_shop/backgrounds/lr-aloe-vera-drinking-gel.webp',
-  aloeViaSpecialCare: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703798/eva_lr_shop/products/lr-aloe-via-special-care.webp',
-  aloeViaChristmasBox: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703802/eva_lr_shop/products/lr-aloe-via-christmas-box.webp',
-  zeitgardRacineQ10: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703802/eva_lr_shop/products/lr-zeitgard-racine-q10.webp',
-  beautyElixir5in1: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703803/eva_lr_shop/products/lr-5in1-beauty-elixir.webp',
-  figuActive: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703804/eva_lr_shop/products/lr-figu-active.webp',
-  proBalance: 'https://res.cloudinary.com/delonpzna/image/upload/v1797703804/eva_lr_shop/products/lr-lifetakt-pro-balance.webp',
-  superOmegaRoses: 'https://res.cloudinary.com/delonpzna/image/upload/v1797946093/eva_lr_shop/products/lr-super-omega-roses.webp'
+  evaHero: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/brand/eva-portrait-hero.webp',
+  evaAbout: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/brand/eva-portrait-about.webp',
+  heroAloeBg: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/backgrounds/hero-botanical-aloe.webp',
+  businessMeeting: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/backgrounds/lr-business-meeting.webp',
+  mindMasterGold: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/backgrounds/lr-mind-master-gold.webp',
+  superOmegaTulips: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/backgrounds/lr-super-omega-tulips.webp',
+  aloeDrinkingGel: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/backgrounds/lr-aloe-vera-drinking-gel.webp',
+  aloeViaSpecialCare: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-aloe-via-special-care.webp',
+  aloeViaChristmasBox: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-aloe-via-christmas-box.webp',
+  zeitgardRacineQ10: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-zeitgard-racine-q10.webp',
+  beautyElixir5in1: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-5in1-beauty-elixir.webp',
+  figuActive: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-figu-active.webp',
+  proBalance: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-lifetakt-pro-balance.webp',
+  superOmegaRoses: 'https://res.cloudinary.com/zuwcpcd7/image/upload/eva_lr_shop/products/lr-super-omega-roses.webp'
 };
 
 const EVA_CONTACTS = {
