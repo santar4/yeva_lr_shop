@@ -1,31 +1,45 @@
-<section class="space-y-2">
+<section class="space-y-3" id="who-processes">
   <h2 class="font-display text-2xl">Хто обробляє дані</h2>
-  <p>Звернення опрацьовує {{ OWNER_FULL_NAME }}. Відомості та доступні контакти для звернень наведено на сторінці <a href="{% url 'legal_seller' %}" class="text-burgundy underline">«Інформація про продавця»</a>.</p>
+  <p>Звернення опрацьовує {{ OWNER_FULL_NAME }}. Відомості та доступні контакти для звернень наведено на сторінці <a href="{% url 'legal_seller' %}" class="text-burgundy underline underline-offset-4 hover:text-charcoal transition">«Інформація про продавця»</a>.</p>
 </section>
-<section class="space-y-2">
+
+<section class="space-y-3" id="what-data">
   <h2 class="font-display text-2xl">Які дані використовуємо і для чого</h2>
-  <p>Для відповіді на запит обробляємо ім’я, обраний канал і контакт, тему та зміст звернення. Для замовлень додатково використовуємо дані отримувача, доставки й обраних товарів. Для входу та роботи кабінету використовуємо дані облікового запису та сесію. Відгук, указане ім’я, назва товару й оцінка можуть бути оприлюднені за вашою згодою після модерації.</p>
+  <ul class="legal-list">
+    <li>Для відповіді на запит обробляємо ім’я, обраний канал і контакт, тему та зміст звернення.</li>
+    <li>Для замовлень додатково використовуємо дані отримувача, доставки й обраних товарів.</li>
+    <li>Для входу та роботи кабінету використовуємо дані облікового запису та сесію.</li>
+    <li>Відгук, указане ім’я, назва товару й оцінка можуть бути оприлюднені за вашою згодою після модерації.</li>
+  </ul>
   <p>Сайт використовує технічні дані для безпеки та захисту від спаму. У браузері можуть зберігатися службові файли cookie для сесії й захисту форм, а також локальні дані кошика й обраного.</p>
 </section>
-<section class="space-y-2">
+
+<section class="space-y-3" id="external-services">
   <h2 class="font-display text-2xl">Зовнішні сервіси</h2>
-  <p>Якщо налаштовано сповіщення, Telegram доставляє їх адміністратору сайту. У сповіщення може входити інформація із запиту, замовлення або відгуку. Якщо для форми ввімкнено перевірку Cloudflare Turnstile, Cloudflare обробляє технічні дані для захисту від спаму. Зображення та шрифти можуть завантажуватися з Cloudinary і Google Fonts. Для підказок про відділення або поштомати сервісу Нової пошти надсилається пошуковий запит.</p>
+  <ul class="legal-list">
+    <li>Якщо налаштовано сповіщення, Telegram доставляє їх адміністратору сайту. У сповіщення може входити інформація із запиту, замовлення або відгуку.</li>
+    <li>Якщо для форми ввімкнено перевірку Cloudflare Turnstile, Cloudflare обробляє технічні дані для захисту від спаму.</li>
+    <li>Зображення та шрифти можуть завантажуватися з Cloudinary і Google Fonts.</li>
+    <li>Для підказок про відділення або поштомати сервісу Нової пошти надсилається пошуковий запит.</li>
+  </ul>
   <p>Для виконання погодженого замовлення потрібні дані одержувача можуть передаватися учасникам його оформлення й доставки. Для відповіді через Instagram або Telegram використовується обраний вами сервіс.</p>
 </section>
-<section class="space-y-2">
+
+<section class="space-y-3" id="retention-rights">
   <h2 class="font-display text-2xl">Зберігання даних і ваші права</h2>
-  <p>Строк зберігання залежить від мети обробки та вимог законодавства. Ви можете запитати доступ до даних, їх виправлення або видалення, відкликати згоду й звернутися щодо обробки за контактами, наведеними вище. <a href="https://zakon.rada.gov.ua/laws/show/2297-17#Text" class="text-burgundy underline">Закон України «Про захист персональних даних»</a>.</p>
+  <p>Строк зберігання залежить від мети обробки та вимог законодавства. Ви можете запитати доступ до даних, їх виправлення або видалення, відкликати згоду й звернутися щодо обробки за контактами, наведеними вище. <a href="https://zakon.rada.gov.ua/laws/show/2297-17#Text" class="text-burgundy underline underline-offset-4 hover:text-charcoal transition">Закон України «Про захист персональних даних»</a>.</p>
 </section>
+
 {% if ANALYTICS_AVAILABLE %}
-<section class="space-y-2" id="analytics">
+<section class="space-y-3" id="analytics">
   <h2 class="font-display text-2xl">Додаткова аналітика</h2>
   <p>За вашою згодою {% if ANALYTICS_GOOGLE %}Google Analytics{% endif %}{% if ANALYTICS_GOOGLE and ANALYTICS_META %} і {% endif %}{% if ANALYTICS_META %}Meta Pixel{% endif %} можуть обробляти відомості про перегляд загальнодоступних сторінок та технічні дані браузера. Аналітика за замовчуванням вимкнена. Змінити вибір можна в цьому розділі.</p>
   <form method="post" action="{% url 'analytics_preference' %}">
     {% csrf_token %}
     {% if ANALYTICS_ALLOWED %}
-    <button type="submit" name="analytics" value="withdraw" class="min-h-[44px] px-4 py-2 rounded-lg border border-burgundy text-burgundy text-sm font-semibold">Відкликати згоду на аналітику</button>
+    <button type="submit" name="analytics" value="withdraw" class="min-h-[44px] px-4 py-2 rounded-lg border border-burgundy text-burgundy text-sm font-semibold hover:bg-burgundy hover:text-ivory transition">Відкликати згоду на аналітику</button>
     {% else %}
-    <button type="submit" name="analytics" value="allow" class="min-h-[44px] px-4 py-2 rounded-lg border border-burgundy text-burgundy text-sm font-semibold">Дозволити аналітику</button>
+    <button type="submit" name="analytics" value="allow" class="min-h-[44px] px-4 py-2 rounded-lg border border-burgundy text-burgundy text-sm font-semibold hover:bg-burgundy hover:text-ivory transition">Дозволити аналітику</button>
     {% endif %}
   </form>
 </section>

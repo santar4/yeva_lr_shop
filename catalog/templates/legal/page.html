@@ -2,11 +2,156 @@
 
 {% block content %}
 <div class="page-view bg-paper-ivory min-h-[75vh]">
-  <article class="max-w-[800px] mx-auto px-4 sm:px-8 pt-6 pb-16">
-    <h1 class="font-display text-3xl sm:text-4xl text-charcoal pb-5 mb-6 border-b border-hairline">{{ legal_title }}</h1>
-    <div class="space-y-5 text-sm sm:text-base text-charcoal leading-relaxed">
-      {% include legal_content %}
+  <!-- Compact warm top header aligned with main header container -->
+  <header class="bg-parchment/85 border-b border-hairline">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-11">
+      <nav aria-label="Хлібні крихти" class="flex flex-wrap items-center gap-2 text-xs font-semibold text-olive mb-3">
+        <a href="{% url 'home' %}" class="hover:text-burgundy transition">Головна</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-charcoal font-medium">{{ legal_title }}</span>
+      </nav>
+      <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] leading-tight text-charcoal">{{ legal_title }}</h1>
     </div>
-  </article>
+  </header>
+
+  <!-- Main content aligned with header container -->
+  <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-14 pb-28 sm:pb-24">
+    <!-- Mobile collapsible TOC (populated by JS when page has 2+ sections) -->
+    <details id="legal-toc-mobile" class="legal-toc-mobile hidden lg:hidden mb-8 rounded-xl border border-hairline bg-parchment/70">
+      <summary class="flex items-center justify-between px-4 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-charcoal cursor-pointer select-none">
+        <span>Зміст сторінки</span>
+        <svg class="legal-toc-chevron w-4 h-4 text-burgundy transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </summary>
+      <ol id="legal-toc-mobile-list" class="px-4 pb-4 pt-1 space-y-2 border-t border-hairline/70 text-sm"></ol>
+    </details>
+
+    <div id="legal-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+      <!-- Desktop sticky TOC (hidden automatically if page has < 2 sections) -->
+      <aside id="legal-toc-desktop" class="hidden lg:col-span-3 legal-toc-sticky" aria-label="Зміст сторінки">
+        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-olive mb-3">Зміст</p>
+        <ol id="legal-toc-desktop-list" class="space-y-1 border-l border-hairline"></ol>
+      </aside>
+
+      <!-- Editorial article body -->
+      <article id="legal-article" class="lg:col-span-9 legal-prose text-[15px] sm:text-base text-charcoal">
+        {% include legal_content %}
+
+        {% if legal_content != 'legal/seller.html' %}
+        <div class="mt-12 pt-8 border-t border-hairline">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 px-5 rounded-xl bg-parchment/70 border border-hairline">
+            <p class="text-sm text-olive">Реквізити та контакти для звернень</p>
+            <a href="{% url 'legal_seller' %}" class="text-sm font-semibold text-burgundy hover:text-charcoal underline underline-offset-4 transition shrink-0">
+              Інформація про продавця →
+            </a>
+          </div>
+        </div>
+        {% endif %}
+      </article>
+    </div>
+  </div>
 </div>
+
+<script>
+(function () {
+  var article = document.getElementById('legal-article');
+  if (!article) return;
+
+  var sections = Array.prototype.slice.call(article.querySelectorAll(':scope > section'));
+  var headings = sections
+    .map(function (sec, i) {
+      var h2 = sec.querySelector('h2');
+      if (!h2) return null;
+      if (!sec.id) sec.id = 'section-' + (i + 1);
+      sec.classList.add('legal-section');
+      var num = String(i + 1).padStart(2, '0');
+      var cleanTitle = h2.textContent.trim();
+      if (!h2.querySelector('.legal-section-num')) {
+        var badge = document.createElement('span');
+        badge.className = 'legal-section-num';
+        badge.textContent = num;
+        h2.insertBefore(badge, h2.firstChild);
+      }
+      return { id: sec.id, num: num, title: cleanTitle, el: sec };
+    })
+    .filter(Boolean);
+
+  if (headings.length < 2) return;
+
+  var desktopToc = document.getElementById('legal-toc-desktop');
+  var desktopList = document.getElementById('legal-toc-desktop-list');
+  var mobileToc = document.getElementById('legal-toc-mobile');
+  var mobileList = document.getElementById('legal-toc-mobile-list');
+
+  if (desktopToc && desktopList) {
+    desktopToc.classList.remove('hidden');
+    desktopToc.classList.add('hidden', 'lg:block');
+    desktopList.innerHTML = headings.map(function (h, idx) {
+      return (
+        '<li>' +
+          '<a href="#' + h.id + '" data-toc-link="' + h.id + '" class="legal-toc-link' + (idx === 0 ? ' is-active' : '') + '">' +
+            '<span class="legal-toc-num">' + h.num + '</span>' +
+            '<span>' + h.title + '</span>' +
+          '</a>' +
+        '</li>'
+      );
+    }).join('');
+  }
+
+  if (mobileToc && mobileList) {
+    mobileToc.classList.remove('hidden');
+    mobileList.innerHTML = headings.map(function (h) {
+      return (
+        '<li>' +
+          '<a href="#' + h.id + '" data-toc-mobile-link="' + h.id + '" class="flex items-baseline gap-2.5 py-1 text-charcoal hover:text-burgundy transition">' +
+            '<span class="text-xs font-bold text-burgundy tabular-nums">' + h.num + '</span>' +
+            '<span>' + h.title + '</span>' +
+          '</a>' +
+        '</li>'
+      );
+    }).join('');
+  }
+
+  function scrollToSection(id, e) {
+    var target = document.getElementById(id);
+    if (!target) return;
+    if (e) e.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+    if (mobileToc && mobileToc.open) mobileToc.open = false;
+  }
+
+  article.parentNode.addEventListener('click', function (e) {
+    var link = e.target.closest('[data-toc-link], [data-toc-mobile-link]');
+    if (!link) return;
+    var id = link.getAttribute('data-toc-link') || link.getAttribute('data-toc-mobile-link');
+    scrollToSection(id, e);
+  });
+
+  if (mobileToc) {
+    mobileToc.addEventListener('click', function (e) {
+      var link = e.target.closest('[data-toc-mobile-link]');
+      if (!link) return;
+      scrollToSection(link.getAttribute('data-toc-mobile-link'), e);
+    });
+  }
+
+  function setActive(id) {
+    var links = document.querySelectorAll('[data-toc-link]');
+    for (var i = 0; i < links.length; i++) {
+      links[i].classList.toggle('is-active', links[i].getAttribute('data-toc-link') === id);
+    }
+  }
+
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-18% 0px -65% 0px', threshold: 0 });
+    headings.forEach(function (h) { observer.observe(h.el); });
+  }
+})();
+</script>
 {% endblock %}

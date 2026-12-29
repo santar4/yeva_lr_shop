@@ -760,3 +760,115 @@ h1.font-display {
     max-height: calc(100vh - 220px);
   }
 }
+
+/* Legal pages editorial typography & sticky TOC */
+.legal-prose {
+  max-width: 72ch;
+  line-height: 1.68;
+}
+
+.legal-prose > p + p,
+.legal-prose > p + ul,
+.legal-prose > p + ol,
+.legal-prose > p + dl,
+.legal-prose > ul + p,
+.legal-prose > ol + p,
+.legal-prose > dl + p {
+  margin-top: 1rem;
+}
+
+.legal-section {
+  scroll-margin-top: 96px;
+}
+
+.legal-section + .legal-section {
+  margin-top: 2.25rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.legal-section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  color: var(--text-charcoal);
+  line-height: 1.25;
+}
+
+.legal-section-num {
+  font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent-burgundy);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.legal-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.75rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.legal-list li {
+  position: relative;
+  padding-left: 1.15rem;
+}
+
+.legal-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.66em;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: var(--accent-burgundy);
+}
+
+.legal-toc-mobile[open] .legal-toc-chevron {
+  transform: rotate(180deg);
+}
+
+.legal-toc-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.45rem 0.75rem 0.45rem 0.9rem;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-olive);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.legal-toc-link:hover {
+  color: var(--text-charcoal);
+}
+
+.legal-toc-link.is-active {
+  color: var(--accent-burgundy);
+  border-left-color: var(--accent-burgundy);
+  font-weight: 600;
+}
+
+.legal-toc-num {
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .legal-toc-sticky {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+  }
+}
