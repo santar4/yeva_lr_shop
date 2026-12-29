@@ -7,7 +7,7 @@ from django.core.cache import cache
 register = template.Library()
 
 MARKER = '/upload/'
-_HAS_TRANSFORM_RE = re.compile(r'/upload/(?:[a-z]{1,3}_[^/]+)(?:,[a-z]{1,3}_[^/]+)*/')
+_HAS_TRANSFORM_RE = re.compile(r'/upload/(?:(?!eva_)[a-z]{1,3}_[^/]+)(?:,[a-z]{1,3}_[^/]+)*/')
 
 
 def _normalize_https(url):
