@@ -497,14 +497,14 @@ h1.font-display {
   color: #D1B68E;
 }
 #main-header.header-scrolled {
-  background-color: transparent;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(17, 17, 16, 0.08);
-  box-shadow: none;
+  background-color: rgba(248, 245, 240, 0.96);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(17, 17, 16, 0.1);
+  box-shadow: 0 2px 12px rgba(23, 24, 21, 0.04);
 }
 #main-header.header-scrolled.header-over-dark {
-  background-color: transparent;
+  background-color: rgba(26, 22, 24, 0.94);
   border-bottom-color: rgba(255, 255, 255, 0.14);
 }
 #main-header.header-scrolled .header-top-strip {
@@ -762,6 +762,22 @@ h1.font-display {
 }
 
 /* Legal pages editorial typography & sticky TOC */
+.legal-body-wrap {
+  padding-top: 56px;
+  padding-bottom: 80px;
+}
+
+@media (max-width: 639px) {
+  .legal-body-wrap {
+    padding-top: 48px;
+    padding-bottom: 96px;
+  }
+}
+
+.legal-seller-callout {
+  margin-top: 48px;
+}
+
 .legal-prose {
   max-width: 72ch;
   line-height: 1.68;

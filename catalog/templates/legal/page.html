@@ -15,7 +15,7 @@
   </header>
 
   <!-- Main content aligned with header container -->
-  <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-14 pb-28 sm:pb-24">
+  <div class="legal-body-wrap max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
     <!-- Mobile collapsible TOC (populated by JS when page has 2+ sections) -->
     <details id="legal-toc-mobile" class="legal-toc-mobile hidden lg:hidden mb-8 rounded-xl border border-hairline bg-parchment/70">
       <summary class="flex items-center justify-between px-4 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-charcoal cursor-pointer select-none">
@@ -39,7 +39,7 @@
         {% include legal_content %}
 
         {% if legal_content != 'legal/seller.html' %}
-        <div class="mt-12 pt-8 border-t border-hairline">
+        <div class="legal-seller-callout">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 px-5 rounded-xl bg-parchment/70 border border-hairline">
             <p class="text-sm text-olive">Реквізити та контакти для звернень</p>
             <a href="{% url 'legal_seller' %}" class="text-sm font-semibold text-burgundy hover:text-charcoal underline underline-offset-4 transition shrink-0">
