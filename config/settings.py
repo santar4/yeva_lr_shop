@@ -222,7 +222,6 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '3600'))
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
-SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000/')
 
 # Публічні реквізити продавця, підтверджені власницею сайту.
 SELLER = {
