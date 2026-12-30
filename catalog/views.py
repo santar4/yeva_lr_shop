@@ -9,7 +9,7 @@ from django.utils.crypto import constant_time_compare, salted_hmac
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import ConsultationRequest, CustomerAddress, Product, Review
+from .models import Article, ConsultationRequest, CustomerAddress, Product, Review
 from .seo import build_seo_context
 from .services import novaposhta
 from .services.delivery import delivery_summary, parse_delivery
@@ -21,13 +21,13 @@ from .services.telegram import send_manager_notification
 logger = logging.getLogger(__name__)
 
 
-def _render_page(request, template_name, initial_page, extra=None, product=None):
+def _render_page(request, template_name, initial_page, extra=None, product=None, article=None):
     context = {
         'initial_page': initial_page,
         'selected_product_id': '',
         'initial_category': request.GET.get('category', ''),
         'initial_tab': request.GET.get('tab', ''),
-        'seo': build_seo_context(request, initial_page, product=product),
+        'seo': build_seo_context(request, initial_page, product=product, article=article),
     }
     if extra:
         context.update(extra)
@@ -52,6 +52,36 @@ def product_detail(request, slug):
         'product',
         extra={'selected_product_id': slug},
         product=product_obj,
+    )
+
+
+def article_detail(request, pk):
+    article_obj = get_object_or_404(
+        Article.objects.prefetch_related('related_products'),
+        pk=pk,
+        is_published=True,
+    )
+    img_url = ''
+    for field in (article_obj.cover_image, article_obj.image):
+        if field:
+            try:
+                img_url = str(field.url)
+                break
+            except Exception:
+                pass
+    related_products = [
+        p for p in article_obj.related_products.all() if p.is_active
+    ]
+    return _render_page(
+        request,
+        'article_detail.html',
+        'article',
+        extra={
+            'article': article_obj,
+            'article_image_url': img_url,
+            'article_related_products': related_products,
+        },
+        article=article_obj,
     )
 
 

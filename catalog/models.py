@@ -444,5 +444,8 @@ class Article(models.Model):
         verbose_name = 'Стаття (Нотатки Єви)'
         verbose_name_plural = 'Статті (Нотатки Єви)'
 
+    def get_absolute_url(self):
+        return reverse('article_detail', kwargs={'pk': self.pk})
+
     def __str__(self):
         return self.title

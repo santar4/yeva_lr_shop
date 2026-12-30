@@ -51,6 +51,10 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# Єдина настройка публічного домену для canonical, sitemap.xml, robots.txt та llms.txt
+# Приклад у Railway Variables: SITE_URL=https://yeva-lr.com.ua
+SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/')
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',

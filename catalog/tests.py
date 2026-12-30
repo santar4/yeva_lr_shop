@@ -537,3 +537,52 @@ class NovaPoshtaCheckoutTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(ConsultationRequest.objects.exists())
         notify.assert_not_called()
+
+
+class GeoAuditFixesTests(TestCase):
+    def test_llms_txt_and_articles_and_schema_and_site_url(self):
+        from django.test import override_settings
+
+        call_command('import_products')
+
+        # 1. llms.txt returns 200 plain text with real catalog facts
+        llms = self.client.get('/llms.txt')
+        self.assertEqual(llms.status_code, 200)
+        self.assertIn('text/plain', llms['Content-Type'])
+        llms_body = llms.content.decode()
+        self.assertIn('Магазин Єви Таран', llms_body)
+        self.assertIn('/notes/', llms_body)
+        self.assertIn('Не є лікарським засобом', llms_body.replace('не є лікарськими засобами', 'Не є лікарським засобом'))
+
+        # 2. Article detail page + Article JSON-LD + sitemap inclusion
+        from catalog.models import Article
+        art = Article.objects.filter(is_published=True).first()
+        self.assertIsNotNone(art)
+        art_resp = self.client.get(art.get_absolute_url())
+        self.assertEqual(art_resp.status_code, 200)
+        art_html = art_resp.content.decode()
+        self.assertIn('"@type": "Article"', art_html)
+        self.assertIn('"@type": "BreadcrumbList"', art_html)
+        self.assertNotIn('>Ваш кошик</h2>', art_html)
+
+        # 3. Home has WebSite + FAQPage, Product has Offer.seller + InStock + SSR suitableFor
+        home_html = self.client.get('/').content.decode()
+        self.assertIn('"@type": "WebSite"', home_html)
+        self.assertIn('"@type": "FAQPage"', home_html)
+        self.assertIn('brand-logo.svg', home_html)
+        self.assertNotIn('>Ваш кошик</h2>', home_html)
+
+        prod_html = self.client.get('/product/lr-80940/').content.decode()
+        self.assertIn('Вам підійде, якщо:', prod_html)
+        self.assertIn('https://schema.org/InStock', prod_html)
+        self.assertIn('"seller": {"@id":', prod_html)
+        self.assertIn('"@type": "BreadcrumbList"', prod_html)
+
+        # 4. SITE_URL overrides canonical, robots.txt, llms.txt, and sitemap.xml
+        with override_settings(SITE_URL='https://yeva-lr.com.ua'):
+            home_custom = self.client.get('/').content.decode()
+            self.assertIn('href="https://yeva-lr.com.ua/"', home_custom)
+            sm_custom = self.client.get('/sitemap.xml').content.decode()
+            self.assertIn('<loc>https://yeva-lr.com.ua/notes/', sm_custom)
+            robots_custom = self.client.get('/robots.txt').content.decode()
+            self.assertIn('Sitemap: https://yeva-lr.com.ua/sitemap.xml', robots_custom)

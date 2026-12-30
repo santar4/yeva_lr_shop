@@ -326,7 +326,7 @@ class Command(BaseCommand):
         # 3. Re-link Article #1 ("З чого почати знайомство з лінійкою Aloe Via") to the 3 SKU-backed Aloe Via products
         aloe_article = Article.objects.filter(title='З чого почати знайомство з лінійкою Aloe Via').first()
         if aloe_article:
-            aloe_prods = list(Product.objects.filter(sku__in=['20601', '20602', '20600'], is_active=True))
+            aloe_prods = list(Product.objects.filter(sku__in=['20602', '20600'], is_active=True))
             if aloe_prods:
                 aloe_article.related_products.set(aloe_prods)
 

@@ -14,6 +14,14 @@
       <p class="editorial-kicker text-burgundy">{{ product.series }}{% if product.sku %} · Артикул {{ product.sku }}{% endif %}</p>
       <h1 class="font-display text-3xl sm:text-4xl text-charcoal">{{ product.name }}</h1>
       <p class="text-olive">{{ product.shortDesc }}</p>
+      {% if product.suitableFor %}
+      <section class="space-y-1.5 pt-1">
+        <h2 class="font-display text-lg text-charcoal">Вам підійде, якщо:</h2>
+        <ul class="list-disc pl-5 space-y-1 text-sm text-charcoal">
+          {% for item in product.suitableFor %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+      </section>
+      {% endif %}
       {% include 'partials/_server_product_price.html' %}
       {% if product.promoGift %}<p>Подарунок: {{ product.promoGift }}</p>{% endif %}
       {% if product.isSupplement %}<p class="text-sm font-semibold">Не є лікарським засобом.</p>{% endif %}
