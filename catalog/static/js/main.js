@@ -2929,7 +2929,7 @@ function renderCheckoutPage() {
 
   return `
     <div class="page-view section-photo-bg scrim-light min-h-[75vh]" ${bgPhotoStyle('checkoutPage')}>
-      <div class="relative z-10 max-w-[1160px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
+      <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-14 pb-24">
         <div class="glass-card rounded-xl p-6 sm:p-8 mb-8 space-y-2">
           <p class="editorial-kicker text-burgundy">Особистий супровід Єви</p>
           <h1 class="font-display text-3xl sm:text-4xl text-charcoal">Оформлення замовлення</h1>
@@ -3215,7 +3215,7 @@ function renderAboutPage() {
         class="glass-photo-bg"
       />
       <div class="glass-photo-scrim" aria-hidden="true"></div>
-      <div class="relative z-10 max-w-[1160px] mx-auto px-4 sm:px-8 pb-16 pt-6 space-y-10">
+      <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pb-24 pt-6 space-y-10">
         <div class="glass-section-panel p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div class="lg:col-span-5">
             <div class="h-[360px] sm:h-[420px] w-full">
@@ -3504,7 +3504,7 @@ function renderPartnershipPage() {
 
   return `
     <div class="page-view section-photo-bg scrim-dark" ${bgPhotoStyle('partnershipPage')}>
-      <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-8 py-12 sm:py-16 space-y-12">
+      <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 pb-24 space-y-12">
         <div class="glass-dark text-ivory rounded-md p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-hidden">
           <div class="relative z-10 lg:col-span-8 space-y-5">
             <span class="inline-block px-3 py-1 rounded-full bg-ivory/15 text-champagne text-xs tracking-wider uppercase">Особиста консультація Єви</span>
@@ -3901,7 +3901,7 @@ function renderWishlistPage() {
   const savedProducts = PRODUCTS.filter(product => state.wishlist.includes(product.id));
   return `
     <section class="page-view bg-paper-ivory min-h-[75vh]">
-      <div class="max-w-[1160px] mx-auto px-4 sm:px-8 pt-6 pb-16 space-y-5">
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-24 space-y-5">
         <h1 class="font-display text-3xl sm:text-4xl text-charcoal">Обрані товари</h1>
         ${savedProducts.length ? `
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">

@@ -1,7 +1,14 @@
-<p>Відправлення форми передає запит Єві Таран. Під час оформлення Єва повідомляє, хто виконує замовлення, наявність товарів, остаточну вартість, умови оплати та доставки. Перед оплатою перевірте ці умови в підтвердженні замовлення.</p>
-<p>Порядок доставки, оплати, повернення та обробки даних описано на відповідних сторінках.</p>
-<ul class="list-disc pl-5 space-y-2">
-  <li><a href="{% url 'legal_delivery' %}" class="text-burgundy underline">Доставка й оплата</a></li>
-  <li><a href="{% url 'legal_returns' %}" class="text-burgundy underline">Повернення та обмін</a></li>
-  <li><a href="{% url 'legal_privacy' %}" class="text-burgundy underline">Політика конфіденційності</a></li>
-</ul>
+<section class="space-y-3" id="terms-order">
+  <h2 class="font-display text-2xl">Подання та підтвердження замовлення</h2>
+  <p>Відправлення форми передає запит Єві Таран. Під час оформлення Єва повідомляє, хто виконує замовлення, наявність товарів, остаточну вартість, умови оплати та доставки. Перед оплатою перевірте ці умови в підтвердженні замовлення.</p>
+</section>
+
+<section class="space-y-3" id="terms-docs">
+  <h2 class="font-display text-2xl">Пов’язані умови та документи</h2>
+  <p>Порядок доставки, оплати, повернення та обробки даних описано на відповідних сторінках.</p>
+  <ul class="legal-list">
+    <li><a href="{% url 'legal_delivery' %}" class="text-burgundy underline underline-offset-4 hover:text-charcoal transition">Доставка й оплата</a></li>
+    <li><a href="{% url 'legal_returns' %}" class="text-burgundy underline underline-offset-4 hover:text-charcoal transition">Повернення та обмін</a></li>
+    <li><a href="{% url 'legal_privacy' %}" class="text-burgundy underline underline-offset-4 hover:text-charcoal transition">Політика конфіденційності</a></li>
+  </ul>
+</section>

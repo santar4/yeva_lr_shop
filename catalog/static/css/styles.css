@@ -888,3 +888,33 @@ h1.font-display {
     align-self: start;
   }
 }
+
+/* Account form inputs */
+.account-form input[type="text"],
+.account-form input[type="password"],
+.account-form input[type="email"],
+.account-form input[type="tel"],
+.account-form select,
+.account-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-ivory);
+  color: var(--text-charcoal);
+  font-size: 0.9375rem;
+}
+
+.account-form input:focus,
+.account-form select:focus,
+.account-form textarea:focus {
+  outline: none;
+  border-color: var(--accent-burgundy);
+}
+
+.account-form ul.errorlist {
+  color: var(--error-terracotta);
+  font-size: 0.8125rem;
+  margin-top: 0.25rem;
+}
