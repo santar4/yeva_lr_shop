@@ -317,16 +317,14 @@ class Command(BaseCommand):
 
         _add_verified_photos()
 
-        # 2. Permanently delete all hidden/inactive products or SKUs removed from products.csv
-        deleted_count, _ = Product.objects.filter(is_active=False).delete()
+        # 2. Keep is_active=False rows in DB (preserving uploaded photos), only hide SKUs absent from products.csv
         if imported_skus:
-            extra_deleted, _ = Product.objects.exclude(sku__in=imported_skus).delete()
-            deleted_count += extra_deleted
+            Product.objects.exclude(sku__in=imported_skus).update(is_active=False)
 
         # 3. Re-link Article #1 ("З чого почати знайомство з лінійкою Aloe Via") to the 3 SKU-backed Aloe Via products
         aloe_article = Article.objects.filter(title='З чого почати знайомство з лінійкою Aloe Via').first()
         if aloe_article:
-            aloe_prods = list(Product.objects.filter(sku__in=['20602', '20600'], is_active=True))
+            aloe_prods = list(Product.objects.filter(sku__in=['20601', '20602', '20600'], is_active=True))
             if aloe_prods:
                 aloe_article.related_products.set(aloe_prods)
 
@@ -334,6 +332,6 @@ class Command(BaseCommand):
             self.style.SUCCESS(
                 f'Імпорт завершено: створено={created_count}, оновлено={updated_count}, '
                 f'опубліковано={published_count}, приховано_для_перевірки={review_count}, '
-                f'приховано_старих_групових={hidden_legacy}, видалено_прихованих={deleted_count}.'
+                f'приховано_старих_групових={hidden_legacy}.'
             )
         )

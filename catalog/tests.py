@@ -223,10 +223,10 @@ class ImportProductsTests(TestCase):
         call_command('seed_catalog')
         call_command('import_products')
         first_count = Product.objects.filter(is_active=True).count()
-        self.assertEqual(first_count, 135)
-        # Legacy group cards deleted from DB
-        self.assertFalse(Product.objects.filter(slug='lr-aloe-via-special-care').exists())
-        self.assertFalse(Product.objects.filter(slug='lr-lifetakt-beauty-elixir').exists())
+        self.assertEqual(first_count, 118)
+        # Legacy group cards hidden from storefront
+        self.assertFalse(Product.objects.get(slug='lr-aloe-via-special-care').is_active)
+        self.assertFalse(Product.objects.get(slug='lr-lifetakt-beauty-elixir').is_active)
         response = self.client.get(reverse('product_detail', kwargs={'slug': 'lr-aloe-via-special-care'}))
         self.assertEqual(response.status_code, 404)
 
@@ -271,7 +271,8 @@ class ImportProductsTests(TestCase):
         self.assertEqual(kit.description, original_description)
         self.assertIn('Aloe Vera Fermented', kit.short_description)
         self.assertEqual(ProductImage.objects.filter(product=kit).count(), 2)
-        self.assertFalse(Product.objects.filter(sku='20601').exists())
+        self.assertTrue(Product.objects.get(sku='20601').is_active)
+        self.assertFalse(Product.objects.get(sku='27091').is_active)
 
     def test_import_archives_perfume_and_hides_it_from_storefront(self):
         from catalog.services.catalog_data import build_catalog_payload
@@ -284,7 +285,7 @@ class ImportProductsTests(TestCase):
         self.assertFalse(Category.objects.get(pk=category.pk).is_active)
         self.assertTrue(Product.objects.get(sku='20630').is_active)
         data = build_catalog_payload()
-        self.assertEqual(len(data['products']), 135)
+        self.assertEqual(len(data['products']), 118)
         self.assertNotIn('perfumes', {category['id'] for category in data['categories']})
         for sku in skus:
             self.assertEqual(self.client.get(reverse('product_detail', args=[f'lr-{sku}'])).status_code, 404)
@@ -318,14 +319,13 @@ class ImportProductsTests(TestCase):
                 self.assertTrue(product['warnings'])
 
     def test_import_publishes_only_verified_cards(self):
-        skus = ('20601', '20670', '20679', '20689')
+        hidden_dec = ('27091', '27183', '28172', '71024')
         call_command('import_products')
-        self.assertEqual(Product.objects.filter(sku__in=skus).count(), 0)
-        self.assertEqual(Product.objects.filter(is_active=False).count(), 0)
+        self.assertEqual(Product.objects.filter(sku__in=hidden_dec, is_active=False).count(), len(hidden_dec))
         verified = Product.objects.filter(
-            sku__in=('80950', '28317', '28319'), is_active=True, needs_review=False,
+            sku__in=('80950', '28317', '28319', '20601', '81182', '20783'), is_active=True, needs_review=False,
         )
-        self.assertEqual(verified.count(), 3)
+        self.assertEqual(verified.count(), 6)
         red = verified.get(sku='80950')
         self.assertTrue(red.ingredients.startswith('сік червоного винограду'))
         self.assertIn('80 мл', red.daily_dose)
@@ -411,7 +411,7 @@ class CartPricingTests(TestCase):
         for item in (
             {'productId': 'lr-80945', 'qty': -1},
             {'productId': 'lr-80945', 'qty': True},
-            {'productId': 'lr-20601', 'qty': 1},
+            {'productId': 'lr-27091', 'qty': 1},
         ):
             with self.subTest(item=item):
                 response = self.client.post(
