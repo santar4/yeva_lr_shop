@@ -223,7 +223,7 @@ class ImportProductsTests(TestCase):
         call_command('seed_catalog')
         call_command('import_products')
         first_count = Product.objects.filter(is_active=True).count()
-        self.assertEqual(first_count, 118)
+        self.assertEqual(first_count, 104)
         # Legacy group cards hidden from storefront
         self.assertFalse(Product.objects.get(slug='lr-aloe-via-special-care').is_active)
         self.assertFalse(Product.objects.get(slug='lr-lifetakt-beauty-elixir').is_active)
@@ -285,7 +285,7 @@ class ImportProductsTests(TestCase):
         self.assertFalse(Category.objects.get(pk=category.pk).is_active)
         self.assertTrue(Product.objects.get(sku='20630').is_active)
         data = build_catalog_payload()
-        self.assertEqual(len(data['products']), 118)
+        self.assertEqual(len(data['products']), 104)
         self.assertNotIn('perfumes', {category['id'] for category in data['categories']})
         for sku in skus:
             self.assertEqual(self.client.get(reverse('product_detail', args=[f'lr-{sku}'])).status_code, 404)
@@ -295,27 +295,25 @@ class ImportProductsTests(TestCase):
         }, content_type='application/json')
         self.assertEqual(quote.json()['unavailable'], ['lr-30706'])
 
-    def test_gold_bundle_promotion_ends_after_december_31(self):
+    def test_january_bundle_promotion_ends_after_january_31(self):
         from datetime import date
         from unittest.mock import patch
 
         from catalog.services.catalog_data import build_catalog_payload
 
         call_command('import_products')
-        for day, price, old_price, gift, badge, ends_at in (
-            (date(2026, 12, 31), '3 595 грн', '4 015 грн', 'Mind Master Extreme', 'Акція', '31.12.2026'),
-            (date(2027, 1, 1), '4 015 грн', None, '', '', ''),
+        for day, price, old_price, badge, ends_at in (
+            (date(2027, 1, 31), '2 855 грн', '3 810 грн', 'Акція', '31.01.2027'),
+            (date(2027, 2, 1), '3 810 грн', None, '', ''),
         ):
             with self.subTest(day=day), patch('catalog.services.catalog_data.timezone.localdate', return_value=day):
-                product = next(p for p in build_catalog_payload()['products'] if p['sku'] == '80945')
+                product = next(p for p in build_catalog_payload()['products'] if p['sku'] == '81182')
                 self.assertEqual(product['price'], price)
                 self.assertEqual(product['oldPrice'], old_price)
-                self.assertEqual(product['promoGift'], gift)
                 self.assertEqual(product['badge'], badge)
                 self.assertEqual(product['promoEndsAt'], ends_at)
                 self.assertEqual(product['hasPromo'], bool(badge))
                 self.assertNotIn(product['shortDesc'], product['description'])
-                self.assertNotIn('Mind Master Extreme', product['description'])
                 self.assertTrue(product['warnings'])
 
     def test_import_publishes_only_verified_cards(self):
@@ -323,7 +321,7 @@ class ImportProductsTests(TestCase):
         call_command('import_products')
         self.assertEqual(Product.objects.filter(sku__in=hidden_dec, is_active=False).count(), len(hidden_dec))
         verified = Product.objects.filter(
-            sku__in=('80950', '28317', '28319', '20601', '81182', '20783'), is_active=True, needs_review=False,
+            sku__in=('80950', '28317', '20689', '20601', '81261', '97911'), is_active=True, needs_review=False,
         )
         self.assertEqual(verified.count(), 6)
         red = verified.get(sku='80950')
@@ -333,10 +331,10 @@ class ImportProductsTests(TestCase):
         day_cream = verified.get(sku='28317')
         self.assertIn('екстракт кісточок обліпихи', day_cream.ingredients)
         self.assertIn('щоранку', day_cream.usage)
-        eye_cream = verified.get(sku='28319')
-        self.assertIn('екстракт квітів жасмину самбак', eye_cream.ingredients)
-        self.assertIn('діамантовий порошок', eye_cream.ingredients)
-        self.assertNotIn('олія насіння фісташки', eye_cream.ingredients)
+        mask = verified.get(sku='20689')
+        self.assertIn('Aloe Barbadensis Leaf Juice', mask.ingredients)
+        self.assertIn('Rosa Canina Fruit Extract', mask.ingredients)
+        self.assertFalse(Product.objects.get(sku='28319').is_active)
 
 
 @override_settings(TURNSTILE_SECRET_KEY='', TELEGRAM_BOT_TOKEN='', TELEGRAM_MANAGER_CHAT_ID='')
@@ -356,22 +354,20 @@ class CartPricingTests(TestCase):
         from datetime import datetime, timezone
         from unittest.mock import patch
 
-        items = [{'productId': 'lr-80945', 'qty': 1}]
-        with patch('catalog.services.pricing.timezone.now', return_value=datetime(2026, 12, 31, 20, tzinfo=timezone.utc)):
+        items = [{'productId': 'lr-81182', 'qty': 1}]
+        with patch('catalog.services.pricing.timezone.now', return_value=datetime(2027, 1, 31, 20, tzinfo=timezone.utc)):
             quote = self.quote(*items)
-            self.assertEqual((quote['total'], quote['savings'], quote['units']), ('3 595 грн', '420 грн', 1))
-            self.assertEqual(quote['items'][0]['oldPrice'], '4 015 грн')
-            self.assertEqual(quote['items'][0]['promoGift'], 'Mind Master Extreme')
+            self.assertEqual((quote['total'], quote['savings'], quote['units']), ('2 855 грн', '955 грн', 1))
+            self.assertEqual(quote['items'][0]['oldPrice'], '3 810 грн')
             items[0]['qty'] = 2
             quote = self.quote(*items)
-            self.assertEqual((quote['total'], quote['savings'], quote['units']), ('7 190 грн', '840 грн', 2))
+            self.assertEqual((quote['total'], quote['savings'], quote['units']), ('5 710 грн', '1 910 грн', 2))
             self.assertEqual(self.quote()['total'], '0 грн')
 
-        with patch('catalog.services.pricing.timezone.now', return_value=datetime(2027, 1, 1, tzinfo=timezone.utc)):
+        with patch('catalog.services.pricing.timezone.now', return_value=datetime(2027, 2, 1, tzinfo=timezone.utc)):
             quote = self.quote(*items)
-            self.assertEqual((quote['total'], quote['savings'], quote['units']), ('8 030 грн', '', 2))
+            self.assertEqual((quote['total'], quote['savings'], quote['units']), ('7 620 грн', '', 2))
             self.assertIsNone(quote['items'][0]['oldPrice'])
-            self.assertEqual(quote['items'][0]['promoGift'], '')
             self.assertEqual(quote['items'][0]['promoEndsAt'], '')
 
     def test_checkout_reprices_server_side_and_saves_telegram_summary(self):
@@ -379,11 +375,11 @@ class CartPricingTests(TestCase):
         from unittest.mock import patch
 
         items = [
-            {'productId': 'lr-80945', 'qty': 2, 'price': '1 грн', 'promoGift': 'Непідтверджений подарунок'},
+            {'productId': 'lr-81182', 'qty': 2, 'price': '1 грн', 'promoGift': 'Непідтверджений подарунок'},
             {'productId': 'unpriced', 'qty': 3},
         ]
         with (
-            patch('catalog.services.pricing.timezone.now', return_value=datetime(2026, 12, 31, 20, tzinfo=timezone.utc)),
+            patch('catalog.services.pricing.timezone.now', return_value=datetime(2027, 1, 31, 20, tzinfo=timezone.utc)),
             patch('catalog.views.is_rate_limited', return_value=False),
             patch('catalog.views.verify_turnstile', return_value=(True, '')),
             patch('catalog.views.send_manager_notification') as notify,
@@ -397,13 +393,13 @@ class CartPricingTests(TestCase):
             }, content_type='application/json')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(expected['units'], 5)
-        self.assertEqual(expected['total'], '7 190 грн')
+        self.assertEqual(expected['total'], '5 710 грн')
         self.assertTrue(expected['incomplete'])
         self.assertIsNone(expected['items'][1]['price'])
         self.assertEqual(response.json()['quote'], expected)
         self.assertEqual(ConsultationRequest.objects.get(pk=response.json()['id']).order_quote, expected)
         message = notify.call_args.args[0]
-        for value in ('7 190 грн', '3 595 грн', '4 015 грн', '840 грн', 'Mind Master Extreme', 'Неповна сума', 'Уточнюється'):
+        for value in ('5 710 грн', '2 855 грн', '3 810 грн', '1 910 грн', 'Неповна сума', 'Уточнюється'):
             self.assertIn(value, message)
         self.assertNotIn('Непідтверджений подарунок', message)
 

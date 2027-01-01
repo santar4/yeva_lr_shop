@@ -4,7 +4,7 @@ from collections import Counter
 from django.core.paginator import Paginator
 
 CATALOG_PAGE_SIZE = 24
-FEATURED_SKUS = ('20905', '80750', '80102', '80940', '80338', '81140', '28100', '81240')
+FEATURED_SKUS = ('20905', '80750', '80102', '80940', '80338', '81140', '28500', '81240')
 
 
 def build_storefront_context(request, payload):

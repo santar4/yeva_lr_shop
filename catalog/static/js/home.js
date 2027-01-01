@@ -119,7 +119,7 @@
   });
 
   function renderHomePage() {
-    const FEATURED_HOME_SKUS = ['20905', '80750', '80102', '80940', '80338', '81140', '28100', '81240'];
+    const FEATURED_HOME_SKUS = ['20905', '80750', '80102', '80940', '80338', '81140', '28500', '81240'];
     const pinnedPopular = FEATURED_HOME_SKUS
       .map(sku => PRODUCTS.find(p => String(p.sku) === sku))
       .filter(Boolean);

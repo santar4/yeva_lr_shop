@@ -46,7 +46,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Ранковий і вечірній догляд',
                           subtitle: 'Поєднання догляду за обличчям і базових засобів з алое',
                           result: {
-                            slugs: ['lr-28100', 'lr-20905'],
+                            slugs: ['lr-28500', 'lr-20905'],
                             requiresDisclaimer: false,
                             reason: 'Для системного ранкового та вечірнього догляду сухої шкіри поєднано лінійку LR Zeitgard для обличчя та базовий набір LR Aloe Via.'
                           }
@@ -56,7 +56,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Догляд + доповнення раціону',
                           subtitle: 'Зовнішній догляд і питні ампули до раціону',
                           result: {
-                            slugs: ['lr-28100', 'lr-20905', 'lr-81140'],
+                            slugs: ['lr-28500', 'lr-20905', 'lr-81140'],
                             requiresDisclaimer: true,
                             reason: 'Комплексний підхід: щоденний догляд LR Zeitgard і LR Aloe Via доповнено форматом питних ампул LR Lifetakt 5in1 Beauty Elixir.'
                           }
@@ -86,7 +86,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Комплексний щоденний догляд',
                           subtitle: 'Догляд за обличчям і базовий набір з алое',
                           result: {
-                            slugs: ['lr-20905', 'lr-28100'],
+                            slugs: ['lr-20905', 'lr-28500'],
                             requiresDisclaimer: false,
                             reason: 'Поєднання LR Aloe Via та засобів догляду за обличчям LR Zeitgard для регулярної рутини.'
                           }
@@ -96,7 +96,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Догляд + Омега-3 до раціону',
                           subtitle: 'Зовнішній догляд та капсули Омега-3',
                           result: {
-                            slugs: ['lr-20905', 'lr-28100', 'lr-80338'],
+                            slugs: ['lr-20905', 'lr-28500', 'lr-80338'],
                             requiresDisclaimer: true,
                             reason: 'Зовнішній догляд LR Aloe Via та LR Zeitgard доповнено комплексом Омега-3 LR Lifetakt Super Omega до щоденного раціону.'
                           }
@@ -126,7 +126,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Догляд для обличчя та тіла',
                           subtitle: 'Поєднання двох лінійок для щоденної рутини',
                           result: {
-                            slugs: ['lr-20905', 'lr-28100'],
+                            slugs: ['lr-20905', 'lr-28500'],
                             requiresDisclaimer: false,
                             reason: 'Поєднання набору LR Aloe Via та догляду за обличчям LR Zeitgard для холодного сезону.'
                           }
@@ -166,7 +166,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Ранковий і вечірній догляд',
                           subtitle: 'Комплексний підхід для обличчя та шкіри',
                           result: {
-                            slugs: ['lr-20905', 'lr-28100'],
+                            slugs: ['lr-20905', 'lr-28500'],
                             requiresDisclaimer: false,
                             reason: 'Поєднання LR Aloe Via та підібраних під чутливу шкіру засобів LR Zeitgard.'
                           }
@@ -196,7 +196,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Комплексний догляд обличчя + тіло',
                           subtitle: 'Окрема увага обличчю та тілу',
                           result: {
-                            slugs: ['lr-20905', 'lr-28100'],
+                            slugs: ['lr-20905', 'lr-28500'],
                             requiresDisclaimer: false,
                             reason: 'Комплект із LR Aloe Via та LR Zeitgard для цілісної щоденної рутини.'
                           }
@@ -226,7 +226,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Базовий догляд',
                           subtitle: 'Лінійка догляду за обличчям',
                           result: {
-                            slugs: ['lr-28100'],
+                            slugs: ['lr-28500'],
                             requiresDisclaimer: false,
                             reason: 'Для комбінованої та нормальної шкіри підібрано базову категорію догляду за обличчям LR Zeitgard.'
                           }
@@ -236,7 +236,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Догляд + Еліксир 5в1',
                           subtitle: 'Зовнішній догляд і питний формат до раціону',
                           result: {
-                            slugs: ['lr-28100', 'lr-81140'],
+                            slugs: ['lr-28500', 'lr-81140'],
                             requiresDisclaimer: true,
                             reason: 'Поєднання догляду за обличчям LR Zeitgard та питних ампул LR Lifetakt 5in1 Beauty Elixir.'
                           }
@@ -256,7 +256,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Догляд за обличчям',
                           subtitle: 'Фокус на серіях Beauty Diamonds / Serox / Powerlift',
                           result: {
-                            slugs: ['lr-28100'],
+                            slugs: ['lr-28500'],
                             requiresDisclaimer: false,
                             reason: 'Для догляду з урахуванням вікових змін підібрано лінійку LR Zeitgard - Єва допоможе обрати конкретну серію.'
                           }
@@ -266,7 +266,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Догляд + доповнення раціону',
                           subtitle: 'Зовнішній догляд та додаткові позиції LR Lifetakt',
                           result: {
-                            slugs: ['lr-28100', 'lr-81140', 'lr-80338'],
+                            slugs: ['lr-28500', 'lr-81140', 'lr-80338'],
                             requiresDisclaimer: true,
                             reason: 'Догляд за обличчям LR Zeitgard доповнено позиціями LR Lifetakt 5in1 Beauty Elixir та Super Omega.'
                           }
@@ -296,7 +296,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Базовий догляд обличчя',
                           subtitle: 'Лаконічний щоденний догляд',
                           result: {
-                            slugs: ['lr-28100'],
+                            slugs: ['lr-28500'],
                             requiresDisclaimer: false,
                             reason: 'Для шкіри, схильної до блиску в Т-зоні, підібрано категорію LR Zeitgard з індивідуальним вибором текстури.'
                           }
@@ -306,7 +306,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Щоденний догляд + алое',
                           subtitle: 'Очищення обличчя та легкий догляд з алое',
                           result: {
-                            slugs: ['lr-28100', 'lr-20905'],
+                            slugs: ['lr-28500', 'lr-20905'],
                             requiresDisclaimer: false,
                             reason: 'Поєднання догляду за обличчям LR Zeitgard і засобів LR Aloe Via для щоденного балансу.'
                           }
@@ -326,7 +326,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Догляд за обличчям',
                           subtitle: 'Фокус на очищенні та базовому догляді',
                           result: {
-                            slugs: ['lr-28100'],
+                            slugs: ['lr-28500'],
                             requiresDisclaimer: false,
                             reason: 'Для запиту на ретельне очищення обличчя підібрано напрям LR Zeitgard.'
                           }
@@ -336,7 +336,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Очищення + делікатний догляд з алое',
                           subtitle: 'Поєднання двох лінійок для комфорту після очищення',
                           result: {
-                            slugs: ['lr-28100', 'lr-20905'],
+                            slugs: ['lr-28500', 'lr-20905'],
                             requiresDisclaimer: false,
                             reason: 'Поєднання LR Zeitgard і набору LR Aloe Via для очищення та подальшого комфорту шкіри.'
                           }
@@ -356,7 +356,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Регулярний догляд обличчя',
                           subtitle: 'Базова система догляду за обличчям',
                           result: {
-                            slugs: ['lr-28100'],
+                            slugs: ['lr-28500'],
                             requiresDisclaimer: false,
                             reason: 'Для регулярної роботи з доглядом за шкірою обличчя підібрано лінійку LR Zeitgard.'
                           }
@@ -366,7 +366,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Догляд + Еліксир 5в1',
                           subtitle: 'Зовнішній догляд та питні ампули',
                           result: {
-                            slugs: ['lr-28100', 'lr-81140'],
+                            slugs: ['lr-28500', 'lr-81140'],
                             requiresDisclaimer: true,
                             reason: 'Поєднання регулярного догляду LR Zeitgard та LR Lifetakt 5in1 Beauty Elixir.'
                           }
@@ -576,7 +576,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Комплекс раціону + догляд за обличчям',
                           subtitle: 'Поєднання продуктів раціону та зовнішнього догляду',
                           result: {
-                            slugs: ['lr-81140', 'lr-80338', 'lr-28100'],
+                            slugs: ['lr-81140', 'lr-80338', 'lr-28500'],
                             requiresDisclaimer: true,
                             reason: 'Комплексна підбірка: 5in1 Beauty Elixir, Super Omega та догляд за обличчям LR Zeitgard.'
                           }
@@ -751,7 +751,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Розширений догляд',
                           subtitle: 'Догляд з алое + лінійка для обличчя LR Zeitgard',
                           result: {
-                            slugs: ['lr-20905', 'lr-28100'],
+                            slugs: ['lr-20905', 'lr-28500'],
                             requiresDisclaimer: false,
                             reason: 'Поєднання базового набору LR Aloe Via та засобів догляду за обличчям LR Zeitgard.'
                           }
@@ -771,7 +771,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Обличчя + Еліксир 5в1',
                           subtitle: 'Дві популярні позиції для щоденної рутини',
                           result: {
-                            slugs: ['lr-28100', 'lr-81140'],
+                            slugs: ['lr-28500', 'lr-81140'],
                             requiresDisclaimer: true,
                             reason: 'Поєднання догляду за обличчям LR Zeitgard та питних ампул LR Lifetakt 5in1 Beauty Elixir.'
                           }
@@ -781,7 +781,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Комплекс із 3 позицій',
                           subtitle: 'Догляд з алое, обличчя та 5in1 Beauty Elixir',
                           result: {
-                            slugs: ['lr-20905', 'lr-28100', 'lr-81140'],
+                            slugs: ['lr-20905', 'lr-28500', 'lr-81140'],
                             requiresDisclaimer: true,
                             reason: 'Комплексна підбірка для щоденного догляду та доповнення б’юті-раціону.'
                           }
@@ -821,7 +821,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Подарунковий комплект (2 позиції)',
                           subtitle: 'Набір LR Aloe Via + догляд для обличчя LR Zeitgard',
                           result: {
-                            slugs: ['lr-20905', 'lr-28100'],
+                            slugs: ['lr-20905', 'lr-28500'],
                             requiresDisclaimer: false,
                             reason: 'Розширений подарунковий комплект із засобів LR Aloe Via та LR Zeitgard.'
                           }
@@ -851,7 +851,7 @@ window.CARE_FINDER_TREE = {
                           title: 'Догляд для обличчя + 5в1',
                           subtitle: 'Поєднання LR Zeitgard і 5in1 Beauty Elixir',
                           result: {
-                            slugs: ['lr-28100', 'lr-81140'],
+                            slugs: ['lr-28500', 'lr-81140'],
                             requiresDisclaimer: true,
                             reason: 'Б’юті-комплект із LR Zeitgard та LR Lifetakt 5in1 Beauty Elixir.'
                           }
