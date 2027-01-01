@@ -520,11 +520,62 @@ function getUrlForPage(page, subParam = null) {
 }
 
 function syncNavHighlight(page) {
+  const navPage = page === 'product' ? 'catalog' : page;
+  const routePage = state.currentPage === 'product' ? 'catalog' : state.currentPage;
+
   document.querySelectorAll('.nav-link').forEach(btn => {
-    const active = btn.dataset.nav === page;
+    const active = btn.dataset.nav === navPage;
     btn.classList.toggle('border-burgundy', active);
     btn.classList.toggle('text-burgundy', active);
     btn.classList.toggle('border-transparent', !active);
+    if (active) {
+      btn.setAttribute('aria-current', 'page');
+    } else {
+      btn.removeAttribute('aria-current');
+    }
+  });
+
+  document.querySelectorAll('[data-mobile-nav]').forEach(btn => {
+    const active = btn.dataset.mobileNav === navPage;
+    btn.classList.toggle('bg-burgundy/15', active);
+    btn.classList.toggle('border-burgundy/25', active);
+    btn.classList.toggle('text-burgundy', active);
+    btn.classList.toggle('border-transparent', !active);
+    btn.classList.toggle('hover:bg-white/40', !active);
+    btn.classList.toggle('text-charcoal', !active);
+    if (active) {
+      btn.setAttribute('aria-current', 'page');
+    } else {
+      btn.removeAttribute('aria-current');
+    }
+  });
+
+  document.querySelectorAll('[data-bottom-nav]').forEach(btn => {
+    const active = btn.dataset.bottomNav === routePage;
+    btn.classList.toggle('bg-burgundy-soft', active);
+    btn.classList.toggle('font-semibold', active);
+    btn.classList.toggle('text-burgundy', active);
+    btn.classList.toggle('font-medium', !active);
+    btn.classList.toggle('text-charcoal', !active);
+    btn.classList.toggle('hover:bg-sand/60', !active);
+    if (active) {
+      btn.setAttribute('aria-current', 'page');
+    } else {
+      btn.removeAttribute('aria-current');
+    }
+  });
+
+  document.querySelectorAll('[data-utility-nav]').forEach(el => {
+    const active = el.dataset.utilityNav === routePage;
+    el.classList.toggle('bg-burgundy-soft', active);
+    el.classList.toggle('text-burgundy', active);
+    el.classList.toggle('hover:bg-sand/70', !active);
+    el.classList.toggle('text-charcoal', !active);
+    if (active) {
+      el.setAttribute('aria-current', 'page');
+    } else {
+      el.removeAttribute('aria-current');
+    }
   });
 }
 

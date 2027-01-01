@@ -582,3 +582,15 @@ class GeoAuditFixesTests(TestCase):
             self.assertIn('<loc>https://yeva-lr.com.ua/notes/', sm_custom)
             robots_custom = self.client.get('/robots.txt').content.decode()
             self.assertIn('Sitemap: https://yeva-lr.com.ua/sitemap.xml', robots_custom)
+
+    def test_navigation_active_highlights_match_current_route(self):
+        cat_html = self.client.get('/catalog/').content.decode()
+        self.assertIn('data-bottom-nav="catalog" class="min-h-[48px] py-1.5 px-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] transition bg-burgundy-soft font-semibold text-burgundy" aria-current="page"', cat_html)
+        self.assertNotIn('data-bottom-nav="care-finder" class="min-h-[48px] py-1.5 px-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] transition bg-burgundy-soft', cat_html)
+        self.assertIn('data-mobile-nav="catalog" class="text-left min-h-[44px] py-2.5 px-3 rounded-lg border font-semibold flex items-center justify-between transition bg-burgundy/15 border-burgundy/25 text-burgundy" aria-current="page"', cat_html)
+        self.assertIn('data-nav="catalog" class="nav-link py-1 border-b-2 transition border-burgundy text-burgundy" aria-current="page"', cat_html)
+        self.assertNotIn('data-nav="home" class="nav-link py-1 border-b-2 transition border-burgundy text-burgundy"', cat_html)
+
+        cf_html = self.client.get('/care-finder/').content.decode()
+        self.assertIn('data-bottom-nav="care-finder" class="min-h-[48px] py-1.5 px-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] transition bg-burgundy-soft font-semibold text-burgundy" aria-current="page"', cf_html)
+        self.assertNotIn('data-bottom-nav="catalog" class="min-h-[48px] py-1.5 px-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] transition bg-burgundy-soft', cf_html)
